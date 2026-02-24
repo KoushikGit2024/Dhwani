@@ -4,15 +4,7 @@ import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
 import java.io.InputStream
 import java.io.OutputStream
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-
-@Serializable
-private data class UserPreferencesSurrogate(
-    val darkMode: Boolean = true,
-    val lastSongId: Long? = null,
-    val lastPositionMs: Long = 0L
-)
+import org.json.JSONObject
 
 object UserPreferencesSerializer : Serializer<UserPreferences> {
 
@@ -24,11 +16,15 @@ object UserPreferencesSerializer : Serializer<UserPreferences> {
             if (text.isBlank()) {
                 defaultValue
             } else {
-                val s = Json.decodeFromString(UserPreferencesSurrogate.serializer(), text)
+                val json = JSONObject(text)
                 UserPreferences(
-                    darkMode = s.darkMode,
-                    lastSongId = s.lastSongId,
-                    lastPositionMs = s.lastPositionMs
+                    darkMode = json.optBoolean("darkMode", true),
+                    lastSongId = if (json.has("lastSongId") && !json.isNull("lastSongId")) {
+                        json.getLong("lastSongId")
+                    } else {
+                        null
+                    },
+                    lastPositionMs = json.optLong("lastPositionMs", 0L)
                 )
             }
         } catch (e: Exception) {
@@ -37,13 +33,14 @@ object UserPreferencesSerializer : Serializer<UserPreferences> {
     }
 
     override suspend fun writeTo(t: UserPreferences, output: OutputStream) {
-        val s = UserPreferencesSurrogate(
-            darkMode = t.darkMode,
-            lastSongId = t.lastSongId,
-            lastPositionMs = t.lastPositionMs
-        )
-        val json = Json.encodeToString(UserPreferencesSurrogate.serializer(), s)
-        output.write(json.encodeToByteArray())
+        val json = JSONObject().apply {
+            put("darkMode", t.darkMode)
+            if (t.lastSongId != null) {
+                put("lastSongId", t.lastSongId)
+            }
+            put("lastPositionMs", t.lastPositionMs)
+        }
+        output.write(json.toString().encodeToByteArray())
     }
 }
 
