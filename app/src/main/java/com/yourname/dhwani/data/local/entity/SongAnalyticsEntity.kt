@@ -5,14 +5,18 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "song_analytics")
 data class SongAnalyticsEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val songId: Long,
-    val title: String,
-    val artist: String,
-    val startTimestamp: Long,
-    val endTimestamp: Long,
-    val durationListenedMs: Long,
-    val skipCount: Int,
-    val replayCount: Int
+    @PrimaryKey val mediaStoreId: String,
+    val playCount: Int = 0,
+    val skipCount: Int = 0,
+    val completionCount: Int = 0,
+    val totalListeningTime: Long = 0L,
+    val lastPlayed: Long = 0L,
+    val firstPlayed: Long = 0L,
+    val favoriteScore: Float = 0f,
+    val averageCompletion: Float = 0f,
+    val longestSession: Long = 0L,
+    val shortestSession: Long = 0L,
+    val weeklyCount: Int = 0,
+    val monthlyCount: Int = 0,
+    val yearlyCount: Int = 0
 )
-

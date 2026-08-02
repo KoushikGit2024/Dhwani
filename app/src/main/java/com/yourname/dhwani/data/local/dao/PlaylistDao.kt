@@ -22,20 +22,26 @@ interface PlaylistDao {
     @Delete
     suspend fun deletePlaylist(entity: PlaylistEntity)
 
+    @Query("SELECT * FROM playlists WHERE id = :playlistId LIMIT 1")
+    suspend fun getPlaylist(playlistId: Long): PlaylistEntity?
+
     @Query("SELECT * FROM playlists ORDER BY createdAt DESC")
-    fun getPlaylists(): Flow<List<PlaylistEntity>>
+    fun getAllPlaylists(): Flow<List<PlaylistEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlaylistSong(crossRef: PlaylistSongCrossRef)
 
-    @Query("DELETE FROM playlist_songs WHERE playlistId = :playlistId AND songId = :songId")
-    suspend fun deletePlaylistSong(playlistId: Long, songId: Long)
+    @Query("SELECT * FROM playlist_songs WHERE playlistId = :playlistId AND mediaStoreId = :mediaStoreId LIMIT 1")
+    suspend fun getPlaylistSongCrossRef(playlistId: Long, mediaStoreId: String): PlaylistSongCrossRef?
+
+    @Delete
+    suspend fun deletePlaylistSong(crossRef: PlaylistSongCrossRef)
 
     @Query(
         """
         SELECT * FROM playlist_songs
         WHERE playlistId = :playlistId
-        ORDER BY positionIndex ASC
+        ORDER BY position ASC
         """
     )
     fun getPlaylistSongs(playlistId: Long): Flow<List<PlaylistSongCrossRef>>
@@ -43,10 +49,9 @@ interface PlaylistDao {
     @Query(
         """
         UPDATE playlist_songs
-        SET positionIndex = :newIndex
-        WHERE playlistId = :playlistId AND songId = :songId
+        SET position = :newIndex
+        WHERE playlistId = :playlistId AND mediaStoreId = :mediaStoreId
         """
     )
-    suspend fun updateSongPosition(playlistId: Long, songId: Long, newIndex: Int)
+    suspend fun updateSongPosition(playlistId: Long, mediaStoreId: String, newIndex: Int)
 }
-

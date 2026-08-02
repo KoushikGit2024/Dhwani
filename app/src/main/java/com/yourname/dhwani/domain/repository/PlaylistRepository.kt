@@ -1,0 +1,13 @@
+package com.yourname.dhwani.domain.repository
+
+import com.yourname.dhwani.data.local.entity.PlaylistEntity
+import kotlinx.coroutines.flow.Flow
+
+interface PlaylistRepository {
+    fun getAllPlaylists(): Flow<List<PlaylistEntity>>
+    suspend fun getPlaylistById(playlistId: Long): PlaylistEntity?
+    suspend fun createPlaylist(name: String, description: String = ""): Long
+    suspend fun deletePlaylist(playlistId: Long)
+    suspend fun addSongToPlaylist(playlistId: Long, mediaStoreId: String)
+    suspend fun removeSongFromPlaylist(playlistId: Long, mediaStoreId: String)
+}

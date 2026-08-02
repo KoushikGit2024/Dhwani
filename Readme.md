@@ -1,146 +1,211 @@
-# 🎧 Dhwani — Bold Futuristic Music Player
+# Dhwani
 
-A modern Android music player built with **Kotlin + Jetpack Compose + Media3**, designed with a bold neo-futuristic UI aesthetic.
+> Your music. Your device. Your privacy.
 
-Target SDK: 35  
-Optimized for: Android 13+  
+Dhwani is a modern offline Android music player built with Jetpack Compose and Media3.
 
----
+Unlike streaming services, Dhwani never uploads your listening history, never requires an account, and never modifies your music files.
 
-## 🚀 Tech Stack
-
-- Kotlin
-- Jetpack Compose (Material 3)
-- Media3 (ExoPlayer)
-- Hilt (Dependency Injection)
-- Room (Local Database)
-- DataStore (Preferences)
-- Coroutines & Flow
-- MVVM Architecture
+Instead, it transforms your local music library into a beautiful, intelligent, and privacy-first listening experience.
 
 ---
 
-## 📱 Features
+# Philosophy
 
-- 🎵 Local audio playback (Android 13+ compliant)
-- 📀 Auto-load song metadata & album art
-- 🔔 Media-style notification with playback controls
-- 💾 Persistent user preferences via DataStore
-- ⚡ Smooth Compose animations
-- 🌌 Bold Neo-Futuristic UI
-- 🎚 Background playback with Foreground Service
-- 🧠 Clean MVVM architecture
+Dhwani follows three simple principles.
 
----
+- Offline First
+- Privacy First
+- User Data is Sacred
 
-## 🔐 Android 13+ Permissions
+Songs always remain on your device.
 
-This app uses scoped media permissions:
-
-- READ_MEDIA_AUDIO
-- POST_NOTIFICATIONS (for playback controls)
+Dhwani stores only playlists, preferences, and analytics.
 
 ---
 
-## 🧠 Architecture
+# Core Features
 
-MVVM + Clean separation of layers:
-
-UI (Compose)  
-↓  
-ViewModel  
-↓  
-Repository  
-↓  
-Room Database + Media3 Player  
+- Unlimited playlists
+- Spotify-like listening analytics
+- Beautiful playback experience
+- Bluetooth headset controls
+- Background playback
+- Lock screen controls
+- Media notification
+- Smart playlists
+- Favorites
+- Recently Played
+- Most Played
+- Powerful search
+- Neo-futuristic Material 3 UI
 
 ---
 
-## 📂 Project Structure
+# Technology Stack
+
+## Language
+
+Kotlin
+
+## UI
+
+Jetpack Compose
+
+Material 3
+
+## Dependency Injection
+
+Hilt
+
+## Database
+
+Room
+
+## Preferences
+
+DataStore
+
+## Playback
+
+Android Media3
+
+ExoPlayer
+
+MediaSessionService
+
+## Local Music
+
+Android MediaStore
+
+---
+
+# Project Structure
 
 ```
+
 app/
-└── src/
-    └── main/
-        ├── AndroidManifest.xml
-        ├── java/
-        │   └── com/
-        │       └── yourname/
-        │           └── dhwani/
-        │               ├── MainActivity.kt
-        │               │
-        │               ├── di/
-        │               │   └── AppModule.kt
-        │               │
-        │               ├── data/
-        │               │   ├── local/
-        │               │   │   ├── SongEntity.kt
-        │               │   │   ├── SongDao.kt
-        │               │   │   └── AppDatabase.kt
-        │               │   │
-        │               │   └── repository/
-        │               │       └── MusicRepository.kt
-        │               │
-        │               ├── player/
-        │               │   ├── PlaybackService.kt
-        │               │   └── PlayerManager.kt
-        │               │
-        │               ├── ui/
-        │               │   ├── theme/
-        │               │   │   ├── Color.kt
-        │               │   │   ├── Type.kt
-        │               │   │   └── Theme.kt
-        │               │   │
-        │               │   ├── screens/
-        │               │   │   ├── HomeScreen.kt
-        │               │   │   └── PlayerScreen.kt
-        │               │   │
-        │               │   └── components/
-        │               │       ├── FuturisticCard.kt
-        │               │       └── GradientButton.kt
-        │               │
-        │               └── viewmodel/
-        │                   └── PlayerViewModel.kt
-        │
-        └── res/
-            ├── drawable/
-            ├── values/
-            └── xml/
+├── data/
+├── database/
+├── playback/
+├── repositories/
+├── ui/
+├── viewmodels/
+├── navigation/
+├── analytics/
+
+docs/
+├── project-vision.md
+├── architecture.md
+├── feature-specifications.md
+├── data-model.md
+├── development-rules.md
+├── roadmap.md
+├── decisions.md
+
 ```
 
 ---
 
-## 🎨 UI Design Philosophy
+# Documentation
 
-Dhwani follows a **Bold Neo-Futuristic design system**:
+Start here if you are contributing.
 
-- High contrast dark surfaces
-- Neon accent colors (electric blue / violet / magenta)
-- Gradient overlays
-- Soft glow effects
-- Glassmorphism-inspired layered depth
-- Smooth animated transitions
-
----
-
-## ▶️ How to Run
-
-1. Clone the repository
-2. Open in Android Studio (latest stable)
-3. Sync Gradle
-4. Run on Android 13+ device or emulator
+| Document | Purpose |
+|-----------|----------|
+| 00_PROJECT_VISION | Why Dhwani exists |
+| 01_ARCHITECTURE | System architecture |
+| 02_FEATURE_SPECIFICATIONS | Product requirements |
+| 03_DATA_MODEL | Database design |
+| 04_DEVELOPMENT_RULES | Development workflow |
+| 05_ROADMAP | Current progress |
+| 06_DECISIONS | Architecture decisions |
 
 ---
 
-## 🏗 Production Notes
+# Development Workflow
 
-- Uses Foreground Service with mediaPlayback type
-- Scoped media permissions (Android 13 compliant)
-- Lifecycle-aware Media3 integration
-- Optimized Compose recomposition
-- No context leaks
-- Follows modern Android best practices
+Every task follows this process.
+
+1. Inspect the codebase.
+2. Produce an implementation plan.
+3. Wait for approval.
+4. Implement one task.
+5. Verify the build.
+6. Verify runtime.
+7. Update documentation.
+8. Commit changes.
+
+One task = One commit.
 
 ---
 
-Made with ⚡ Kotlin + Compose + Media3
+# Building
+
+Requirements
+
+- Android Studio (latest stable)
+- JDK 17
+- Android SDK 35
+- Gradle 8.6+
+- Kotlin 2.x
+
+Build
+
+```
+./gradlew assembleDebug
+```
+
+Run
+
+```
+./gradlew installDebug
+```
+
+---
+
+# Principles
+
+Never duplicate MediaStore.
+
+Never delete user analytics.
+
+Never use destructive migrations.
+
+Never commit broken builds.
+
+Never implement undocumented architecture.
+
+---
+
+# Current Status
+
+Current Version
+
+v0.1.0
+
+Current Milestone
+
+Project Recovery
+
+Build Status
+
+🟡 Under Development
+
+---
+
+# Long-Term Vision
+
+Dhwani aims to become the best offline music player on Android by combining:
+
+- beautiful design
+- intelligent analytics
+- complete privacy
+- reliable playback
+- zero advertisements
+- zero subscriptions
+- zero cloud dependency
+
+---
+
+Built with ❤️ using Kotlin and Jetpack Compose.

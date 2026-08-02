@@ -7,6 +7,12 @@ import androidx.room.PrimaryKey
 data class PlaylistEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    val createdAt: Long
+    val description: String = "",
+    val createdAt: Long,
+    val updatedAt: Long,
+    val color: String = "",
+    val icon: String = "",
+    val isPinned: Boolean = false,
+    val isSmartPlaylist: Boolean = false
 )
 

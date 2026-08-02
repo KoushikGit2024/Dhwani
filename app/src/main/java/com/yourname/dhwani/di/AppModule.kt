@@ -6,9 +6,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.dataStore
 import androidx.room.Room
 import com.yourname.dhwani.data.local.AppDatabase
-import com.yourname.dhwani.data.repository.AnalyticsRepositoryImpl
-import com.yourname.dhwani.data.repository.PlaylistRepositoryImpl
-import com.yourname.dhwani.data.repository.SongRepositoryImpl
+import com.yourname.dhwani.data.repository.LocalAnalyticsRepository
+import com.yourname.dhwani.data.repository.LocalPlaylistRepository
+import com.yourname.dhwani.data.repository.LocalSongRepository
 import com.yourname.dhwani.domain.repository.AnalyticsRepository
 import com.yourname.dhwani.domain.repository.PlaylistRepository
 import com.yourname.dhwani.domain.repository.SongRepository
@@ -45,6 +45,14 @@ object AppModule {
     @Singleton
     fun provideUserPreferencesDataStore(app: Application): DataStore<UserPreferences> =
         app.userPreferencesDataStore
+
+    @Provides
+    @Singleton
+    fun providePlaylistDao(appDatabase: AppDatabase) = appDatabase.playlistDao()
+
+    @Provides
+    @Singleton
+    fun provideSongAnalyticsDao(appDatabase: AppDatabase) = appDatabase.songAnalyticsDao()
 }
 
 @Module
@@ -54,19 +62,19 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSongRepository(
-        impl: SongRepositoryImpl
+        impl: LocalSongRepository
     ): SongRepository
 
     @Binds
     @Singleton
     abstract fun bindPlaylistRepository(
-        impl: PlaylistRepositoryImpl
+        impl: LocalPlaylistRepository
     ): PlaylistRepository
 
     @Binds
     @Singleton
     abstract fun bindAnalyticsRepository(
-        impl: AnalyticsRepositoryImpl
+        impl: LocalAnalyticsRepository
     ): AnalyticsRepository
 }
 
