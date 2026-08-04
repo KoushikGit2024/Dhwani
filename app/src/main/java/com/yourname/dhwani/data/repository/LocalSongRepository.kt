@@ -1,4 +1,4 @@
-﻿package com.yourname.dhwani.data.repository
+package com.yourname.dhwani.data.repository
 
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -9,19 +9,29 @@ import android.provider.MediaStore
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.map
+import com.yourname.dhwani.data.local.dao.SongDao
+import com.yourname.dhwani.data.local.entity.SongEntity
 import com.yourname.dhwani.data.source.MediaStoreDataSource
-import com.yourname.dhwani.data.source.MediaStorePagingSource
 import com.yourname.dhwani.domain.model.Song
 import com.yourname.dhwani.domain.repository.SongRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+
+import com.yourname.dhwani.data.local.dao.FolderConfigDao
+import com.yourname.dhwani.data.local.dao.BlacklistedSongDao
+import com.yourname.dhwani.data.local.entity.FolderStatus
 
 class LocalSongRepository @Inject constructor(
     private val dataSource: MediaStoreDataSource,
-    private val contentResolver: ContentResolver
+    private val contentResolver: ContentResolver,
+    private val songDao: SongDao,
+    private val folderConfigDao: FolderConfigDao,
+    private val blacklistedSongDao: BlacklistedSongDao
 ) : SongRepository {
 
     override fun getPagedSongs(): Flow<PagingData<Song>> {
@@ -31,110 +41,143 @@ class LocalSongRepository @Inject constructor(
                 enablePlaceholders = false,
                 initialLoadSize = 150
             ),
-            pagingSourceFactory = { MediaStorePagingSource(contentResolver) }
-        ).flow
+            pagingSourceFactory = { songDao.getPagedSongs() }
+        ).flow.map { pagingData ->
+            pagingData.map { it.toSong() }
+        }
     }
 
-    override fun getRecentlyAddedSongs(limit: Int): Flow<List<Song>> = flow {
-        val songs = mutableListOf<Song>()
-        val uri: Uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-        val projection = arrayOf(
-            MediaStore.Audio.Media._ID,
-            MediaStore.Audio.Media.TITLE,
-            MediaStore.Audio.Media.ARTIST,
-            MediaStore.Audio.Media.ALBUM,
-            MediaStore.Audio.Media.ALBUM_ID,
-            MediaStore.Audio.Media.DURATION,
-            MediaStore.Audio.Media.TRACK,
-            MediaStore.Audio.Media.YEAR,
-            MediaStore.Audio.Media.DATE_ADDED,
-            MediaStore.Audio.Media.DATE_MODIFIED,
-            MediaStore.Audio.Media.SIZE,
-            MediaStore.Audio.Media.MIME_TYPE
-        )
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
-        val sortOrder = "${MediaStore.Audio.Media.DATE_ADDED} DESC"
-
-        try {
-            val cursor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val queryArgs = Bundle().apply {
-                    putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
-                    putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, sortOrder)
-                    putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
-                }
-                contentResolver.query(uri, projection, queryArgs, null)
-            } else {
-                contentResolver.query(uri, projection, selection, null, sortOrder)
-            }
-
-            cursor?.use { c ->
-                val idColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-                val titleColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
-                val artistColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-                val albumColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
-                val albumIdColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
-                val durationColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
-                val trackColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
-                val yearColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
-                val dateAddedColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
-                val dateModifiedColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
-                val sizeColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
-                val mimeTypeColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
-
-                var count = 0
-                while (c.moveToNext() && count < limit) {
-                    val duration = c.getLong(durationColumn)
-                    if (duration > 0) {
-                        val id = c.getLong(idColumn)
-                        val title = c.getString(titleColumn) ?: "Unknown Title"
-                        val artist = c.getString(artistColumn) ?: "Unknown Artist"
-                        val album = c.getString(albumColumn) ?: "Unknown Album"
-                        val albumId = c.getLong(albumIdColumn)
-                        val trackData = c.getInt(trackColumn)
-                        val year = c.getInt(yearColumn)
-                        val dateAdded = c.getLong(dateAddedColumn)
-                        val dateModified = c.getLong(dateModifiedColumn)
-                        val size = c.getLong(sizeColumn)
-                        val mimeType = c.getString(mimeTypeColumn) ?: "audio/mpeg"
-
-                        val contentUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
-                        val artworkUri = Uri.parse("content://media/external/audio/albumart")
-                        val albumArtUri = ContentUris.withAppendedId(artworkUri, albumId)
-
-                        songs.add(
-                            Song(
-                                id = id.toString(),
-                                title = title,
-                                artist = if (artist == "<unknown>") "Unknown Artist" else artist,
-                                album = if (album == "<unknown>") "Unknown Album" else album,
-                                albumId = albumId.toString(),
-                                duration = duration,
-                                trackNumber = trackData % 1000,
-                                discNumber = trackData / 1000,
-                                year = year,
-                                dateAdded = dateAdded,
-                                dateModified = dateModified,
-                                size = size,
-                                mimeType = mimeType,
-                                uri = contentUri.toString(),
-                                artworkUri = albumArtUri.toString()
-                            )
-                        )
-                        count++
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            // Log or ignore
+    override fun getRecentlyAddedSongs(limit: Int): Flow<List<Song>> {
+        return songDao.getRecentlyAddedSongs(limit).map { entities ->
+            entities.map { it.toSong() }
         }
-        emit(songs)
-    }.flowOn(Dispatchers.IO)
+    }
+
+    override fun searchSongs(query: String): Flow<List<Song>> {
+        return songDao.searchSongs(query).map { entities ->
+            entities.map { it.toSong() }
+        }
+    }
 
     override suspend fun getSongById(id: String): Song? {
-        return dataSource.getSongById(id)
+        return songDao.getSongById(id)?.toSong()
+    }
+
+    override suspend fun getAllSongs(): List<Song> {
+        return songDao.getAllSongs().map { it.toSong() }
+    }
+
+    suspend fun exportDatabaseAsJson(): String {
+        val allSongs = songDao.getAllSongs()
+        val gson = com.google.gson.GsonBuilder().setPrettyPrinting().create()
+        return gson.toJson(allSongs)
     }
 
     override suspend fun refreshSongs() {
-        // Handled directly by PagingSource invalidation
+        // Now handled by Room invalidation
+    }
+    
+    override suspend fun clearAllSongs() {
+        songDao.deleteAllSongs()
+    }
+
+    override suspend fun removeSongs(songIds: List<String>) {
+        songDao.removeSongs(songIds)
+    }
+
+    suspend fun addSongs(songs: List<Song>) {
+        songDao.insertSongs(songs.map { it.toEntity() })
+    }
+    
+    suspend fun getUnlistedSongs(limit: Int, offset: Int): List<Song> {
+        val listedIds = songDao.getAllSongIds().toSet()
+        val blacklistedIds = blacklistedSongDao.getBlacklistedSongIdsSync().toSet()
+        val folderConfigs = folderConfigDao.getFolderConfigsSync()
+        
+        val whitelistedFolders = folderConfigs.filter { it.status == FolderStatus.WHITELIST }.map { it.path }
+        val blacklistedFolders = folderConfigs.filter { it.status == FolderStatus.BLACKLIST }.map { it.path }
+
+        val allDeviceSongs = dataSource.getSongs() // This might need pagination later if there are >10k songs, but for now we filter in memory.
+        
+        return allDeviceSongs
+            .filter { it.id !in listedIds }
+            .filter { it.id !in blacklistedIds }
+            .filter { song ->
+                if (blacklistedFolders.any { song.folderPath.startsWith(it) }) return@filter false
+                if (whitelistedFolders.isNotEmpty() && !whitelistedFolders.any { song.folderPath.startsWith(it) }) return@filter false
+                true
+            }
+            .drop(offset)
+            .take(limit)
+    }
+
+    private fun SongEntity.toSong() = Song(
+        id = id,
+        title = title,
+        artist = artist,
+        album = album,
+        albumId = albumId,
+        duration = duration,
+        trackNumber = trackNumber,
+        discNumber = discNumber,
+        year = year,
+        dateAdded = dateAdded,
+        dateModified = dateModified,
+        size = size,
+        mimeType = mimeType,
+        uri = uri,
+        artworkUri = artworkUri,
+        folderPath = folderPath
+    )
+
+    private fun Song.toEntity() = SongEntity(
+        id = id,
+        title = title,
+        artist = artist,
+        album = album,
+        albumId = albumId,
+        duration = duration,
+        trackNumber = trackNumber,
+        discNumber = discNumber,
+        year = year,
+        dateAdded = dateAdded,
+        dateModified = dateModified,
+        size = size,
+        mimeType = mimeType,
+        uri = uri,
+        artworkUri = artworkUri,
+        folderPath = folderPath
+    )
+
+    override suspend fun blacklistSong(songId: String) {
+        blacklistedSongDao.blacklistSong(com.yourname.dhwani.data.local.entity.BlacklistedSongEntity(songId))
+        songDao.removeSongs(listOf(songId))
+    }
+
+    override suspend fun updateFolderConfig(path: String, status: FolderStatus) {
+        if (status == FolderStatus.DEFAULT) {
+            folderConfigDao.deleteFolderConfig(path)
+        } else {
+            folderConfigDao.insertFolderConfig(com.yourname.dhwani.data.local.entity.FolderConfigEntity(path, status))
+            if (status == FolderStatus.BLACKLIST) {
+                // Remove all songs in this folder from the library
+                val allSongs = songDao.getAllSongs()
+                val songsToRemove = allSongs.filter { it.folderPath.startsWith(path) }.map { it.id }
+                if (songsToRemove.isNotEmpty()) {
+                    songDao.removeSongs(songsToRemove)
+                }
+            } else if (status == FolderStatus.WHITELIST) {
+                // If it's a whitelist, maybe we need to purge songs NOT in whitelisted folders?
+                val folderConfigs = folderConfigDao.getFolderConfigsSync()
+                val whitelistedFolders = folderConfigs.filter { it.status == FolderStatus.WHITELIST }.map { it.path }
+                if (whitelistedFolders.isNotEmpty()) {
+                    val allSongs = songDao.getAllSongs()
+                    val songsToRemove = allSongs.filter { song -> !whitelistedFolders.any { song.folderPath.startsWith(it) } }.map { it.id }
+                    if (songsToRemove.isNotEmpty()) {
+                        songDao.removeSongs(songsToRemove)
+                    }
+                }
+            }
+        }
     }
 }

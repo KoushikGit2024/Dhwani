@@ -5,6 +5,7 @@ import com.yourname.dhwani.data.local.entity.PlaylistEntity
 import com.yourname.dhwani.data.local.entity.PlaylistSongCrossRef
 import com.yourname.dhwani.domain.repository.PlaylistRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class LocalPlaylistRepository @Inject constructor(
@@ -13,6 +14,10 @@ class LocalPlaylistRepository @Inject constructor(
 
     override fun getAllPlaylists(): Flow<List<PlaylistEntity>> {
         return playlistDao.getAllPlaylists()
+    }
+
+    override fun searchPlaylists(query: String): Flow<List<PlaylistEntity>> {
+        return playlistDao.searchPlaylists(query)
     }
 
     override suspend fun getPlaylistById(playlistId: Long): PlaylistEntity? {
@@ -53,5 +58,9 @@ class LocalPlaylistRepository @Inject constructor(
         if (crossRef != null) {
             playlistDao.deletePlaylistSong(crossRef)
         }
+    }
+
+    override fun getPlaylistSongs(playlistId: Long): Flow<List<String>> {
+        return playlistDao.getPlaylistSongs(playlistId).map { list -> list.map { it.mediaStoreId } }
     }
 }

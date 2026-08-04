@@ -18,4 +18,7 @@ interface SongAnalyticsDao {
 
     @Query("SELECT * FROM song_analytics WHERE mediaStoreId = :mediaStoreId LIMIT 1")
     suspend fun getAnalyticsForSongSync(mediaStoreId: String): SongAnalyticsEntity?
+
+    @Query("SELECT * FROM song_analytics ORDER BY playCount DESC LIMIT :limit")
+    fun getTopTracks(limit: Int): Flow<List<SongAnalyticsEntity>>
 }

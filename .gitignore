@@ -21,3 +21,4 @@ meta/
 *.jks
 *.keystore
 docs/
+temp_designs/

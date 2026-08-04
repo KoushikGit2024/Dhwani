@@ -1,0 +1,342 @@
+package com.yourname.dhwani.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yourname.dhwani.ui.components.ArtworkImage
+import com.yourname.dhwani.domain.model.Song
+import java.util.Calendar
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    viewModel: HomeViewModel = hiltViewModel(),
+    onNavigateToAnalytics: () -> Unit,
+    onNavigateToProfile: () -> Unit,
+    onNavigateToSettings: () -> Unit
+) {
+    val recentlyAdded by viewModel.recentlyAdded.collectAsStateWithLifecycle()
+    val topTracks by viewModel.topTracks.collectAsStateWithLifecycle()
+    val customPlaylists by viewModel.customPlaylists.collectAsStateWithLifecycle()
+    
+    val currentQueue by viewModel.currentQueue.collectAsStateWithLifecycle()
+    val currentSongIndex by viewModel.currentSongIndex.collectAsStateWithLifecycle()
+    val currentPlayingSongId = if (currentSongIndex in currentQueue.indices) currentQueue[currentSongIndex].id else null
+    
+    var showAccountMenu by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { 
+                    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+                    val greeting = when (hour) {
+                        in 0..11 -> "Good Morning"
+                        in 12..16 -> "Good Afternoon"
+                        else -> "Good Evening"
+                    }
+                    Text(
+                        text = greeting,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                actions = {
+                    IconButton(onClick = { showAccountMenu = true }) {
+                        Icon(
+                            Icons.Filled.AccountCircle,
+                            contentDescription = "Profile and Account"
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                )
+            )
+        },
+        containerColor = Color.Transparent
+    ) { innerPadding ->
+        if (showAccountMenu) {
+            ModalBottomSheet(onDismissRequest = { showAccountMenu = false }) {
+                Column(modifier = Modifier.padding(bottom = 32.dp)) {
+                    Text("Account & Settings", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
+                    ListItem(
+                        headlineContent = { Text("Profile") },
+                        leadingContent = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            showAccountMenu = false
+                            onNavigateToProfile()
+                        }
+                    )
+                    ListItem(
+                        headlineContent = { Text("Analytics Dashboard") },
+                        leadingContent = { Icon(Icons.Default.BarChart, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            showAccountMenu = false
+                            onNavigateToAnalytics()
+                        }
+                    )
+                    ListItem(
+                        headlineContent = { Text("Settings") },
+                        leadingContent = { Icon(Icons.Default.Settings, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            showAccountMenu = false
+                            onNavigateToSettings()
+                        }
+                    )
+                }
+            }
+        }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentPadding = PaddingValues(bottom = 80.dp) // Space for MiniPlayer
+        ) {
+            // 1. Filter Chips
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(bottom = 16.dp)
+                ) {
+                    val chips = listOf("All", "Albums", "Artists", "Folders")
+                    items(chips) { chip ->
+                        FilterChip(
+                            selected = chip == "All",
+                            onClick = { /* TODO */ },
+                            label = { Text(chip) },
+                            shape = RoundedCornerShape(50)
+                        )
+                    }
+                }
+            }
+
+            // 2. Quick Access Grid
+            item {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    val quickItems = topTracks.take(6) // Take top 6 for the grid
+                    val rowCount = (quickItems.size + 1) / 2
+                    
+                    for (i in 0 until rowCount) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            val firstItem = quickItems.getOrNull(i * 2)
+                            val secondItem = quickItems.getOrNull(i * 2 + 1)
+                            
+                            if (firstItem != null) {
+                                QuickAccessTile(
+                                    title = firstItem.title,
+                                    artworkUri = firstItem.artworkUri,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            if (secondItem != null) {
+                                QuickAccessTile(
+                                    title = secondItem.title,
+                                    artworkUri = secondItem.artworkUri,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            } else if (firstItem != null) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Jump Back In Carousel (Top Tracks)
+            if (topTracks.isNotEmpty()) {
+                item {
+                    SectionHeader(title = "Jump back in")
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(topTracks) { song ->
+                            SquareMediaCard(
+                                title = song.title,
+                                subtitle = song.artist,
+                                artworkUri = song.artworkUri,
+                                isPlaying = song.id == currentPlayingSongId,
+                                onClick = { viewModel.playSong(song) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 4. Recents Carousel (Recently Added)
+            if (recentlyAdded.isNotEmpty()) {
+                item {
+                    SectionHeader(title = "Recents")
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(recentlyAdded) { song ->
+                            SquareMediaCard(
+                                title = song.title,
+                                subtitle = "Added Recently",
+                                artworkUri = song.artworkUri,
+                                isPlaying = song.id == currentPlayingSongId,
+                                onClick = { viewModel.playSong(song) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 5. Your Top Mixes Carousel (Custom Playlists)
+            if (customPlaylists.isNotEmpty()) {
+                item {
+                    SectionHeader(title = "Your top mixes")
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(customPlaylists) { playlist ->
+                            SquareMediaCard(
+                                title = playlist.name,
+                                subtitle = "Playlist",
+                                artworkUri = null // Optionally show a playlist icon or composite art
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+}
+
+@Composable
+fun SectionHeader(title: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 32.dp, bottom = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+fun QuickAccessTile(
+    title: String,
+    artworkUri: String?,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.height(56.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(4.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ArtworkImage(
+                data = artworkUri,
+                modifier = Modifier.size(56.dp),
+                shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun SquareMediaCard(
+    title: String,
+    subtitle: String,
+    artworkUri: String?,
+    isPlaying: Boolean = false,
+    onClick: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.width(140.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(140.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { onClick() }
+        ) {
+            ArtworkImage(
+                data = artworkUri,
+                modifier = Modifier.fillMaxSize(),
+                shape = RoundedCornerShape(8.dp)
+            )
+            if (isPlaying) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.4f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    com.yourname.dhwani.ui.components.PlayingIndicator()
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}

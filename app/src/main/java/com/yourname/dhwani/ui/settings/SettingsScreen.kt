@@ -1,0 +1,311 @@
+package com.yourname.dhwani.ui.settings
+
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yourname.dhwani.domain.repository.AppTheme
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    viewModel: SettingsViewModel = hiltViewModel(),
+    onNavigateToFolders: () -> Unit = {}
+) {
+    val appTheme by viewModel.appTheme.collectAsStateWithLifecycle()
+    val useDynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
+    val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
+    val missingSongs by viewModel.missingSongs.collectAsStateWithLifecycle()
+    val exportStatus by viewModel.exportStatus.collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
+    var showThemeMenu by remember { mutableStateOf(false) }
+    var showFlushDialog by remember { mutableStateOf(false) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            viewModel.exportDatabaseToUri(uri)
+        }
+    }
+    
+    // 2-Step confirmation for cleanup
+    var showMissingConfirmation1 by remember { mutableStateOf(false) }
+    var showMissingConfirmation2 by remember { mutableStateOf(false) }
+
+    // If scanning finished and found missing songs, show the first confirmation dialog automatically
+    LaunchedEffect(missingSongs) {
+        if (missingSongs.isNotEmpty()) {
+            showMissingConfirmation1 = true
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Settings", fontWeight = FontWeight.Bold) }
+            )
+        },
+        snackbarHost = {
+            if (exportStatus != null) {
+                Snackbar(
+                    modifier = Modifier.padding(16.dp),
+                    action = {
+                        TextButton(onClick = { viewModel.clearExportStatus() }) {
+                            Text("Dismiss")
+                        }
+                    }
+                ) {
+                    Text(exportStatus!!)
+                }
+            }
+        }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            // Appearance
+            item {
+                SettingsHeader("Appearance")
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text("App Theme") },
+                    supportingContent = { Text("Current: ${appTheme.name}") },
+                    leadingContent = { Icon(Icons.Filled.Palette, contentDescription = null) },
+                    modifier = Modifier.clickable { showThemeMenu = true }
+                )
+                if (showThemeMenu) {
+                    DropdownMenu(
+                        expanded = showThemeMenu,
+                        onDismissRequest = { showThemeMenu = false }
+                    ) {
+                        AppTheme.entries.forEach { theme ->
+                            DropdownMenuItem(
+                                text = { Text(theme.name) },
+                                onClick = {
+                                    viewModel.setAppTheme(theme)
+                                    showThemeMenu = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text("Dynamic Colors") },
+                    supportingContent = { Text("Use Material You colors on Android 12+") },
+                    leadingContent = { Icon(Icons.Filled.Colorize, contentDescription = null) },
+                    trailingContent = {
+                        Switch(
+                            checked = useDynamicColor,
+                            onCheckedChange = { viewModel.setUseDynamicColor(it) }
+                        )
+                    }
+                )
+            }
+
+            // Audio
+            item {
+                SettingsHeader("Audio")
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text("System Equalizer") },
+                    supportingContent = { Text("Open device audio effects panel") },
+                    leadingContent = { Icon(Icons.Filled.Equalizer, contentDescription = null) },
+                    modifier = Modifier.clickable {
+                        val intent = Intent(android.media.audiofx.AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
+                            putExtra(android.media.audiofx.AudioEffect.EXTRA_PACKAGE_NAME, context.packageName)
+                            putExtra(android.media.audiofx.AudioEffect.EXTRA_CONTENT_TYPE, android.media.audiofx.AudioEffect.CONTENT_TYPE_MUSIC)
+                        }
+                        if (intent.resolveActivity(context.packageManager) != null) {
+                            context.startActivity(intent)
+                        } else {
+                            viewModel.setExportStatus("No system equalizer found on this device.")
+                        }
+                    }
+                )
+            }
+
+            // Library
+            item {
+                SettingsHeader("Library")
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text("Library Folders") },
+                    supportingContent = { Text("Include or exclude specific folders") },
+                    leadingContent = { Icon(Icons.Default.Folder, contentDescription = null) },
+                    modifier = Modifier.clickable { onNavigateToFolders() }
+                )
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text("App Permissions") },
+                    supportingContent = { Text("Manage storage and audio permissions") },
+                    leadingContent = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                    modifier = Modifier.clickable {
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        context.startActivity(intent)
+                    }
+                )
+            }
+
+            // Library Maintenance
+            item {
+                SettingsHeader("Library Maintenance")
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text("Scan for Dead Links") },
+                    supportingContent = { Text("Find and remove missing files from database") },
+                    leadingContent = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    modifier = Modifier.clickable { viewModel.scanForMissingFiles() }
+                )
+                if (isScanning) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                }
+            }
+
+            // Danger Zone
+            item {
+                SettingsHeader("Danger Zone", color = MaterialTheme.colorScheme.error)
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text("Export Database") },
+                    supportingContent = { Text("Export library as a JSON file") },
+                    leadingContent = { Icon(Icons.Filled.Save, contentDescription = null) },
+                    modifier = Modifier.clickable { exportLauncher.launch("dhwani_database_export.json") }
+                )
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text("Flush Library", color = MaterialTheme.colorScheme.error) },
+                    supportingContent = { Text("Delete all songs from Dhwani database") },
+                    leadingContent = { Icon(Icons.Filled.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                    modifier = Modifier.clickable { showFlushDialog = true }
+                )
+            }
+            
+            item {
+                Spacer(modifier = Modifier.height(88.dp))
+            }
+        }
+    }
+
+    // 2-Step Confirmation Dialog for Cleanup
+    if (showMissingConfirmation1) {
+        AlertDialog(
+            onDismissRequest = { 
+                showMissingConfirmation1 = false 
+                viewModel.clearMissingFilesList()
+            },
+            title = { Text("Missing Files Found") },
+            text = { Text("Found ${missingSongs.size} missing songs. Do you want to proceed with removal?") },
+            confirmButton = {
+                Button(onClick = { 
+                    showMissingConfirmation1 = false
+                    showMissingConfirmation2 = true 
+                }) {
+                    Text("Proceed")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { 
+                    showMissingConfirmation1 = false 
+                    viewModel.clearMissingFilesList()
+                }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showMissingConfirmation2) {
+        AlertDialog(
+            onDismissRequest = { 
+                showMissingConfirmation2 = false 
+                viewModel.clearMissingFilesList()
+            },
+            title = { Text("Final Confirmation") },
+            text = { Text("This will permanently remove ${missingSongs.size} entries from your Dhwani library (the actual files will not be affected). Are you absolutely sure?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.removeMissingFiles()
+                        showMissingConfirmation2 = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Remove")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { 
+                    showMissingConfirmation2 = false 
+                    viewModel.clearMissingFilesList()
+                }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showFlushDialog) {
+        AlertDialog(
+            onDismissRequest = { showFlushDialog = false },
+            title = { Text("Flush Library?") },
+            text = { Text("This will wipe all indexed songs. Are you sure?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.flushLibrary()
+                        showFlushDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Flush")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFlushDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+fun SettingsHeader(title: String, color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = color,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
+    )
+}

@@ -6,8 +6,12 @@ import com.yourname.dhwani.domain.repository.AnalyticsRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
+import com.yourname.dhwani.data.local.dao.PlaybackEventDao
+import com.yourname.dhwani.data.local.entity.PlaybackEventEntity
+
 class LocalAnalyticsRepository @Inject constructor(
-    private val analyticsDao: SongAnalyticsDao
+    private val analyticsDao: SongAnalyticsDao,
+    private val playbackEventDao: PlaybackEventDao
 ) : AnalyticsRepository {
 
     override fun getAnalyticsForSong(mediaStoreId: String): Flow<SongAnalyticsEntity?> {
@@ -34,7 +38,27 @@ class LocalAnalyticsRepository @Inject constructor(
         analyticsDao.insertOrUpdate(current.copy(totalListeningTime = current.totalListeningTime + durationMs))
     }
 
+    override suspend fun recordPlaybackEvent(songId: String, durationPlayedMs: Long) {
+        val event = PlaybackEventEntity(
+            songId = songId,
+            timestamp = System.currentTimeMillis(),
+            durationPlayedMs = durationPlayedMs
+        )
+        playbackEventDao.insertEvent(event)
+        
+        // Also update aggregates
+        updateListeningTime(songId, durationPlayedMs)
+    }
+
     private suspend fun getOrCreate(mediaStoreId: String): SongAnalyticsEntity {
         return analyticsDao.getAnalyticsForSongSync(mediaStoreId) ?: SongAnalyticsEntity(mediaStoreId = mediaStoreId)
+    }
+
+    override fun getTopTracks(limit: Int): Flow<List<SongAnalyticsEntity>> {
+        return analyticsDao.getTopTracks(limit)
+    }
+
+    override fun getEventsSince(sinceTimestamp: Long): Flow<List<PlaybackEventEntity>> {
+        return playbackEventDao.getEventsSince(sinceTimestamp)
     }
 }

@@ -16,5 +16,6 @@ data class Song(
     val mimeType: String,
     val uri: String,
     val artworkUri: String,
+    val folderPath: String = "",
     val isFavorite: Boolean = false
 )

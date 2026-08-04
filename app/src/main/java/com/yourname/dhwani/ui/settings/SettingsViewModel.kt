@@ -1,0 +1,124 @@
+package com.yourname.dhwani.ui.settings
+
+import android.content.Context
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.yourname.dhwani.data.repository.LocalSongRepository
+import com.yourname.dhwani.domain.repository.AppTheme
+import com.yourname.dhwani.domain.repository.SettingsRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.io.File
+import java.io.FileOutputStream
+import javax.inject.Inject
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val settingsRepository: SettingsRepository,
+    private val localSongRepository: LocalSongRepository,
+    @ApplicationContext private val context: Context
+) : ViewModel() {
+
+    val appTheme = settingsRepository.appTheme.stateIn(
+        viewModelScope,
+        SharingStarted.Lazily,
+        AppTheme.DARK
+    )
+
+    val useDynamicColor = settingsRepository.useDynamicColor.stateIn(
+        viewModelScope,
+        SharingStarted.Lazily,
+        true
+    )
+
+    private val _missingSongs = MutableStateFlow<List<com.yourname.dhwani.domain.model.Song>>(emptyList())
+    val missingSongs = _missingSongs.asStateFlow()
+
+    private val _isScanning = MutableStateFlow(false)
+    val isScanning = _isScanning.asStateFlow()
+
+    private val _exportStatus = MutableStateFlow<String?>(null)
+    val exportStatus = _exportStatus.asStateFlow()
+
+    fun setAppTheme(theme: AppTheme) {
+        viewModelScope.launch {
+            settingsRepository.setAppTheme(theme)
+        }
+    }
+
+    fun setUseDynamicColor(useDynamic: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setUseDynamicColor(useDynamic)
+        }
+    }
+
+    fun scanForMissingFiles() {
+        if (_isScanning.value) return
+        _isScanning.value = true
+        _missingSongs.value = emptyList()
+
+        viewModelScope.launch {
+            val allDbSongs = localSongRepository.getAllSongs()
+            val missing = mutableListOf<com.yourname.dhwani.domain.model.Song>()
+            
+            for (song in allDbSongs) {
+                // Check if file still exists using content resolver
+                val uri = Uri.parse(song.uri)
+                try {
+                    context.contentResolver.openInputStream(uri)?.close()
+                } catch (e: Exception) {
+                    missing.add(song)
+                }
+            }
+            
+            _missingSongs.value = missing
+            _isScanning.value = false
+        }
+    }
+
+    fun removeMissingFiles() {
+        viewModelScope.launch {
+            val missingIds = _missingSongs.value.map { it.id }
+            localSongRepository.removeSongs(missingIds)
+            _missingSongs.value = emptyList()
+        }
+    }
+    
+    fun clearMissingFilesList() {
+        _missingSongs.value = emptyList()
+    }
+
+    fun exportDatabaseToUri(uri: android.net.Uri) {
+        viewModelScope.launch {
+            try {
+                val json = localSongRepository.exportDatabaseAsJson()
+                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                    outputStream.write(json.toByteArray())
+                }
+                _exportStatus.value = "Export successful"
+            } catch (e: Exception) {
+                _exportStatus.value = "Export Failed: ${e.message}"
+            }
+        }
+    }
+
+    fun clearExportStatus() {
+        _exportStatus.value = null
+    }
+
+    fun setExportStatus(message: String) {
+        _exportStatus.value = message
+    }
+
+    fun flushLibrary() {
+        viewModelScope.launch {
+            localSongRepository.clearAllSongs()
+        }
+    }
+}

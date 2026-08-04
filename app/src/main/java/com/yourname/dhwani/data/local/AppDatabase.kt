@@ -8,17 +8,41 @@ import com.yourname.dhwani.data.local.entity.PlaylistEntity
 import com.yourname.dhwani.data.local.entity.PlaylistSongCrossRef
 import com.yourname.dhwani.data.local.entity.SongAnalyticsEntity
 
+import com.yourname.dhwani.data.local.entity.SongEntity
+import com.yourname.dhwani.data.local.dao.SongDao
+import com.yourname.dhwani.data.local.entity.SearchHistoryEntity
+import com.yourname.dhwani.data.local.dao.SearchHistoryDao
+
+import com.yourname.dhwani.data.local.entity.FolderConfigEntity
+import com.yourname.dhwani.data.local.entity.BlacklistedSongEntity
+import com.yourname.dhwani.data.local.dao.FolderConfigDao
+import com.yourname.dhwani.data.local.dao.BlacklistedSongDao
+
+import androidx.room.TypeConverters
+import com.yourname.dhwani.data.local.entity.FolderStatusConverter
+
 @Database(
     entities = [
+        SongEntity::class,
         SongAnalyticsEntity::class,
         PlaylistEntity::class,
-        PlaylistSongCrossRef::class
+        PlaylistSongCrossRef::class,
+        SearchHistoryEntity::class,
+        com.yourname.dhwani.data.local.entity.PlaybackEventEntity::class,
+        FolderConfigEntity::class,
+        BlacklistedSongEntity::class
     ],
-    version = 1,
+    version = 5,
     exportSchema = false
 )
+@TypeConverters(FolderStatusConverter::class)
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun songDao(): SongDao
     abstract fun songAnalyticsDao(): SongAnalyticsDao
     abstract fun playlistDao(): PlaylistDao
+    abstract fun searchHistoryDao(): SearchHistoryDao
+    abstract fun playbackEventDao(): com.yourname.dhwani.data.local.dao.PlaybackEventDao
+    abstract fun folderConfigDao(): FolderConfigDao
+    abstract fun blacklistedSongDao(): BlacklistedSongDao
 }
 

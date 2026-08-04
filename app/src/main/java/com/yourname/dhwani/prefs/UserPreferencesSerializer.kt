@@ -17,6 +17,14 @@ object UserPreferencesSerializer : Serializer<UserPreferences> {
                 defaultValue
             } else {
                 val json = JSONObject(text)
+                val queueIdsJson = json.optJSONArray("queueIds")
+                val queueIdsList = mutableListOf<String>()
+                if (queueIdsJson != null) {
+                    for (i in 0 until queueIdsJson.length()) {
+                        queueIdsList.add(queueIdsJson.getString(i))
+                    }
+                }
+                
                 UserPreferences(
                     darkMode = json.optBoolean("darkMode", true),
                     lastSongId = if (json.has("lastSongId") && !json.isNull("lastSongId")) {
@@ -24,7 +32,11 @@ object UserPreferencesSerializer : Serializer<UserPreferences> {
                     } else {
                         null
                     },
-                    lastPositionMs = json.optLong("lastPositionMs", 0L)
+                    lastPositionMs = json.optLong("lastPositionMs", 0L),
+                    queueIds = queueIdsList,
+                    queueIndex = json.optInt("queueIndex", -1),
+                    username = json.optString("username", "User"),
+                    avatarUri = if (json.has("avatarUri") && !json.isNull("avatarUri")) json.getString("avatarUri") else null
                 )
             }
         } catch (e: Exception) {
@@ -39,6 +51,15 @@ object UserPreferencesSerializer : Serializer<UserPreferences> {
                 put("lastSongId", t.lastSongId)
             }
             put("lastPositionMs", t.lastPositionMs)
+            
+            val queueIdsArray = org.json.JSONArray()
+            t.queueIds.forEach { queueIdsArray.put(it) }
+            put("queueIds", queueIdsArray)
+            put("queueIndex", t.queueIndex)
+            put("username", t.username)
+            if (t.avatarUri != null) {
+                put("avatarUri", t.avatarUri)
+            }
         }
         output.write(json.toString().encodeToByteArray())
     }

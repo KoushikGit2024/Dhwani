@@ -15,7 +15,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class PlaybackRepository(private val context: Context) : Player.Listener {
+import com.yourname.dhwani.domain.repository.QueueRepository
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import com.yourname.dhwani.domain.repository.QueueUpdate
+
+class PlaybackRepository(
+    private val context: Context,
+    private val queueRepository: QueueRepository
+) : Player.Listener {
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
@@ -32,57 +42,70 @@ class PlaybackRepository(private val context: Context) : Player.Listener {
     private val _currentPosition = MutableStateFlow(0L)
     val currentPosition: StateFlow<Long> = _currentPosition.asStateFlow()
 
-    private val _currentSongIndex = MutableStateFlow<Int>(-1)
-    val currentSongIndex: StateFlow<Int> = _currentSongIndex.asStateFlow()
-    
-    private val _currentQueue = MutableStateFlow<List<Song>>(emptyList())
-    val currentQueue: StateFlow<List<Song>> = _currentQueue.asStateFlow()
+    private val _duration = MutableStateFlow(0L)
+    val duration: StateFlow<Long> = _duration.asStateFlow()
+
+    private val _bufferedPosition = MutableStateFlow(0L)
+    val bufferedPosition: StateFlow<Long> = _bufferedPosition.asStateFlow()
+
+    private val _isPlaying = MutableStateFlow(false)
+    val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
+
+    private val _playbackSpeed = MutableStateFlow(1f)
+    val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
+
+    private val scope = CoroutineScope(Dispatchers.Main)
+    private var progressJob: kotlinx.coroutines.Job? = null
 
     init {
         initializeController()
+        observeQueueUpdates()
     }
 
     private fun initializeController() {
-        Logger.d(Logger.Subsystem.PLAYBACK, "Initializing MediaController")
+        com.yourname.dhwani.core.utils.Logger.d(com.yourname.dhwani.core.utils.Logger.Subsystem.PLAYBACK, "Initializing MediaController")
         try {
-            val sessionToken = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-            controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
+            val sessionToken = androidx.media3.session.SessionToken(context, android.content.ComponentName(context, com.yourname.dhwani.service.PlaybackService::class.java))
+            controllerFuture = androidx.media3.session.MediaController.Builder(context, sessionToken).buildAsync()
             controllerFuture?.addListener({
                 try {
                     controller = controllerFuture?.get()
                     controller?.addListener(this)
                     _isConnected.value = true
-                    Logger.d(Logger.Subsystem.PLAYBACK, "MediaController Connected successfully")
+                    com.yourname.dhwani.core.utils.Logger.d(com.yourname.dhwani.core.utils.Logger.Subsystem.PLAYBACK, "MediaController Connected successfully")
                 } catch (e: Exception) {
-                    Logger.e(Logger.Subsystem.PLAYBACK, "Failed to connect MediaController", e)
+                    com.yourname.dhwani.core.utils.Logger.e(com.yourname.dhwani.core.utils.Logger.Subsystem.PLAYBACK, "Failed to connect MediaController", e)
                 }
-            }, ContextCompat.getMainExecutor(context))
+            }, androidx.core.content.ContextCompat.getMainExecutor(context))
         } catch (e: Exception) {
-            Logger.e(Logger.Subsystem.PLAYBACK, "Error building MediaController", e)
+            com.yourname.dhwani.core.utils.Logger.e(com.yourname.dhwani.core.utils.Logger.Subsystem.PLAYBACK, "Error building MediaController", e)
         }
     }
 
-    fun playQueue(queue: List<Song>, startIndex: Int) {
-        val mediaController = controller
-        if (mediaController == null) {
-            Logger.e(Logger.Subsystem.PLAYBACK, "playQueue called but MediaController is null!")
-            return
+    private fun observeQueueUpdates() {
+        scope.launch {
+            queueRepository.queueUpdates.collect { update ->
+                when (update) {
+                    is QueueUpdate.NewQueue -> {
+                        val mediaItems = update.queue.map { song ->
+                            MediaItem.Builder()
+                                .setMediaId(song.id)
+                                .setUri(song.uri)
+                                .build()
+                        }
+                        controller?.setMediaItems(mediaItems, update.startIndex, 0L)
+                        controller?.prepare()
+                        controller?.play()
+                    }
+                    is QueueUpdate.ItemAdded -> {
+                        val mediaItem = MediaItem.Builder().setMediaId(update.song.id).setUri(update.song.uri).build()
+                        controller?.addMediaItem(update.index, mediaItem)
+                    }
+                    is QueueUpdate.ItemRemoved -> controller?.removeMediaItem(update.index)
+                    is QueueUpdate.ItemMoved -> controller?.moveMediaItem(update.from, update.to)
+                }
+            }
         }
-        
-        Logger.d(Logger.Subsystem.PLAYBACK, "Playing queue of size ${queue.size} starting at $startIndex")
-        _currentQueue.value = queue
-        _currentSongIndex.value = startIndex
-
-        val mediaItems = queue.map { song ->
-            MediaItem.Builder()
-                .setMediaId(song.id)
-                .setUri(song.uri)
-                .build()
-        }
-
-        mediaController.setMediaItems(mediaItems, startIndex, 0L)
-        mediaController.prepare()
-        mediaController.play()
     }
 
     fun playPause() {
@@ -94,12 +117,29 @@ class PlaybackRepository(private val context: Context) : Player.Listener {
         }
     }
 
+    fun seekTo(position: Long) {
+        controller?.seekTo(position)
+    }
+
     fun skipToNext() {
         controller?.seekToNext()
     }
 
     fun skipToPrevious() {
         controller?.seekToPrevious()
+    }
+    
+    fun skipTo(index: Int) {
+        controller?.seekToDefaultPosition(index)
+        controller?.play()
+    }
+    
+    fun setShuffleModeEnabled(enabled: Boolean) {
+        controller?.shuffleModeEnabled = enabled
+    }
+
+    fun setRepeatMode(repeatMode: Int) {
+        controller?.repeatMode = repeatMode
     }
     
     override fun onPlaybackStateChanged(playbackState: Int) {
@@ -114,13 +154,37 @@ class PlaybackRepository(private val context: Context) : Player.Listener {
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
+        _isPlaying.value = isPlaying
         _playbackState.value = if (isPlaying) PlaybackState.PLAYING else PlaybackState.PAUSED
+        if (isPlaying) {
+            startProgressPolling()
+        } else {
+            stopProgressPolling()
+        }
+    }
+
+    private fun startProgressPolling() {
+        progressJob?.cancel()
+        progressJob = scope.launch {
+            while (true) {
+                controller?.let {
+                    _currentPosition.value = it.currentPosition
+                    _bufferedPosition.value = it.bufferedPosition
+                }
+                kotlinx.coroutines.delay(1000L)
+            }
+        }
+    }
+
+    private fun stopProgressPolling() {
+        progressJob?.cancel()
+        progressJob = null
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
         super.onMediaItemTransition(mediaItem, reason)
         controller?.currentMediaItemIndex?.let {
-            _currentSongIndex.value = it
+            queueRepository.syncCurrentIndex(it)
         }
     }
 
@@ -131,11 +195,23 @@ class PlaybackRepository(private val context: Context) : Player.Listener {
         _playbackError.value = error.message
     }
 
-    // Optional: a coroutine or handler to poll current position if needed, but for now we just get it when asked,
-    // or we can update it on events.
     override fun onEvents(player: Player, events: Player.Events) {
         super.onEvents(player, events)
-        _currentPosition.value = player.currentPosition
+        if (events.containsAny(
+                Player.EVENT_PLAYBACK_STATE_CHANGED,
+                Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                Player.EVENT_IS_PLAYING_CHANGED,
+                Player.EVENT_POSITION_DISCONTINUITY
+            )
+        ) {
+            _currentPosition.value = player.currentPosition
+            _bufferedPosition.value = player.bufferedPosition
+            _duration.value = player.duration.coerceAtLeast(0L)
+            _isPlaying.value = player.isPlaying
+        }
+        if (events.contains(Player.EVENT_PLAYBACK_PARAMETERS_CHANGED)) {
+            _playbackSpeed.value = player.playbackParameters.speed
+        }
     }
 
     fun release() {

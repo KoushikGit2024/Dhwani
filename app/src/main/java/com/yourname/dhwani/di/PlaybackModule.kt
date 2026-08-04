@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import com.yourname.dhwani.domain.repository.QueueRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -16,8 +17,9 @@ object PlaybackModule {
     @Provides
     @Singleton
     fun providePlaybackRepository(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        queueRepository: QueueRepository
     ): PlaybackRepository {
-        return PlaybackRepository(context)
+        return PlaybackRepository(context, queueRepository)
     }
 }

@@ -1,4 +1,4 @@
-﻿package com.yourname.dhwani.ui
+package com.yourname.dhwani.ui
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,18 +14,31 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.yourname.dhwani.ui.library.LibraryScreen
+import com.yourname.dhwani.ui.navigation.MainScreen
 import com.yourname.dhwani.ui.permission.PermissionScreen
 import com.yourname.dhwani.ui.splash.SplashScreen
 import com.yourname.dhwani.ui.theme.DhwaniTheme
 import dagger.hilt.android.AndroidEntryPoint
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.yourname.dhwani.domain.repository.SettingsRepository
+import com.yourname.dhwani.domain.repository.AppTheme
+import javax.inject.Inject
+
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            DhwaniTheme {
+            val currentTheme by settingsRepository.appTheme.collectAsState(initial = AppTheme.DARK)
+            val useDynamicColor by settingsRepository.useDynamicColor.collectAsState(initial = true)
+            
+            DhwaniTheme(appTheme = currentTheme, useDynamicColor = useDynamicColor) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -50,7 +63,7 @@ fun DhwaniApp() {
         composable("splash") {
             SplashScreen(
                 onNavigateToLibrary = {
-                    navController.navigate("library") {
+                    navController.navigate("main") {
                         popUpTo("splash") { inclusive = true }
                     }
                 },
@@ -64,14 +77,15 @@ fun DhwaniApp() {
         composable("permission") {
             PermissionScreen(
                 onPermissionGranted = {
-                    navController.navigate("library") {
+                    navController.navigate("main") {
                         popUpTo("permission") { inclusive = true }
                     }
                 }
             )
         }
-        composable("library") {
-            LibraryScreen()
+        composable("main") {
+            MainScreen()
         }
     }
 }
+
