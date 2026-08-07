@@ -24,14 +24,29 @@ class LocalPlaylistRepository @Inject constructor(
         return playlistDao.getPlaylist(playlistId)
     }
 
-    override suspend fun createPlaylist(name: String, description: String): Long {
+    override suspend fun createPlaylist(name: String, description: String, mediaStoreIds: List<String>): Long {
         val entity = PlaylistEntity(
             name = name,
             description = description,
             createdAt = System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis()
         )
-        return playlistDao.insertPlaylist(entity)
+        val id = playlistDao.insertPlaylist(entity)
+        if (mediaStoreIds.isNotEmpty()) {
+            addSongsToPlaylist(id, mediaStoreIds)
+        }
+        return id
+    }
+
+    override suspend fun updatePlaylist(playlistId: Long, name: String, description: String) {
+        val playlist = playlistDao.getPlaylist(playlistId)
+        if (playlist != null) {
+            playlistDao.updatePlaylist(playlist.copy(
+                name = name, 
+                description = description, 
+                updatedAt = System.currentTimeMillis()
+            ))
+        }
     }
 
     override suspend fun deletePlaylist(playlistId: Long) {
@@ -42,15 +57,30 @@ class LocalPlaylistRepository @Inject constructor(
     }
 
     override suspend fun addSongToPlaylist(playlistId: Long, mediaStoreId: String) {
-        // Need to know position, usually append to end. 
-        // For simplicity right now we'll put position 0, or we can fetch max position.
+        val maxPos = playlistDao.getMaxPosition(playlistId) ?: -1
         val crossRef = PlaylistSongCrossRef(
             playlistId = playlistId,
             mediaStoreId = mediaStoreId,
-            position = System.currentTimeMillis().toInt(), // Temporary simplistic positioning
+            position = maxPos + 1,
             addedAt = System.currentTimeMillis()
         )
         playlistDao.insertPlaylistSong(crossRef)
+    }
+
+    override suspend fun addSongsToPlaylist(playlistId: Long, mediaStoreIds: List<String>) {
+        if (mediaStoreIds.isEmpty()) return
+        var maxPos = playlistDao.getMaxPosition(playlistId) ?: -1
+        val time = System.currentTimeMillis()
+        val crossRefs = mediaStoreIds.map { mediaStoreId ->
+            maxPos++
+            PlaylistSongCrossRef(
+                playlistId = playlistId,
+                mediaStoreId = mediaStoreId,
+                position = maxPos,
+                addedAt = time
+            )
+        }
+        playlistDao.insertPlaylistSongs(crossRefs)
     }
 
     override suspend fun removeSongFromPlaylist(playlistId: Long, mediaStoreId: String) {

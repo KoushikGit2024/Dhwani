@@ -12,6 +12,7 @@ data class SongAnalyticsEntity(
     val totalListeningTime: Long = 0L,
     val lastPlayed: Long = 0L,
     val firstPlayed: Long = 0L,
+    val isFavorite: Boolean = false,
     val favoriteScore: Float = 0f,
     val averageCompletion: Float = 0f,
     val longestSession: Long = 0L,

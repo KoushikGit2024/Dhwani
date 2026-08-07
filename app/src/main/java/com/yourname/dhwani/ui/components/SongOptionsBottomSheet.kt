@@ -1,0 +1,157 @@
+package com.yourname.dhwani.ui.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yourname.dhwani.domain.model.Song
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SongOptionsBottomSheet(
+    song: Song,
+    onDismissRequest: () -> Unit,
+    currentPlaylistId: Long? = null,
+    onNavigateToAlbum: (String) -> Unit,
+    onNavigateToArtist: (String) -> Unit,
+    onShowPlaylistPicker: (Song) -> Unit,
+    viewModel: SongActionViewModel = hiltViewModel()
+) {
+    val isFavorite by viewModel.checkIsFavorite(song.id).collectAsStateWithLifecycle()
+
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 32.dp)
+        ) {
+            // Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ArtworkImage(
+                    data = song.artworkUri,
+                    modifier = Modifier.size(48.dp)
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Column {
+                    Text(
+                        text = song.title,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = song.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            // Actions
+            LazyColumn {
+                item {
+                    ListItem(
+                        headlineContent = { Text("Play Next") },
+                        leadingContent = { Icon(Icons.Default.PlaylistPlay, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            viewModel.playNext(song)
+                            onDismissRequest()
+                        }
+                    )
+                }
+                
+                item {
+                    ListItem(
+                        headlineContent = { Text("Add to Queue") },
+                        leadingContent = { Icon(Icons.Default.QueueMusic, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            viewModel.addToQueue(song)
+                            onDismissRequest()
+                        }
+                    )
+                }
+
+                item {
+                    ListItem(
+                        headlineContent = { Text("Add to Playlist") },
+                        leadingContent = { Icon(Icons.Default.PlaylistAdd, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            onDismissRequest()
+                            onShowPlaylistPicker(song)
+                        }
+                    )
+                }
+                
+                if (currentPlaylistId != null) {
+                    item {
+                        ListItem(
+                            headlineContent = { Text("Remove from this Playlist") },
+                            leadingContent = { Icon(Icons.Default.RemoveCircleOutline, contentDescription = null) },
+                            modifier = Modifier.clickable {
+                                viewModel.removeFromPlaylist(currentPlaylistId, song.id)
+                                onDismissRequest()
+                            }
+                        )
+                    }
+                }
+
+                item {
+                    ListItem(
+                        headlineContent = { 
+                            Text(if (isFavorite) "Remove from Favorites" else "Add to Favorites") 
+                        },
+                        leadingContent = { 
+                            Icon(
+                                if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, 
+                                contentDescription = null,
+                                tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            ) 
+                        },
+                        modifier = Modifier.clickable {
+                            viewModel.toggleFavorite(song.id)
+                            onDismissRequest() // or leave open for feedback?
+                        }
+                    )
+                }
+
+                item {
+                    ListItem(
+                        headlineContent = { Text("Go to Album") },
+                        leadingContent = { Icon(Icons.Default.Album, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            onDismissRequest()
+                            onNavigateToAlbum(song.album)
+                        }
+                    )
+                }
+
+                item {
+                    ListItem(
+                        headlineContent = { Text("Go to Artist") },
+                        leadingContent = { Icon(Icons.Default.Person, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            onDismissRequest()
+                            onNavigateToArtist(song.artist)
+                        }
+                    )
+                }
+            }
+        }
+    }
+}

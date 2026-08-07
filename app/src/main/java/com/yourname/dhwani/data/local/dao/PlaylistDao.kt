@@ -34,6 +34,12 @@ interface PlaylistDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlaylistSong(crossRef: PlaylistSongCrossRef)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPlaylistSongs(crossRefs: List<PlaylistSongCrossRef>)
+
+    @Query("SELECT MAX(position) FROM playlist_songs WHERE playlistId = :playlistId")
+    suspend fun getMaxPosition(playlistId: Long): Int?
+
     @Query("SELECT * FROM playlist_songs WHERE playlistId = :playlistId AND mediaStoreId = :mediaStoreId LIMIT 1")
     suspend fun getPlaylistSongCrossRef(playlistId: Long, mediaStoreId: String): PlaylistSongCrossRef?
 

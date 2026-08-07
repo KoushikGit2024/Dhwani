@@ -26,14 +26,11 @@ class LocalSearchRepository @Inject constructor(
             val songsDef = async { fetchSongs(q) }
             val albumsDef = async { fetchAlbums(q) }
             val artistsDef = async { fetchArtists(q) }
-            val foldersDef = async { fetchFolders(q) }
 
             SearchResult(
                 songs = songsDef.await(),
                 albums = albumsDef.await(),
-                artists = artistsDef.await(),
-                folders = foldersDef.await(),
-                playlists = emptyList() // Deferred to Playlist milestone
+                artists = artistsDef.await()
             )
         }
     }
@@ -249,48 +246,5 @@ class LocalSearchRepository @Inject constructor(
         return artists
     }
 
-    private suspend fun fetchFolders(query: String): List<Folder> {
-        val folders = mutableMapOf<String, Folder>()
-        val uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-        val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) MediaStore.Audio.Media.RELATIVE_PATH else MediaStore.Audio.Media.DATA
-        val projection = arrayOf(pathColumn)
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND $pathColumn LIKE ?"
-        val selectionArgs = arrayOf(query)
-        val sortOrder = buildSortOrder(50, "${MediaStore.Audio.Media.TITLE} ASC")
-
-        val cursor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            contentResolver.query(
-                uri, projection, buildQueryArgs(50)?.apply {
-                    putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
-                    putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, selectionArgs)
-                    putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${MediaStore.Audio.Media.TITLE} ASC")
-                }, null
-            )
-        } else {
-            contentResolver.query(uri, projection, selection, selectionArgs, sortOrder)
-        }
-
-        cursor?.use { c ->
-            val pCol = c.getColumnIndexOrThrow(pathColumn)
-            while (c.moveToNext() && folders.size < 10) {
-                kotlinx.coroutines.yield()
-                val rawPath = c.getString(pCol) ?: continue
-                val normalizedPath = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rawPath else rawPath.substringBeforeLast("/", "")
-                if (normalizedPath.isNotBlank()) {
-                    val folderName = normalizedPath.trimEnd('/').substringAfterLast('/')
-                    val existing = folders[normalizedPath]
-                    if (existing != null) {
-                        folders[normalizedPath] = existing.copy(songCount = existing.songCount + 1)
-                    } else {
-                        folders[normalizedPath] = Folder(
-                            path = normalizedPath,
-                            name = folderName.ifBlank { normalizedPath },
-                            songCount = 1
-                        )
-                    }
-                }
-            }
-        }
-        return folders.values.toList()
-    }
+    // Removed fetchFolders as per constraints
 }

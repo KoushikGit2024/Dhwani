@@ -1,0 +1,70 @@
+package com.yourname.dhwani.ui.components
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.yourname.dhwani.domain.model.Song
+import com.yourname.dhwani.domain.repository.AnalyticsRepository
+import com.yourname.dhwani.domain.repository.PlaylistRepository
+import com.yourname.dhwani.domain.repository.QueueRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class SongActionViewModel @Inject constructor(
+    private val analyticsRepository: AnalyticsRepository,
+    private val playlistRepository: PlaylistRepository,
+    private val queueRepository: QueueRepository
+) : ViewModel() {
+
+    fun toggleFavorite(songId: String) {
+        viewModelScope.launch {
+            analyticsRepository.toggleFavorite(songId)
+        }
+    }
+
+    fun playNext(song: Song) {
+        viewModelScope.launch {
+            queueRepository.playNext(song)
+        }
+    }
+
+    fun addToQueue(song: Song) {
+        viewModelScope.launch {
+            queueRepository.addToQueue(song)
+        }
+    }
+
+    fun addToPlaylist(playlistId: Long, songId: String) {
+        viewModelScope.launch {
+            playlistRepository.addSongToPlaylist(playlistId, songId)
+        }
+    }
+    
+    fun addSongsToPlaylist(playlistId: Long, songs: List<Song>) {
+        viewModelScope.launch {
+            songs.forEach { song ->
+                playlistRepository.addSongToPlaylist(playlistId, song.id)
+            }
+        }
+    }
+    
+    fun removeFromPlaylist(playlistId: Long, songId: String) {
+        viewModelScope.launch {
+            playlistRepository.removeSongFromPlaylist(playlistId, songId)
+        }
+    }
+
+    fun checkIsFavorite(songId: String): StateFlow<Boolean> {
+        val flow = MutableStateFlow(false)
+        viewModelScope.launch {
+            analyticsRepository.getAnalyticsForSong(songId).collect { analytics ->
+                flow.value = analytics?.isFavorite ?: false
+            }
+        }
+        return flow.asStateFlow()
+    }
+}

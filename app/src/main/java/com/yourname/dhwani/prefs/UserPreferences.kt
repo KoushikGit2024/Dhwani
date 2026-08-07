@@ -7,6 +7,8 @@ data class UserPreferences(
     val queueIds: List<String> = emptyList(),
     val queueIndex: Int = -1,
     val username: String = "User",
-    val avatarUri: String? = null
+    val avatarUri: String? = null,
+    val bio: String = "I love listening to music on Dhwani!",
+    val joinedDate: Long = System.currentTimeMillis()
 )
 

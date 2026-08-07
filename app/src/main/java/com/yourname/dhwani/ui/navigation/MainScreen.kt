@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,10 +34,27 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.yourname.dhwani.ui.components.MiniPlayer
 import com.yourname.dhwani.ui.library.LibraryScreen
-
+import androidx.navigation.navArgument
+import androidx.navigation.NavType
+import com.yourname.dhwani.ui.album.AlbumDetailsScreen
+import com.yourname.dhwani.ui.artist.ArtistDetailsScreen
+import com.yourname.dhwani.ui.category.CategoryListScreen
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.foundation.clickable
+import com.yourname.dhwani.ui.playlists.SmartPlaylistDetailsScreen
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ListItem
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.LaunchedEffect
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
     object Home : Screen("home", "Home", Icons.Filled.Home)
@@ -55,6 +73,7 @@ val bottomNavItems = listOf(
     Screen.Settings
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     viewModel: MainViewModel = hiltViewModel()
@@ -65,14 +84,25 @@ fun MainScreen(
     val currentSongIndex by viewModel.currentSongIndex.collectAsStateWithLifecycle()
     val currentQueue by viewModel.currentQueue.collectAsStateWithLifecycle()
     val currentPosition by viewModel.currentPosition.collectAsStateWithLifecycle()
+    val avatarUri by viewModel.avatarUri.collectAsStateWithLifecycle()
+
+    var showAccountMenu by remember { mutableStateOf(false) }
 
     val currentSong = if (currentSongIndex in currentQueue.indices) currentQueue[currentSongIndex] else null
 
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    var currentTab by rememberSaveable { mutableStateOf(Screen.Home.route) }
+
+    LaunchedEffect(currentRoute) {
+        if (currentRoute != null && bottomNavItems.any { it.route == currentRoute }) {
+            currentTab = currentRoute
+        }
+    }
+
     Scaffold(
         bottomBar = {
-            val navBackStackEntry by navController.currentBackStackEntryAsState()
-            val currentRoute = navBackStackEntry?.destination?.route
-            
             if (currentRoute != "now_playing") {
                 Column {
                     MiniPlayer(
@@ -89,18 +119,22 @@ fun MainScreen(
                         val currentDestination = navBackStackEntry?.destination
                         
                         bottomNavItems.forEach { screen ->
-                            val selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true
+                            val selected = currentTab == screen.route
                             NavigationBarItem(
                                 icon = { Icon(screen.icon, contentDescription = screen.title) },
                                 label = { Text(screen.title) },
                                 selected = selected,
                                 onClick = {
-                                    navController.navigate(screen.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
+                                    if (currentTab == screen.route) {
+                                        navController.popBackStack(screen.route, inclusive = false)
+                                    } else {
+                                        navController.navigate(screen.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = true
                                         }
-                                        launchSingleTop = true
-                                        restoreState = true
                                     }
                                 },
                                 colors = NavigationBarItemDefaults.colors(
@@ -139,9 +173,14 @@ fun MainScreen(
             ) {
                 composable(Screen.Home.route) {
                     com.yourname.dhwani.ui.home.HomeScreen(
-                        onNavigateToAnalytics = { navController.navigate("analytics") },
-                        onNavigateToProfile = { navController.navigate("profile") },
-                        onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
+                        avatarUri = avatarUri,
+                        onOpenAccountMenu = { showAccountMenu = true },
+                        onNavigateToPlaylist = { playlistId ->
+                            navController.navigate("playlist_details/$playlistId")
+                        },
+                        onNavigateToCategory = { category ->
+                            navController.navigate("category/$category")
+                        }
                     )
                 }
                 composable("analytics") {
@@ -151,23 +190,41 @@ fun MainScreen(
                 }
                 composable("profile") {
                     com.yourname.dhwani.ui.profile.ProfileScreen(
+                        onBackClick = { navController.navigateUp() },
+                        onEditClick = { navController.navigate("edit_profile") }
+                    )
+                }
+                composable("edit_profile") {
+                    com.yourname.dhwani.ui.profile.EditProfileScreen(
                         onBackClick = { navController.navigateUp() }
                     )
                 }
                 composable(Screen.Search.route) {
                     com.yourname.dhwani.ui.search.SearchScreen(
-                        onNavigateToPlaylist = { playlistId ->
-                            // TODO: Navigate to Playlist details
-                        }
+                        onNavigateToPlaylist = { id -> navController.navigate("playlist_details/$id") },
+                        onNavigateToAlbum = { route -> navController.navigate(route) },
+                        onNavigateToArtist = { route -> navController.navigate(route) },
+                        avatarUri = avatarUri,
+                        onOpenAccountMenu = { showAccountMenu = true }
                     )
                 }
                 composable(Screen.Library.route) {
-                    LibraryScreen()
+                    LibraryScreen(
+                        avatarUri = avatarUri,
+                        onOpenAccountMenu = { showAccountMenu = true },
+                        onNavigateToAlbum = { route -> navController.navigate(route) },
+                        onNavigateToArtist = { route -> navController.navigate(route) }
+                    )
                 }
                 composable(Screen.Playlists.route) {
                     com.yourname.dhwani.ui.playlists.PlaylistsScreen(
                         onNavigateToPlaylist = { playlistId ->
                             navController.navigate("playlist_details/$playlistId")
+                        },
+                        avatarUri = avatarUri,
+                        onOpenAccountMenu = { showAccountMenu = true },
+                        onNavigateToCategory = { category ->
+                            navController.navigate("category/$category")
                         }
                     )
                 }
@@ -178,7 +235,39 @@ fun MainScreen(
                     val playlistId = it.arguments?.getLong("playlistId") ?: -1L
                     com.yourname.dhwani.ui.playlists.PlaylistDetailsScreen(
                         playlistId = playlistId,
-                        onBackClick = { navController.navigateUp() }
+                        onBackClick = { navController.navigateUp() },
+                        onNavigateToAlbum = { route -> navController.navigate(route) },
+                        onNavigateToArtist = { route -> navController.navigate(route) }
+                    )
+                }
+                composable(
+                    route = "album_details/{albumName}",
+                    arguments = listOf(navArgument("albumName") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val albumNameRaw = backStackEntry.arguments?.getString("albumName") ?: ""
+                    val albumName = URLDecoder.decode(albumNameRaw, StandardCharsets.UTF_8.name())
+                    AlbumDetailsScreen(
+                        albumName = albumName,
+                        onBackClick = { navController.popBackStack() },
+                        onNavigateToArtist = { artistNameStr -> 
+                            val encoded = java.net.URLEncoder.encode(artistNameStr, StandardCharsets.UTF_8.name())
+                            navController.navigate("artist_details/$encoded")
+                        }
+                    )
+                }
+                composable(
+                    route = "artist_details/{artistName}",
+                    arguments = listOf(navArgument("artistName") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val artistNameRaw = backStackEntry.arguments?.getString("artistName") ?: ""
+                    val artistName = URLDecoder.decode(artistNameRaw, StandardCharsets.UTF_8.name())
+                    ArtistDetailsScreen(
+                        artistName = artistName,
+                        onBackClick = { navController.popBackStack() },
+                        onNavigateToAlbum = { albumNameStr -> 
+                            val encoded = java.net.URLEncoder.encode(albumNameStr, StandardCharsets.UTF_8.name())
+                            navController.navigate("album_details/$encoded")
+                        }
                     )
                 }
                 composable(Screen.Add.route) {
@@ -197,6 +286,115 @@ fun MainScreen(
                 composable("now_playing") {
                     com.yourname.dhwani.ui.nowplaying.NowPlayingScreen(
                         onBackClick = { navController.navigateUp() }
+                    )
+                }
+                
+                composable(
+                    route = "smart_playlist/{type}",
+                    arguments = listOf(navArgument("type") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val type = backStackEntry.arguments?.getString("type") ?: ""
+                    com.yourname.dhwani.ui.playlists.SmartPlaylistDetailsScreen(
+                        type = type,
+                        onBackClick = { navController.popBackStack() },
+                        onNavigateToAlbum = { route -> navController.navigate(route) },
+                        onNavigateToArtist = { route -> navController.navigate(route) }
+                    )
+                }
+                
+                composable(
+                    route = "album_details/{albumName}",
+                    arguments = listOf(navArgument("albumName") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val albumNameRaw = backStackEntry.arguments?.getString("albumName") ?: ""
+                    val albumName = URLDecoder.decode(albumNameRaw, StandardCharsets.UTF_8.name())
+                    AlbumDetailsScreen(
+                        albumName = albumName,
+                        onBackClick = { navController.popBackStack() },
+                        onNavigateToArtist = { artistNameStr -> 
+                            val encoded = java.net.URLEncoder.encode(artistNameStr, StandardCharsets.UTF_8.name())
+                            navController.navigate("artist_details/$encoded")
+                        }
+                    )
+                }
+                
+                composable(
+                    route = "artist_details/{artistName}",
+                    arguments = listOf(navArgument("artistName") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val artistNameRaw = backStackEntry.arguments?.getString("artistName") ?: ""
+                    val artistName = URLDecoder.decode(artistNameRaw, StandardCharsets.UTF_8.name())
+                    ArtistDetailsScreen(
+                        artistName = artistName,
+                        onBackClick = { navController.popBackStack() },
+                        onNavigateToAlbum = { albumNameStr -> 
+                            val encoded = java.net.URLEncoder.encode(albumNameStr, StandardCharsets.UTF_8.name())
+                            navController.navigate("album_details/$encoded")
+                        }
+                    )
+                }
+                
+                composable(
+                    route = "category/{categoryName}",
+                    arguments = listOf(navArgument("categoryName") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val categoryName = backStackEntry.arguments?.getString("categoryName") ?: "Albums"
+                    CategoryListScreen(
+                        categoryName = categoryName,
+                        onBackClick = { navController.popBackStack() },
+                        onItemClick = { item ->
+                            val encoded = java.net.URLEncoder.encode(item, StandardCharsets.UTF_8.name())
+                            if (categoryName == "Albums") {
+                                navController.navigate("album_details/$encoded")
+                            } else if (categoryName == "Artists") {
+                                navController.navigate("artist_details/$encoded")
+                            } else if (categoryName == "Folders") {
+                                navController.navigate("folder_details/$encoded")
+                            }
+                        }
+                    )
+                }
+                
+                composable(
+                    route = "folder_details/{folderPath}",
+                    arguments = listOf(navArgument("folderPath") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val encoded = backStackEntry.arguments?.getString("folderPath") ?: ""
+                    val folderPath = java.net.URLDecoder.decode(encoded, StandardCharsets.UTF_8.name())
+                    com.yourname.dhwani.ui.folder.FolderDetailsScreen(
+                        folderPath = folderPath,
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
+            }
+        }
+        if (showAccountMenu) {
+            ModalBottomSheet(onDismissRequest = { showAccountMenu = false }) {
+                Column(modifier = Modifier.padding(bottom = 32.dp)) {
+                    Text("Account & Settings", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
+                    ListItem(
+                        headlineContent = { Text("Profile") },
+                        leadingContent = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            showAccountMenu = false
+                            navController.navigate("profile")
+                        }
+                    )
+                    ListItem(
+                        headlineContent = { Text("Analytics Dashboard") },
+                        leadingContent = { Icon(Icons.Default.BarChart, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            showAccountMenu = false
+                            navController.navigate("analytics")
+                        }
+                    )
+                    ListItem(
+                        headlineContent = { Text("Settings") },
+                        leadingContent = { Icon(Icons.Default.Settings, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            showAccountMenu = false
+                            navController.navigate(Screen.Settings.route)
+                        }
                     )
                 }
             }

@@ -1,16 +1,32 @@
 package com.yourname.dhwani.ui.navigation
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.yourname.dhwani.domain.playback.PlaybackRepository
 import com.yourname.dhwani.domain.repository.QueueRepository
+import com.yourname.dhwani.prefs.UserPreferences
+import androidx.datastore.core.DataStore
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val playbackRepository: PlaybackRepository,
-    private val queueRepository: QueueRepository
+    private val queueRepository: QueueRepository,
+    private val dataStore: DataStore<UserPreferences>
 ) : ViewModel() {
+    val avatarUri: StateFlow<String?> = dataStore.data
+        .map { it.avatarUri }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            initialValue = null
+        )
+
     val playbackState = playbackRepository.playbackState
     val currentSongIndex = queueRepository.currentSongIndex
     val currentQueue = queueRepository.currentQueue
@@ -46,7 +62,6 @@ class MainViewModel @Inject constructor(
     fun toggleShuffle() {
         val newMode = !shuffleModeEnabled.value
         queueRepository.setShuffleModeEnabled(newMode)
-        playbackRepository.setShuffleModeEnabled(newMode)
     }
 
     fun toggleRepeat() {
@@ -57,5 +72,9 @@ class MainViewModel @Inject constructor(
         }
         queueRepository.setRepeatMode(newMode)
         playbackRepository.setRepeatMode(newMode)
+    }
+
+    fun stopPlayback() {
+        queueRepository.clearQueue()
     }
 }

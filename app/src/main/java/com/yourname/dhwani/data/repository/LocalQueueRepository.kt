@@ -31,6 +31,9 @@ class LocalQueueRepository @Inject constructor(
     private val _queueUpdates = MutableSharedFlow<com.yourname.dhwani.domain.repository.QueueUpdate>(extraBufferCapacity = 10)
     override val queueUpdates: SharedFlow<com.yourname.dhwani.domain.repository.QueueUpdate> = _queueUpdates.asSharedFlow()
 
+    private val _currentQueueTitle = MutableStateFlow<String?>(null)
+    override val currentQueueTitle: StateFlow<String?> = _currentQueueTitle.asStateFlow()
+
     private val _currentQueue = MutableStateFlow<List<Song>>(emptyList())
     override val currentQueue: StateFlow<List<Song>> = _currentQueue.asStateFlow()
 
@@ -60,8 +63,8 @@ class LocalQueueRepository @Inject constructor(
                     if (restoredQueue.isNotEmpty()) {
                         _currentQueue.value = restoredQueue
                         _currentSongIndex.value = if (prefs.queueIndex in restoredQueue.indices) prefs.queueIndex else 0
-                        // Broadcast initial queue to playback repository
-                        _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.NewQueue(restoredQueue, _currentSongIndex.value))
+                        // Broadcast initial queue to playback repository (autoPlay = false)
+                        _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.NewQueue(restoredQueue, _currentSongIndex.value, autoPlay = false))
                     }
                 }
             } catch (e: Exception) {
@@ -85,7 +88,10 @@ class LocalQueueRepository @Inject constructor(
 
     private var userQueueCount = 0
 
-    override fun setQueue(queue: List<Song>, startIndex: Int) {
+    override fun setQueue(queue: List<Song>, startIndex: Int, title: String?) {
+        if (queue.isEmpty()) return
+        
+        _currentQueueTitle.value = title
         _currentQueue.value = queue
         _currentSongIndex.value = startIndex
         userQueueCount = 0 // Reset user queue when a new context is played
@@ -96,10 +102,11 @@ class LocalQueueRepository @Inject constructor(
     override fun playNext(song: Song) {
         val currentQueueList = _currentQueue.value.toMutableList()
         val index = if (_currentSongIndex.value != -1) _currentSongIndex.value + 1 else 0
-        currentQueueList.add(index, song)
+        val safeIndex = index.coerceIn(0, currentQueueList.size)
+        currentQueueList.add(safeIndex, song)
         _currentQueue.value = currentQueueList
         userQueueCount++ // It's part of the user queue now, and added at the very front
-        _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.ItemAdded(song, index))
+        _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.ItemAdded(song, safeIndex))
         persistQueue()
     }
 
@@ -110,10 +117,11 @@ class LocalQueueRepository @Inject constructor(
         } else {
             currentQueueList.size
         }
-        currentQueueList.add(index, song)
+        val safeIndex = index.coerceIn(0, currentQueueList.size)
+        currentQueueList.add(safeIndex, song)
         _currentQueue.value = currentQueueList
         userQueueCount++
-        _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.ItemAdded(song, index))
+        _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.ItemAdded(song, safeIndex))
         persistQueue()
     }
 
@@ -133,6 +141,7 @@ class LocalQueueRepository @Inject constructor(
     }
 
     override fun moveItem(fromIndex: Int, toIndex: Int) {
+        if (fromIndex == toIndex) return
         val currentQueueList = _currentQueue.value.toMutableList()
         if (fromIndex in currentQueueList.indices && toIndex in currentQueueList.indices) {
             val item = currentQueueList.removeAt(fromIndex)
@@ -152,18 +161,20 @@ class LocalQueueRepository @Inject constructor(
     }
 
     override fun setShuffleModeEnabled(enabled: Boolean) {
-        _shuffleModeEnabled.value = enabled
-        if (enabled && _currentQueue.value.isNotEmpty()) {
-            val currentIdx = _currentSongIndex.value
-            if (currentIdx in _currentQueue.value.indices && currentIdx < _currentQueue.value.size - 1) {
-                val pastAndCurrent = _currentQueue.value.subList(0, currentIdx + 1)
-                val remaining = _currentQueue.value.subList(currentIdx + 1, _currentQueue.value.size).shuffled()
-                val newQueue = pastAndCurrent + remaining
-                _currentQueue.value = newQueue
-                _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.NewQueue(newQueue, currentIdx))
-                persistQueue()
+        val current = _currentQueue.value
+        val currentIndex = _currentSongIndex.value
+
+        if (enabled) {
+            if (currentIndex >= 0 && currentIndex < current.size - 1) {
+                val pastAndCurrent = current.take(currentIndex + 1)
+                val upcoming = current.drop(currentIndex + 1)
+                val shuffledUpcoming = upcoming.shuffled()
+                _currentQueue.value = pastAndCurrent + shuffledUpcoming
+                _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.UpdateUpcoming(shuffledUpcoming, currentIndex + 1))
             }
         }
+        _shuffleModeEnabled.value = enabled
+        persistQueue()
     }
 
     override fun setRepeatMode(repeatMode: Int) {
@@ -185,14 +196,14 @@ class LocalQueueRepository @Inject constructor(
                 try {
                     val allSongs = songRepository.getAllSongs()
                     if (allSongs.isNotEmpty()) {
-                        // Pick 5 random songs that are not the current song
+                        // Pick 5 random songs that are not the current song (Keep infinite queue size manageable)
                         val currentSongId = currentQueueList.getOrNull(index)?.id
                         val suggestions = allSongs.filter { it.id != currentSongId }.shuffled().take(5)
                         if (suggestions.isNotEmpty()) {
                             val newQueue = currentQueueList + suggestions
                             _currentQueue.value = newQueue
-                            // Tell media controller about new items by emitting a NewQueue (easiest way to sync)
-                            _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.NewQueue(newQueue, index))
+                            // Use UpdateUpcoming instead of NewQueue to safely append without interrupting active playback
+                            _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.UpdateUpcoming(suggestions, currentQueueList.size))
                             persistQueue()
                         }
                     }
@@ -201,5 +212,13 @@ class LocalQueueRepository @Inject constructor(
                 }
             }
         }
+    }
+
+    override fun clearQueue() {
+        _currentQueue.value = emptyList()
+        _currentSongIndex.value = -1
+        userQueueCount = 0
+        _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.Clear)
+        persistQueue()
     }
 }

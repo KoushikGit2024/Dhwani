@@ -9,6 +9,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.yourname.dhwani.domain.provider.SmartPlaylistProvider
+import com.yourname.dhwani.data.local.entity.PlaylistEntity
+import com.yourname.dhwani.domain.repository.QueueRepository
+import com.yourname.dhwani.domain.playback.PlaybackRepository
 
 data class PlaylistUiModel(
     val playlist: Playlist,
@@ -18,7 +22,10 @@ data class PlaylistUiModel(
 @HiltViewModel
 class PlaylistsViewModel @Inject constructor(
     private val playlistRepository: PlaylistRepository,
-    private val songRepository: SongRepository
+    private val songRepository: SongRepository,
+    private val smartPlaylistProvider: SmartPlaylistProvider,
+    private val queueRepository: QueueRepository,
+    private val playbackRepository: PlaybackRepository
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -27,6 +34,15 @@ class PlaylistsViewModel @Inject constructor(
     // 0: Playlists, 1: Albums, 2: Artists
     private val _selectedFilter = MutableStateFlow(0)
     val selectedFilter = _selectedFilter.asStateFlow()
+
+    val smartPlaylists: List<PlaylistEntity> = smartPlaylistProvider.getSmartPlaylists()
+
+    val currentQueueTitle = queueRepository.currentQueueTitle
+    val isPlaying = playbackRepository.isPlaying
+
+    fun togglePlayPause() {
+        playbackRepository.playPause()
+    }
 
     // Generate PlaylistUiModel with artworks and song count
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -64,9 +80,21 @@ class PlaylistsViewModel @Inject constructor(
         _selectedFilter.value = index
     }
 
-    fun createPlaylist(name: String, description: String = "") {
+    fun createPlaylist(name: String, description: String = "", mediaStoreIds: List<String> = emptyList()) {
         viewModelScope.launch {
-            playlistRepository.createPlaylist(name, description)
+            playlistRepository.createPlaylist(name, description, mediaStoreIds)
+        }
+    }
+
+    fun deletePlaylist(playlistId: Long) {
+        viewModelScope.launch {
+            playlistRepository.deletePlaylist(playlistId)
+        }
+    }
+
+    fun updatePlaylist(playlistId: Long, name: String, description: String) {
+        viewModelScope.launch {
+            playlistRepository.updatePlaylist(playlistId, name, description)
         }
     }
 }

@@ -95,7 +95,9 @@ class PlaybackRepository(
                         }
                         controller?.setMediaItems(mediaItems, update.startIndex, 0L)
                         controller?.prepare()
-                        controller?.play()
+                        if (update.autoPlay) {
+                            controller?.play()
+                        }
                     }
                     is QueueUpdate.ItemAdded -> {
                         val mediaItem = MediaItem.Builder().setMediaId(update.song.id).setUri(update.song.uri).build()
@@ -103,6 +105,22 @@ class PlaybackRepository(
                     }
                     is QueueUpdate.ItemRemoved -> controller?.removeMediaItem(update.index)
                     is QueueUpdate.ItemMoved -> controller?.moveMediaItem(update.from, update.to)
+                    is QueueUpdate.UpdateUpcoming -> {
+                        controller?.let { ctrl ->
+                            val count = ctrl.mediaItemCount
+                            if (count > update.startIndex) {
+                                ctrl.removeMediaItems(update.startIndex, count)
+                            }
+                            val newMediaItems = update.items.map { song ->
+                                MediaItem.Builder().setMediaId(song.id).setUri(song.uri).build()
+                            }
+                            ctrl.addMediaItems(update.startIndex, newMediaItems)
+                        }
+                    }
+                    is QueueUpdate.Clear -> {
+                        controller?.stop()
+                        controller?.clearMediaItems()
+                    }
                 }
             }
         }

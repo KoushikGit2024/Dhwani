@@ -20,22 +20,60 @@ class LocalAnalyticsRepository @Inject constructor(
 
     override suspend fun incrementPlayCount(mediaStoreId: String) {
         val current = getOrCreate(mediaStoreId)
-        analyticsDao.insertOrUpdate(current.copy(playCount = current.playCount + 1, lastPlayed = System.currentTimeMillis()))
+        val newPlayCount = current.playCount + 1
+        val newScore = calculateScore(newPlayCount, current.skipCount, current.completionCount)
+        analyticsDao.insertOrUpdate(current.copy(
+            playCount = newPlayCount, 
+            lastPlayed = System.currentTimeMillis(),
+            favoriteScore = newScore
+        ))
     }
 
     override suspend fun incrementSkipCount(mediaStoreId: String) {
         val current = getOrCreate(mediaStoreId)
-        analyticsDao.insertOrUpdate(current.copy(skipCount = current.skipCount + 1))
+        val newSkipCount = current.skipCount + 1
+        val newScore = calculateScore(current.playCount, newSkipCount, current.completionCount)
+        analyticsDao.insertOrUpdate(current.copy(
+            skipCount = newSkipCount,
+            favoriteScore = newScore
+        ))
+    }
+
+    override suspend fun toggleFavorite(mediaStoreId: String) {
+        val current = getOrCreate(mediaStoreId)
+        analyticsDao.insertOrUpdate(current.copy(
+            isFavorite = !current.isFavorite
+        ))
     }
 
     override suspend fun incrementCompletionCount(mediaStoreId: String) {
         val current = getOrCreate(mediaStoreId)
-        analyticsDao.insertOrUpdate(current.copy(completionCount = current.completionCount + 1))
+        val newCompletionCount = current.completionCount + 1
+        val newScore = calculateScore(current.playCount, current.skipCount, newCompletionCount)
+        val newAverageCompletion = (current.averageCompletion * current.playCount + 1f) / (current.playCount + 1).coerceAtLeast(1)
+        analyticsDao.insertOrUpdate(current.copy(
+            completionCount = newCompletionCount,
+            favoriteScore = newScore,
+            averageCompletion = newAverageCompletion
+        ))
     }
 
     override suspend fun updateListeningTime(mediaStoreId: String, durationMs: Long) {
         val current = getOrCreate(mediaStoreId)
-        analyticsDao.insertOrUpdate(current.copy(totalListeningTime = current.totalListeningTime + durationMs))
+        val longest = maxOf(current.longestSession, durationMs)
+        val shortest = if (current.shortestSession == 0L) durationMs else minOf(current.shortestSession, durationMs)
+        val firstPlayed = if (current.firstPlayed == 0L) System.currentTimeMillis() else current.firstPlayed
+        
+        analyticsDao.insertOrUpdate(current.copy(
+            totalListeningTime = current.totalListeningTime + durationMs,
+            longestSession = longest,
+            shortestSession = shortest,
+            firstPlayed = firstPlayed
+        ))
+    }
+
+    private fun calculateScore(plays: Int, skips: Int, completions: Int): Float {
+        return (plays * 1.0f) + (completions * 1.5f) - (skips * 0.5f)
     }
 
     override suspend fun recordPlaybackEvent(songId: String, durationPlayedMs: Long) {
@@ -45,9 +83,6 @@ class LocalAnalyticsRepository @Inject constructor(
             durationPlayedMs = durationPlayedMs
         )
         playbackEventDao.insertEvent(event)
-        
-        // Also update aggregates
-        updateListeningTime(songId, durationPlayedMs)
     }
 
     private suspend fun getOrCreate(mediaStoreId: String): SongAnalyticsEntity {
@@ -60,5 +95,25 @@ class LocalAnalyticsRepository @Inject constructor(
 
     override fun getEventsSince(sinceTimestamp: Long): Flow<List<PlaybackEventEntity>> {
         return playbackEventDao.getEventsSince(sinceTimestamp)
+    }
+
+    override fun getTotalListeningTime(): Flow<Long?> {
+        return playbackEventDao.getTotalListeningTime()
+    }
+
+    override fun getTotalPlays(): Flow<Int?> {
+        return analyticsDao.getTotalPlays()
+    }
+
+    override fun getFavorites(limit: Int): Flow<List<SongAnalyticsEntity>> {
+        return analyticsDao.getFavorites(limit)
+    }
+
+    override fun getHiddenGems(limit: Int): Flow<List<SongAnalyticsEntity>> {
+        return analyticsDao.getHiddenGems(limit)
+    }
+
+    override fun getRecentlyPlayed(limit: Int): Flow<List<SongAnalyticsEntity>> {
+        return analyticsDao.getRecentlyPlayed(limit)
     }
 }

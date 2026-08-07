@@ -12,12 +12,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import androidx.datastore.core.DataStore
+import com.yourname.dhwani.prefs.UserPreferences
 
 import com.yourname.dhwani.domain.repository.AnalyticsRepository
 import com.yourname.dhwani.domain.repository.PlaylistRepository
 import com.yourname.dhwani.data.local.entity.PlaylistEntity
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.yourname.dhwani.domain.provider.SmartPlaylistProvider
+import com.yourname.dhwani.ui.playlists.PlaylistUiModel
+import com.yourname.dhwani.domain.model.Playlist
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -25,8 +33,18 @@ class HomeViewModel @Inject constructor(
     private val playbackRepository: PlaybackRepository,
     private val queueRepository: QueueRepository,
     private val analyticsRepository: AnalyticsRepository,
-    private val playlistRepository: PlaylistRepository
+    private val playlistRepository: PlaylistRepository,
+    private val dataStore: DataStore<UserPreferences>,
+    private val smartPlaylistProvider: SmartPlaylistProvider
 ) : ViewModel() {
+
+    val avatarUri: StateFlow<String?> = dataStore.data
+        .map { it.avatarUri }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            initialValue = null
+        )
 
     val recentlyAdded: StateFlow<List<Song>> = songRepository.getRecentlyAddedSongs(20)
         .stateIn(
@@ -45,7 +63,30 @@ class HomeViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
-    val customPlaylists: StateFlow<List<PlaylistEntity>> = playlistRepository.getAllPlaylists()
+    val smartPlaylists: List<PlaylistEntity> = smartPlaylistProvider.getSmartPlaylists()
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val customPlaylists: StateFlow<List<PlaylistUiModel>> = playlistRepository.getAllPlaylists()
+        .flatMapLatest { entities ->
+            if (entities.isEmpty()) return@flatMapLatest flowOf(emptyList())
+
+            val uiModelsFlow = entities.map { entity ->
+                playlistRepository.getPlaylistSongs(entity.id)
+                    .map { mediaStoreIds ->
+                        val uris = mediaStoreIds.take(4).mapNotNull { id ->
+                            songRepository.getSongById(id)?.artworkUri
+                        }
+                        val playlist = Playlist(
+                            id = entity.id.toString(),
+                            name = entity.name,
+                            songCount = mediaStoreIds.size,
+                            isPinned = entity.isPinned
+                        )
+                        PlaylistUiModel(playlist, uris)
+                    }
+            }
+            combine(uiModelsFlow) { it.toList() }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Lazily,
@@ -60,7 +101,7 @@ class HomeViewModel @Inject constructor(
             try {
                 // If it's played from Home, we treat it as a single song and auto-generate a queue
                 val allSongs = songRepository.getAllSongs()
-                val suggestions = allSongs.shuffled().take(20).toMutableList()
+                val suggestions = allSongs.shuffled().take(10).toMutableList()
                 
                 // Ensure the clicked song is the first one
                 suggestions.removeAll { it.id == song.id }

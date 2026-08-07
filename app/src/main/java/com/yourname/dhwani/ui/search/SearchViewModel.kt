@@ -6,9 +6,10 @@ import com.yourname.dhwani.data.local.dao.SearchHistoryDao
 import com.yourname.dhwani.data.local.entity.SearchHistoryEntity
 import com.yourname.dhwani.data.local.entity.PlaylistEntity
 import com.yourname.dhwani.domain.model.Playlist
+import com.yourname.dhwani.domain.model.SearchResult
 import com.yourname.dhwani.domain.model.Song
 import com.yourname.dhwani.domain.repository.PlaylistRepository
-import com.yourname.dhwani.domain.repository.SongRepository
+import com.yourname.dhwani.domain.repository.SearchRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -19,7 +20,7 @@ import kotlinx.coroutines.coroutineScope
 import javax.inject.Inject
 
 enum class SearchFilter {
-    ALL, SONGS, PLAYLISTS
+    ALL, SONGS, PLAYLISTS, ALBUMS, ARTISTS
 }
 
 sealed interface SearchUiState {
@@ -27,7 +28,7 @@ sealed interface SearchUiState {
     object Loading : SearchUiState
     object NoResults : SearchUiState
     data class Success(
-        val songs: List<Song> = emptyList(),
+        val result: SearchResult = SearchResult(),
         val playlists: List<PlaylistEntity> = emptyList()
     ) : SearchUiState
     data class Error(val message: String) : SearchUiState
@@ -36,7 +37,7 @@ sealed interface SearchUiState {
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val songRepository: SongRepository,
+    private val searchRepository: SearchRepository,
     private val playlistRepository: PlaylistRepository,
     private val searchHistoryDao: SearchHistoryDao
 ) : ViewModel() {
@@ -63,10 +64,10 @@ class SearchViewModel @Inject constructor(
                     emit(SearchUiState.Loading)
                     try {
                         coroutineScope {
-                            val songsDeferred = async {
-                                if (filter == SearchFilter.ALL || filter == SearchFilter.SONGS) {
-                                    songRepository.searchSongs(query).first()
-                                } else emptyList()
+                            val searchResultDeferred = async {
+                                if (filter != SearchFilter.PLAYLISTS) {
+                                    searchRepository.search(query)
+                                } else SearchResult()
                             }
 
                             val playlistsDeferred = async {
@@ -75,13 +76,23 @@ class SearchViewModel @Inject constructor(
                                 } else emptyList()
                             }
 
-                            val songs = songsDeferred.await()
+                            val searchResult = searchResultDeferred.await()
                             val playlists = playlistsDeferred.await()
+                            
+                            // Apply filters to SearchResult if not ALL
+                            val filteredResult = when (filter) {
+                                SearchFilter.SONGS -> SearchResult(songs = searchResult.songs)
+                                SearchFilter.ALBUMS -> SearchResult(albums = searchResult.albums)
+                                SearchFilter.ARTISTS -> SearchResult(artists = searchResult.artists)
+                                SearchFilter.PLAYLISTS -> SearchResult() // Playlists are separate
+                                else -> searchResult
+                            }
 
-                            if (songs.isEmpty() && playlists.isEmpty()) {
+                            if (filteredResult.songs.isEmpty() && filteredResult.albums.isEmpty() && 
+                                filteredResult.artists.isEmpty() && playlists.isEmpty()) {
                                 emit(SearchUiState.NoResults)
                             } else {
-                                emit(SearchUiState.Success(songs = songs, playlists = playlists))
+                                emit(SearchUiState.Success(result = filteredResult, playlists = playlists))
                             }
                         }
                     } catch (e: Exception) {

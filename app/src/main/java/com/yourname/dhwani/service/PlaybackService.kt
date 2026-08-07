@@ -47,7 +47,7 @@ class PlaybackService : MediaSessionService() {
 
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                flushAnalytics()
+                flushAnalytics(reason)
                 currentSongId = mediaItem?.mediaId
                 songStartTime = System.currentTimeMillis()
                 totalDurationPlayed = 0L
@@ -66,7 +66,7 @@ class PlaybackService : MediaSessionService() {
             
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED) {
-                    flushAnalytics()
+                    flushAnalytics(Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
                 }
             }
         })
@@ -74,7 +74,7 @@ class PlaybackService : MediaSessionService() {
         mediaSession = MediaSession.Builder(this, player).build()
     }
 
-    private fun flushAnalytics() {
+    private fun flushAnalytics(transitionReason: Int? = null) {
         val songId = currentSongId ?: return
         
         // If currently playing, add the latest chunk
@@ -84,15 +84,32 @@ class PlaybackService : MediaSessionService() {
         }
 
         val durationPlayed = totalDurationPlayed
+        val songDuration = player.duration.coerceAtLeast(1L) // Avoid div by zero
+
         if (durationPlayed > 0) {
             serviceScope.launch {
-                // If played more than 30s or a significant chunk
-                if (durationPlayed >= 30_000L) {
-                    analyticsRepository.recordPlaybackEvent(songId, durationPlayed)
+                // Always update listening time
+                analyticsRepository.updateListeningTime(songId, durationPlayed)
+                analyticsRepository.recordPlaybackEvent(songId, durationPlayed)
+
+                // Skip Logic: Next/Prev clicked AND played < 20%
+                if (transitionReason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK || 
+                    transitionReason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) {
+                    
+                    val percentPlayed = durationPlayed.toFloat() / songDuration
+                    if (percentPlayed < 0.2f && durationPlayed < 15_000L) {
+                        analyticsRepository.incrementSkipCount(songId)
+                    }
+                }
+                
+                // Play Logic: Played > 30s or > 20%
+                if (durationPlayed >= 30_000L || (durationPlayed.toFloat() / songDuration) >= 0.2f) {
                     analyticsRepository.incrementPlayCount(songId)
-                } else {
-                    // Update listening time without counting it as a new distinct play event
-                    analyticsRepository.updateListeningTime(songId, durationPlayed)
+                }
+
+                // Completion Logic: Song ended naturally
+                if (transitionReason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+                    analyticsRepository.incrementCompletionCount(songId)
                 }
             }
         }
@@ -113,7 +130,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         Logger.d(Logger.Subsystem.PLAYBACK, "PlaybackService onDestroy")
-        flushAnalytics()
+        flushAnalytics(null)
         mediaSession?.run {
             player.release()
             release()

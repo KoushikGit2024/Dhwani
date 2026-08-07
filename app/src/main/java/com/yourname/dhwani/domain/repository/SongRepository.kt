@@ -5,8 +5,14 @@ import com.yourname.dhwani.domain.model.Song
 import kotlinx.coroutines.flow.Flow
 
 interface SongRepository {
-    fun getPagedSongs(): Flow<PagingData<Song>>
+    fun getPagedSongs(sortOrder: com.yourname.dhwani.domain.model.SortOrder = com.yourname.dhwani.domain.model.SortOrder.TITLE_ASC): Flow<PagingData<Song>>
     fun getRecentlyAddedSongs(limit: Int): Flow<List<Song>>
+    fun getSongsByAlbum(album: String): Flow<List<Song>>
+    fun getSongsByArtist(artist: String): Flow<List<Song>>
+    fun getAllAlbums(): Flow<List<String>>
+    fun getAllArtists(): Flow<List<String>>
+    fun getAllFolders(): Flow<List<String>>
+    fun getSongsByFolder(folderPath: String): Flow<List<Song>>
     fun searchSongs(query: String): Flow<List<Song>>
     suspend fun getSongById(id: String): Song?
     suspend fun getAllSongs(): List<Song>

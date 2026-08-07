@@ -36,7 +36,9 @@ object UserPreferencesSerializer : Serializer<UserPreferences> {
                     queueIds = queueIdsList,
                     queueIndex = json.optInt("queueIndex", -1),
                     username = json.optString("username", "User"),
-                    avatarUri = if (json.has("avatarUri") && !json.isNull("avatarUri")) json.getString("avatarUri") else null
+                    avatarUri = if (json.has("avatarUri") && !json.isNull("avatarUri")) json.getString("avatarUri") else null,
+                    bio = json.optString("bio", "I love listening to music on Dhwani!"),
+                    joinedDate = json.optLong("joinedDate", System.currentTimeMillis())
                 )
             }
         } catch (e: Exception) {
@@ -60,6 +62,8 @@ object UserPreferencesSerializer : Serializer<UserPreferences> {
             if (t.avatarUri != null) {
                 put("avatarUri", t.avatarUri)
             }
+            put("bio", t.bio)
+            put("joinedDate", t.joinedDate)
         }
         output.write(json.toString().encodeToByteArray())
     }

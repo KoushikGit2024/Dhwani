@@ -3,6 +3,7 @@ package com.yourname.dhwani.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -34,6 +35,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             val currentTheme by settingsRepository.appTheme.collectAsState(initial = AppTheme.DARK)
             val useDynamicColor by settingsRepository.useDynamicColor.collectAsState(initial = true)

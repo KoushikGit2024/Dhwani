@@ -38,9 +38,10 @@ import java.util.Calendar
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
-    onNavigateToAnalytics: () -> Unit,
-    onNavigateToProfile: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    avatarUri: String?,
+    onOpenAccountMenu: () -> Unit,
+    onNavigateToPlaylist: (Long) -> Unit = {},
+    onNavigateToCategory: (String) -> Unit
 ) {
     val recentlyAdded by viewModel.recentlyAdded.collectAsStateWithLifecycle()
     val topTracks by viewModel.topTracks.collectAsStateWithLifecycle()
@@ -49,8 +50,6 @@ fun HomeScreen(
     val currentQueue by viewModel.currentQueue.collectAsStateWithLifecycle()
     val currentSongIndex by viewModel.currentSongIndex.collectAsStateWithLifecycle()
     val currentPlayingSongId = if (currentSongIndex in currentQueue.indices) currentQueue[currentSongIndex].id else null
-    
-    var showAccountMenu by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -69,11 +68,21 @@ fun HomeScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = { showAccountMenu = true }) {
-                        Icon(
-                            Icons.Filled.AccountCircle,
-                            contentDescription = "Profile and Account"
-                        )
+                    IconButton(onClick = onOpenAccountMenu) {
+                        if (avatarUri != null) {
+                                com.yourname.dhwani.ui.components.ArtworkImage(
+                                    data = avatarUri,
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                )
+                        } else {
+                                Icon(
+                                    Icons.Filled.AccountCircle,
+                                    contentDescription = "Profile and Account",
+                                    modifier = Modifier.size(48.dp)
+                                )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -83,37 +92,6 @@ fun HomeScreen(
         },
         containerColor = Color.Transparent
     ) { innerPadding ->
-        if (showAccountMenu) {
-            ModalBottomSheet(onDismissRequest = { showAccountMenu = false }) {
-                Column(modifier = Modifier.padding(bottom = 32.dp)) {
-                    Text("Account & Settings", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
-                    ListItem(
-                        headlineContent = { Text("Profile") },
-                        leadingContent = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
-                        modifier = Modifier.clickable {
-                            showAccountMenu = false
-                            onNavigateToProfile()
-                        }
-                    )
-                    ListItem(
-                        headlineContent = { Text("Analytics Dashboard") },
-                        leadingContent = { Icon(Icons.Default.BarChart, contentDescription = null) },
-                        modifier = Modifier.clickable {
-                            showAccountMenu = false
-                            onNavigateToAnalytics()
-                        }
-                    )
-                    ListItem(
-                        headlineContent = { Text("Settings") },
-                        leadingContent = { Icon(Icons.Default.Settings, contentDescription = null) },
-                        modifier = Modifier.clickable {
-                            showAccountMenu = false
-                            onNavigateToSettings()
-                        }
-                    )
-                }
-            }
-        }
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -131,7 +109,11 @@ fun HomeScreen(
                     items(chips) { chip ->
                         FilterChip(
                             selected = chip == "All",
-                            onClick = { /* TODO */ },
+                            onClick = { 
+                                if (chip != "All") {
+                                    onNavigateToCategory(chip)
+                                }
+                            },
                             label = { Text(chip) },
                             shape = RoundedCornerShape(50)
                         )
@@ -157,14 +139,16 @@ fun HomeScreen(
                                 QuickAccessTile(
                                     title = firstItem.title,
                                     artworkUri = firstItem.artworkUri,
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { viewModel.playSong(firstItem) }
                                 )
                             }
                             if (secondItem != null) {
                                 QuickAccessTile(
                                     title = secondItem.title,
                                     artworkUri = secondItem.artworkUri,
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { viewModel.playSong(secondItem) }
                                 )
                             } else if (firstItem != null) {
                                 Spacer(modifier = Modifier.weight(1f))
@@ -216,6 +200,21 @@ fun HomeScreen(
                 }
             }
 
+            item {
+                SectionHeader(title = "Smart Playlists")
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(viewModel.smartPlaylists) { playlist ->
+                        com.yourname.dhwani.ui.playlists.SmartPlaylistCard(
+                            playlist = playlist,
+                            onClick = { onNavigateToPlaylist(playlist.id) }
+                        )
+                    }
+                }
+            }
+
             // 5. Your Top Mixes Carousel (Custom Playlists)
             if (customPlaylists.isNotEmpty()) {
                 item {
@@ -224,11 +223,12 @@ fun HomeScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(customPlaylists) { playlist ->
+                        items(customPlaylists) { uiModel ->
                             SquareMediaCard(
-                                title = playlist.name,
+                                title = uiModel.playlist.name,
                                 subtitle = "Playlist",
-                                artworkUri = null // Optionally show a playlist icon or composite art
+                                artworkUri = uiModel.artworkUris.firstOrNull(), 
+                                onClick = { onNavigateToPlaylist(uiModel.playlist.id.toLongOrNull() ?: -1L) }
                             )
                         }
                     }
@@ -261,10 +261,11 @@ fun SectionHeader(title: String) {
 fun QuickAccessTile(
     title: String,
     artworkUri: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
     Surface(
-        modifier = modifier.height(56.dp),
+        modifier = modifier.height(56.dp).clickable { onClick() },
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(4.dp)
     ) {

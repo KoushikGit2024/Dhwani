@@ -19,11 +19,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.yourname.dhwani.ui.components.SongListTile
+import com.yourname.dhwani.domain.model.SortOrder
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
@@ -37,6 +41,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ModalBottomSheet
@@ -48,34 +53,115 @@ import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.Close
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun LibraryScreen(
-    viewModel: LibraryViewModel = hiltViewModel()
+    viewModel: LibraryViewModel = hiltViewModel(),
+    avatarUri: String?,
+    onOpenAccountMenu: () -> Unit,
+    onNavigateToAlbum: (String) -> Unit,
+    onNavigateToArtist: (String) -> Unit
 ) {
+    
     val pagedSongs = viewModel.pagedSongs.collectAsLazyPagingItems()
-    val currentQueue by viewModel.currentQueue.collectAsStateWithLifecycle()
-    val currentSongIndex by viewModel.currentSongIndex.collectAsStateWithLifecycle()
+    val duration by viewModel.duration.collectAsStateWithLifecycle()
+    val bufferedPosition by viewModel.bufferedPosition.collectAsStateWithLifecycle()
+    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
+    val currentQueueTitle by viewModel.currentQueueTitle.collectAsStateWithLifecycle()
+    val currentPlayingSongId by viewModel.currentPlayingSongId.collectAsStateWithLifecycle()
+    val sortOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
+
+    var showSortSheet by remember { mutableStateOf(false) }
+    var showPlaylistPicker by remember { mutableStateOf(false) }
+    var songForOptions by remember { mutableStateOf<com.yourname.dhwani.domain.model.Song?>(null) }
+    val selectedSongs = remember { androidx.compose.runtime.mutableStateListOf<com.yourname.dhwani.domain.model.Song>() }
+    val inSelectionMode = selectedSongs.isNotEmpty()
+    var songsToAddToPlaylist by remember { mutableStateOf<List<com.yourname.dhwani.domain.model.Song>>(emptyList()) }
+
+    if (showSortSheet) {
+        SortBottomSheet(
+            currentSort = sortOrder,
+            onSortSelected = { order ->
+                viewModel.setSortOrder(order)
+                showSortSheet = false
+            },
+            onDismiss = { showSortSheet = false }
+        )
+    }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { 
-                    Column {
-                        Text(
-                            text = "Library",
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
+            if (inSelectionMode) {
+                TopAppBar(
+                    title = { Text("${selectedSongs.size} Selected") },
+                    navigationIcon = {
+                        IconButton(onClick = { selectedSongs.clear() }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Close Selection")
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { 
+                            songsToAddToPlaylist = selectedSongs.toList()
+                            showPlaylistPicker = true 
+                        }) {
+                            Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = "Add to Playlist")
+                        }
+                        IconButton(onClick = { 
+                            selectedSongs.forEach { viewModel.playNext(it) }
+                            selectedSongs.clear()
+                        }) {
+                            Icon(Icons.Filled.SkipNext, contentDescription = "Play Next")
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
                 )
-            )
+            } else {
+                TopAppBar(
+                    title = { 
+                        Column {
+                            Text(
+                                text = "Library",
+                                style = MaterialTheme.typography.headlineLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground
+                    ),
+                    actions = {
+                        IconButton(onClick = onOpenAccountMenu) {
+                            if (avatarUri != null) {
+                                com.yourname.dhwani.ui.components.ArtworkImage(
+                                    data = avatarUri,
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                )
+                            } else {
+                                Icon(
+                                    Icons.Filled.AccountCircle,
+                                    contentDescription = "Profile and Account"
+                                )
+                            }
+                        }
+                    }
+                )
+            }
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
@@ -120,8 +206,7 @@ fun LibraryScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Button(
-                                        onClick = { /* TODO: Shuffle All */ },
-                                        enabled = false, // Not yet implemented
+                                        onClick = { viewModel.shuffleAll() },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = MaterialTheme.colorScheme.primary,
                                             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -131,10 +216,9 @@ fun LibraryScreen(
                                         Icon(Icons.Default.Shuffle, contentDescription = "Shuffle", modifier = Modifier.padding(end = 8.dp))
                                         Text("Shuffle All", style = MaterialTheme.typography.titleMedium)
                                     }
-
+                                    
                                     TextButton(
-                                        onClick = { /* TODO: Sort Dialog */ },
-                                        enabled = false // Not yet implemented
+                                        onClick = { showSortSheet = true }
                                     ) {
                                         Icon(imageVector = Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp))
                                         Text("Sort", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
@@ -149,16 +233,32 @@ fun LibraryScreen(
                         ) { index ->
                             val song = pagedSongs[index]
                             if (song != null) {
-                                val isCurrentlyPlaying = currentSongIndex in currentQueue.indices && currentQueue[currentSongIndex].id == song.id
+                                val isContextMatch = currentQueueTitle == "library"
+                                val isCurrentlyPlaying = isContextMatch && song.id == currentPlayingSongId
+                                val isSelected = selectedSongs.any { it.id == song.id }
                                 SongListTile(
                                     title = song.title,
                                     artist = song.artist,
                                     artworkUri = song.artworkUri,
                                     isPlaying = isCurrentlyPlaying,
-                                    onClick = { viewModel.playSong(song) },
-                                    onLongClick = { /* TODO: Multi-select context */ },
-                                    onMoreClick = { viewModel.openContextMenu(song) },
-                                    modifier = Modifier.animateItem()
+                                    onClick = { 
+                                        if (inSelectionMode) {
+                                            if (selectedSongs.any { it.id == song.id }) selectedSongs.removeIf { it.id == song.id } else selectedSongs.add(song)
+                                        } else {
+                                            viewModel.playSong(song)
+                                        }
+                                    },
+                                    onLongClick = { 
+                                        if (!inSelectionMode) {
+                                            selectedSongs.add(song)
+                                        }
+                                    },
+                                    onMoreClick = { 
+                                        songForOptions = song
+                                    },
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f) else Color.Transparent)
                                 )
                             }
                         }
@@ -202,13 +302,15 @@ fun LibraryScreen(
                         headlineContent = { Text("Add to Playlist") },
                         leadingContent = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
                         modifier = Modifier.clickable {
-                            // TODO: Show playlist picker
+                            contextMenuSong?.let { 
+                                songsToAddToPlaylist = listOf(it)
+                                showPlaylistPicker = true 
+                            }
                             viewModel.closeContextMenu()
                         }
                     )
                     ListItem(
                         headlineContent = { Text("Blacklist Song") },
-                        supportingContent = { Text("Hide this song from your library") },
                         leadingContent = { Icon(Icons.Default.Block, contentDescription = null) },
                         modifier = Modifier.clickable {
                             contextMenuSong?.let { viewModel.blacklistSong(it) }
@@ -218,6 +320,34 @@ fun LibraryScreen(
                 }
             }
         }
+
+        if (showPlaylistPicker) {
+            com.yourname.dhwani.ui.components.PlaylistPickerBottomSheet(
+                onDismissRequest = { 
+                    showPlaylistPicker = false
+                    songsToAddToPlaylist = emptyList()
+                },
+                onPlaylistSelected = { playlist ->
+                    viewModel.addSongsToPlaylist(playlist.id, songsToAddToPlaylist)
+                    showPlaylistPicker = false
+                    selectedSongs.clear()
+                    songsToAddToPlaylist = emptyList()
+                }
+            )
+        }
+
+        songForOptions?.let { song ->
+            com.yourname.dhwani.ui.components.SongOptionsBottomSheet(
+                song = song,
+                onDismissRequest = { songForOptions = null },
+                onNavigateToAlbum = onNavigateToAlbum,
+                onNavigateToArtist = onNavigateToArtist,
+                onShowPlaylistPicker = {
+                    songsToAddToPlaylist = listOf(it)
+                    showPlaylistPicker = true
+                }
+            )
+        }
     }
 }
 
@@ -225,6 +355,57 @@ fun LibraryScreen(
 fun LibraryLoadingState() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SortBottomSheet(
+    currentSort: SortOrder,
+    onSortSelected: (SortOrder) -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 32.dp)
+        ) {
+            Text(
+                text = "Sort by",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(16.dp)
+            )
+            val options = listOf(
+                SortOrder.TITLE_ASC to "Title (A-Z)",
+                SortOrder.TITLE_DESC to "Title (Z-A)",
+                SortOrder.DATE_ADDED to "Date Added",
+                SortOrder.ARTIST to "Artist",
+                SortOrder.ALBUM to "Album",
+                SortOrder.DURATION to "Duration",
+                SortOrder.FILE_SIZE to "File Size"
+            )
+            options.forEach { (order, label) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSortSelected(order) }
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                        color = if (currentSort == order) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
+                    if (currentSort == order) {
+                        Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
     }
 }
 

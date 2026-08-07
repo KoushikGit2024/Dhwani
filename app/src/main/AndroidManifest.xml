@@ -34,6 +34,11 @@
             </intent-filter>
         </service>
 
+        <activity
+            android:name="com.canhub.cropper.CropImageActivity"
+            android:theme="@style/Theme.MaterialComponents.DayNight.DarkActionBar"
+            android:exported="true" />
+
     </application>
 
 </manifest>

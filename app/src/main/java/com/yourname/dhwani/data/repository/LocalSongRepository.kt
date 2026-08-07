@@ -34,14 +34,24 @@ class LocalSongRepository @Inject constructor(
     private val blacklistedSongDao: BlacklistedSongDao
 ) : SongRepository {
 
-    override fun getPagedSongs(): Flow<PagingData<Song>> {
+    override fun getPagedSongs(sortOrder: com.yourname.dhwani.domain.model.SortOrder): Flow<PagingData<Song>> {
         return Pager(
             config = PagingConfig(
                 pageSize = 50,
                 enablePlaceholders = false,
                 initialLoadSize = 150
             ),
-            pagingSourceFactory = { songDao.getPagedSongs() }
+            pagingSourceFactory = { 
+                when (sortOrder) {
+                    com.yourname.dhwani.domain.model.SortOrder.TITLE_ASC -> songDao.getPagedSongsByTitleAsc()
+                    com.yourname.dhwani.domain.model.SortOrder.TITLE_DESC -> songDao.getPagedSongsByTitleDesc()
+                    com.yourname.dhwani.domain.model.SortOrder.ARTIST -> songDao.getPagedSongsByArtist()
+                    com.yourname.dhwani.domain.model.SortOrder.ALBUM -> songDao.getPagedSongsByAlbum()
+                    com.yourname.dhwani.domain.model.SortOrder.DATE_ADDED -> songDao.getPagedSongsByDateAdded()
+                    com.yourname.dhwani.domain.model.SortOrder.DURATION -> songDao.getPagedSongsByDuration()
+                    com.yourname.dhwani.domain.model.SortOrder.FILE_SIZE -> songDao.getPagedSongsByFileSize()
+                }
+            }
         ).flow.map { pagingData ->
             pagingData.map { it.toSong() }
         }
@@ -49,6 +59,36 @@ class LocalSongRepository @Inject constructor(
 
     override fun getRecentlyAddedSongs(limit: Int): Flow<List<Song>> {
         return songDao.getRecentlyAddedSongs(limit).map { entities ->
+            entities.map { it.toSong() }
+        }
+    }
+
+    override fun getSongsByAlbum(album: String): Flow<List<Song>> {
+        return songDao.getSongsByAlbum(album).map { entities ->
+            entities.map { it.toSong() }
+        }
+    }
+
+    override fun getSongsByArtist(artist: String): Flow<List<Song>> {
+        return songDao.getSongsByArtist(artist).map { entities ->
+            entities.map { it.toSong() }
+        }
+    }
+
+    override fun getAllAlbums(): Flow<List<String>> {
+        return songDao.getAllAlbums()
+    }
+
+    override fun getAllArtists(): Flow<List<String>> {
+        return songDao.getAllArtists()
+    }
+
+    override fun getAllFolders(): Flow<List<String>> {
+        return songDao.getAllFolders()
+    }
+
+    override fun getSongsByFolder(folderPath: String): Flow<List<Song>> {
+        return songDao.getSongsByFolder(folderPath).map { entities ->
             entities.map { it.toSong() }
         }
     }

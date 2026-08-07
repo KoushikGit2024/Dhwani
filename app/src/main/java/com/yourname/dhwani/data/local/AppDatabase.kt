@@ -32,8 +32,8 @@ import com.yourname.dhwani.data.local.entity.FolderStatusConverter
         FolderConfigEntity::class,
         BlacklistedSongEntity::class
     ],
-    version = 5,
-    exportSchema = false
+    version = 6,
+    exportSchema = true
 )
 @TypeConverters(FolderStatusConverter::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -44,5 +44,13 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun playbackEventDao(): com.yourname.dhwani.data.local.dao.PlaybackEventDao
     abstract fun folderConfigDao(): FolderConfigDao
     abstract fun blacklistedSongDao(): BlacklistedSongDao
+
+    companion object {
+        val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE song_analytics ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+    }
 }
 

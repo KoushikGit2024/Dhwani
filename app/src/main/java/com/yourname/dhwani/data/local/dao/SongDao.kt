@@ -18,10 +18,46 @@ interface SongDao {
     suspend fun removeSongs(songIds: List<String>)
 
     @Query("SELECT * FROM songs ORDER BY title ASC")
-    fun getPagedSongs(): PagingSource<Int, SongEntity>
+    fun getPagedSongsByTitleAsc(): PagingSource<Int, SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY title DESC")
+    fun getPagedSongsByTitleDesc(): PagingSource<Int, SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY artist ASC")
+    fun getPagedSongsByArtist(): PagingSource<Int, SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY album ASC")
+    fun getPagedSongsByAlbum(): PagingSource<Int, SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY dateAdded DESC")
+    fun getPagedSongsByDateAdded(): PagingSource<Int, SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY duration DESC")
+    fun getPagedSongsByDuration(): PagingSource<Int, SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY size DESC")
+    fun getPagedSongsByFileSize(): PagingSource<Int, SongEntity>
 
     @Query("SELECT * FROM songs ORDER BY dateAdded DESC LIMIT :limit")
     fun getRecentlyAddedSongs(limit: Int): Flow<List<SongEntity>>
+
+    @Query("SELECT DISTINCT album FROM songs WHERE album IS NOT NULL AND album != 'Unknown' ORDER BY album ASC")
+    fun getAllAlbums(): Flow<List<String>>
+
+    @Query("SELECT DISTINCT artist FROM songs WHERE artist IS NOT NULL AND artist != 'Unknown' ORDER BY artist ASC")
+    fun getAllArtists(): Flow<List<String>>
+
+    @Query("SELECT DISTINCT folderPath FROM songs WHERE folderPath IS NOT NULL AND folderPath != '' ORDER BY folderPath ASC")
+    fun getAllFolders(): Flow<List<String>>
+
+    @Query("SELECT * FROM songs WHERE album = :album ORDER BY trackNumber ASC, title ASC")
+    fun getSongsByAlbum(album: String): Flow<List<SongEntity>>
+
+    @Query("SELECT * FROM songs WHERE artist = :artist ORDER BY album ASC, trackNumber ASC, title ASC")
+    fun getSongsByArtist(artist: String): Flow<List<SongEntity>>
+
+    @Query("SELECT * FROM songs WHERE folderPath = :folderPath ORDER BY title ASC")
+    fun getSongsByFolder(folderPath: String): Flow<List<SongEntity>>
 
     @Query("""
         SELECT * FROM songs 

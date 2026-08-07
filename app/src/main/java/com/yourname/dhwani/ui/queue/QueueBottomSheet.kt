@@ -24,6 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -88,58 +90,7 @@ fun QueueBottomSheetContent(
 
             LazyColumn(
                 state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(currentQueue) {
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = { offset ->
-                                val item = listState.layoutInfo.visibleItemsInfo.firstOrNull {
-                                    offset.y.toInt() in it.offset..(it.offset + it.size)
-                                }
-                                draggingItemIndex = item?.index
-                            },
-                            onDrag = { change, dragAmount ->
-                                change.consume()
-                                draggedDistance += dragAmount.y
-                                val currentDraggingIndex = draggingItemIndex ?: return@detectDragGesturesAfterLongPress
-                                
-                                val startOffset = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == currentDraggingIndex }?.offset ?: 0
-                                val targetOffset = startOffset + draggedDistance
-                                
-                                val targetItem = listState.layoutInfo.visibleItemsInfo.firstOrNull {
-                                    targetOffset.toInt() in it.offset..(it.offset + it.size)
-                                }
-                                
-                                if (targetItem != null && targetItem.index != currentDraggingIndex) {
-                                    // Move locally
-                                    val currentList = localQueue.toMutableList()
-                                    val item = currentList.removeAt(currentDraggingIndex)
-                                    currentList.add(targetItem.index, item)
-                                    localQueue = currentList
-                                    
-                                    draggingItemIndex = targetItem.index
-                                    draggedDistance = 0f
-                                }
-                            },
-                            onDragEnd = {
-                                // Commit to ViewModel
-                                val from = draggingItemIndex
-                                if (from != null) {
-                                    // We'd ideally need the original index to call moveItem, but since we updated localQueue iteratively, 
-                                    // it's easier to just pass the whole list back, or rely on moveItem called one-by-one.
-                                    // Actually, calling viewModel.moveItem continuously is fine if we use the right keys.
-                                    viewModel.setQueue(localQueue)
-                                }
-                                draggingItemIndex = null
-                                draggedDistance = 0f
-                            },
-                            onDragCancel = {
-                                localQueue = currentQueue // Revert
-                                draggingItemIndex = null
-                                draggedDistance = 0f
-                            }
-                        )
-                    },
+                modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 itemsIndexed(
@@ -184,6 +135,16 @@ fun QueueBottomSheetContent(
                                 isPlaying = isPlaying,
                                 onClick = {
                                     mainViewModel.playSongFromQueue(index)
+                                },
+                                onMoveUp = {
+                                    if (index > 0) {
+                                        viewModel.moveItem(index, index - 1)
+                                    }
+                                },
+                                onMoveDown = {
+                                    if (index < currentQueue.size - 1) {
+                                        viewModel.moveItem(index, index + 1)
+                                    }
                                 }
                             )
                         }
@@ -198,7 +159,9 @@ fun QueueBottomSheetContent(
 fun QueueItem(
     song: Song,
     isPlaying: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit
 ) {
     val backgroundColor = if (isPlaying) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
     val contentColor = if (isPlaying) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
@@ -246,12 +209,28 @@ fun QueueItem(
                     modifier = Modifier.padding(end = 12.dp)
                 )
             } else {
-                Icon(
-                    imageVector = Icons.Default.DragHandle,
-                    contentDescription = "Drag to reorder",
-                    tint = contentColor.copy(alpha = 0.5f),
-                    modifier = Modifier.padding(end = 8.dp)
-                )
+                Row(modifier = Modifier.padding(end = 4.dp)) {
+                    IconButton(
+                        onClick = onMoveUp,
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.KeyboardArrowUp,
+                            contentDescription = "Move Up",
+                            tint = contentColor.copy(alpha = 0.7f)
+                        )
+                    }
+                    IconButton(
+                        onClick = onMoveDown,
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.KeyboardArrowDown,
+                            contentDescription = "Move Down",
+                            tint = contentColor.copy(alpha = 0.7f)
+                        )
+                    }
+                }
             }
         }
     }
