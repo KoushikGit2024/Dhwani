@@ -25,7 +25,7 @@ class ArtistDetailsViewModel @Inject constructor(
     private val playbackRepository: PlaybackRepository
 ) : ViewModel() {
 
-    val artistName: String = savedStateHandle.get<String>("artistName") ?: "Unknown Artist"
+    val artistName: String = java.net.URLDecoder.decode(savedStateHandle.get<String>("artistName") ?: "", java.nio.charset.StandardCharsets.UTF_8.name()).takeIf { it.isNotBlank() } ?: "Unknown Artist"
 
     private val _songs = MutableStateFlow<List<Song>>(emptyList())
     val songs = _songs.asStateFlow()

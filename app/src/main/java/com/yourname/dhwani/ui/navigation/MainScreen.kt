@@ -275,7 +275,8 @@ fun MainScreen(
                 }
                 composable(Screen.Settings.route) {
                     com.yourname.dhwani.ui.settings.SettingsScreen(
-                        onNavigateToFolders = { navController.navigate("settings_folders") }
+                        onNavigateToFolders = { navController.navigate("settings_folders") },
+                        onNavigateToDatabaseViewer = { navController.navigate("database_viewer") }
                     )
                 }
                 composable("settings_folders") {
@@ -285,6 +286,12 @@ fun MainScreen(
                 }
                 composable("now_playing") {
                     com.yourname.dhwani.ui.nowplaying.NowPlayingScreen(
+                        onBackClick = { navController.navigateUp() }
+                    )
+                }
+                
+                composable("database_viewer") {
+                    com.yourname.dhwani.ui.settings.DatabaseViewerScreen(
                         onBackClick = { navController.navigateUp() }
                     )
                 }

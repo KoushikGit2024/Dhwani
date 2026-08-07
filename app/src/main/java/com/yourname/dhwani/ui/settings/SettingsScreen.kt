@@ -25,7 +25,8 @@ import com.yourname.dhwani.domain.repository.AppTheme
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
-    onNavigateToFolders: () -> Unit = {}
+    onNavigateToFolders: () -> Unit = {},
+    onNavigateToDatabaseViewer: () -> Unit = {}
 ) {
     val appTheme by viewModel.appTheme.collectAsStateWithLifecycle()
     val useDynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
@@ -34,6 +35,13 @@ fun SettingsScreen(
     val exportStatus by viewModel.exportStatus.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
+    
+    LaunchedEffect(Unit) {
+        viewModel.uiMessage.collect { message ->
+            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     var showThemeMenu by remember { mutableStateOf(false) }
     var showFlushDialog by remember { mutableStateOf(false) }
 
@@ -195,10 +203,10 @@ fun SettingsScreen(
             }
             item {
                 ListItem(
-                    headlineContent = { Text("Export Database") },
-                    supportingContent = { Text("Export library as a JSON file") },
+                    headlineContent = { Text("Database Viewer & Export") },
+                    supportingContent = { Text("View collections and export library") },
                     leadingContent = { Icon(Icons.Filled.Save, contentDescription = null) },
-                    modifier = Modifier.clickable { exportLauncher.launch("dhwani_database_export.json") }
+                    modifier = Modifier.clickable { onNavigateToDatabaseViewer() }
                 )
             }
             item {

@@ -85,8 +85,9 @@ fun QueueBottomSheetContent(
             var draggedDistance by remember { mutableStateOf(0f) }
             var draggingItemIndex by remember { mutableStateOf<Int?>(null) }
             
-            // Local state for smooth dragging
-            var localQueue by remember(currentQueue) { mutableStateOf(currentQueue) }
+            // Only show current and upcoming songs in the queue UI (pop past songs)
+            val displayQueue = currentQueue.drop(currentSongIndex.coerceAtLeast(0))
+            var localQueue by remember(displayQueue) { mutableStateOf(displayQueue) }
 
             LazyColumn(
                 state = listState,
@@ -99,11 +100,17 @@ fun QueueBottomSheetContent(
                 ) { index, song ->
                     val isPlaying = song.id == (if (currentSongIndex in currentQueue.indices) currentQueue[currentSongIndex].id else null)
                     
+                    val actualIndex = index + currentSongIndex.coerceAtLeast(0)
+                    
                     val dismissState = rememberSwipeToDismissBoxState(
                         confirmValueChange = { dismissValue ->
                             if (dismissValue == SwipeToDismissBoxValue.EndToStart || dismissValue == SwipeToDismissBoxValue.StartToEnd) {
-                                viewModel.removeItem(index)
-                                true
+                                if (index > 0) { // Don't allow swipe dismissing the currently playing song
+                                    viewModel.removeItem(actualIndex)
+                                    true
+                                } else {
+                                    false
+                                }
                             } else {
                                 false
                             }
@@ -134,16 +141,16 @@ fun QueueBottomSheetContent(
                                 song = song,
                                 isPlaying = isPlaying,
                                 onClick = {
-                                    mainViewModel.playSongFromQueue(index)
+                                    mainViewModel.playSongFromQueue(actualIndex)
                                 },
                                 onMoveUp = {
-                                    if (index > 0) {
-                                        viewModel.moveItem(index, index - 1)
+                                    if (index > 1) { // Prevents moving an upcoming song above the currently playing song
+                                        viewModel.moveItem(actualIndex, actualIndex - 1)
                                     }
                                 },
                                 onMoveDown = {
-                                    if (index < currentQueue.size - 1) {
-                                        viewModel.moveItem(index, index + 1)
+                                    if (index > 0 && actualIndex < currentQueue.size - 1) {
+                                        viewModel.moveItem(actualIndex, actualIndex + 1)
                                     }
                                 }
                             )

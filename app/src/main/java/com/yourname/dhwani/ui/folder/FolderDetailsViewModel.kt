@@ -29,7 +29,7 @@ class FolderDetailsViewModel @Inject constructor(
     private val playbackRepository: PlaybackRepository
 ) : ViewModel() {
 
-    val folderPath: String = savedStateHandle.get<String>("folderPath") ?: ""
+    val folderPath: String = java.net.URLDecoder.decode(savedStateHandle.get<String>("folderPath") ?: "", java.nio.charset.StandardCharsets.UTF_8.name())
 
     private val _songs = MutableStateFlow<List<Song>>(emptyList())
     val songs = _songs.asStateFlow()

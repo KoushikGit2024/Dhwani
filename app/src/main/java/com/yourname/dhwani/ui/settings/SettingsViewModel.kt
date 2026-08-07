@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
@@ -46,6 +48,9 @@ class SettingsViewModel @Inject constructor(
     private val _exportStatus = MutableStateFlow<String?>(null)
     val exportStatus = _exportStatus.asStateFlow()
 
+    private val _uiMessage = MutableSharedFlow<String>()
+    val uiMessage = _uiMessage.asSharedFlow()
+
     fun setAppTheme(theme: AppTheme) {
         viewModelScope.launch {
             settingsRepository.setAppTheme(theme)
@@ -64,6 +69,7 @@ class SettingsViewModel @Inject constructor(
         _missingSongs.value = emptyList()
 
         viewModelScope.launch {
+            _uiMessage.emit("Scanning library for dead links...")
             val allDbSongs = localSongRepository.getAllSongs()
             val missing = mutableListOf<com.yourname.dhwani.domain.model.Song>()
             
@@ -79,14 +85,22 @@ class SettingsViewModel @Inject constructor(
             
             _missingSongs.value = missing
             _isScanning.value = false
+            
+            if (missing.isNotEmpty()) {
+                _uiMessage.emit("Scan complete. Found ${missing.size} dead links.")
+            } else {
+                _uiMessage.emit("Scan complete. Library is perfectly healthy!")
+            }
         }
     }
 
     fun removeMissingFiles() {
         viewModelScope.launch {
+            _uiMessage.emit("Removing dead links...")
             val missingIds = _missingSongs.value.map { it.id }
             localSongRepository.removeSongs(missingIds)
             _missingSongs.value = emptyList()
+            _uiMessage.emit("Successfully removed ${missingIds.size} dead links.")
         }
     }
     
