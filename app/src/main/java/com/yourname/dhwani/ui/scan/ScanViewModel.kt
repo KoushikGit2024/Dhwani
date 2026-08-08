@@ -87,4 +87,22 @@ class ScanViewModel @Inject constructor(
             onComplete()
         }
     }
+
+    fun blacklistSelectedSongs(onComplete: () -> Unit) {
+        if (_selectedSongIds.value.isEmpty()) return
+
+        _isAdding.value = true
+        viewModelScope.launch {
+            val songsToBlacklist = _unlistedSongs.value.filter { it.id in _selectedSongIds.value }
+            for (song in songsToBlacklist) {
+                localSongRepository.blacklistSong(song.id)
+            }
+            
+            // Remove from local list
+            _unlistedSongs.value = _unlistedSongs.value.filter { it.id !in _selectedSongIds.value }
+            _selectedSongIds.value = emptySet()
+            _isAdding.value = false
+            onComplete()
+        }
+    }
 }

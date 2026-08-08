@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,7 +26,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScanScreen(
-    viewModel: ScanViewModel = hiltViewModel()
+    viewModel: ScanViewModel = hiltViewModel(),
+    onNavigateToBlacklisted: () -> Unit = {}
 ) {
     val unlistedSongs by viewModel.unlistedSongs.collectAsStateWithLifecycle()
     val selectedSongIds by viewModel.selectedSongIds.collectAsStateWithLifecycle()
@@ -39,6 +41,9 @@ fun ScanScreen(
             TopAppBar(
                 title = { Text("Discover Music", fontWeight = FontWeight.Bold) },
                 actions = {
+                    IconButton(onClick = onNavigateToBlacklisted) {
+                        Icon(Icons.Default.Restore, contentDescription = "Recover Blacklisted Songs")
+                    }
                     if (selectedSongIds.isNotEmpty()) {
                         TextButton(onClick = { viewModel.selectAll() }) {
                             Text("Select All")
@@ -149,22 +154,37 @@ fun ScanScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        showConfirmDialog = false
                         viewModel.addSelectedSongs {
-                            // On complete
+                            showConfirmDialog = false
                         }
-                    }
+                    },
+                    enabled = !isAdding
                 ) {
                     if (isAdding) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
                     } else {
-                        Text("Add")
+                        Text("Add to Library")
                     }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showConfirmDialog = false }) {
-                    Text("Cancel")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = {
+                            viewModel.blacklistSelectedSongs {
+                                showConfirmDialog = false
+                            }
+                        },
+                        enabled = !isAdding
+                    ) {
+                        Text("Blacklist", color = MaterialTheme.colorScheme.error)
+                    }
+                    TextButton(
+                        onClick = { showConfirmDialog = false },
+                        enabled = !isAdding
+                    ) {
+                        Text("Cancel")
+                    }
                 }
             }
         )

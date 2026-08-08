@@ -6,6 +6,7 @@ import com.yourname.dhwani.domain.model.Song
 import com.yourname.dhwani.domain.repository.AnalyticsRepository
 import com.yourname.dhwani.domain.repository.PlaylistRepository
 import com.yourname.dhwani.domain.repository.QueueRepository
+import com.yourname.dhwani.domain.repository.SongRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,8 +18,15 @@ import javax.inject.Inject
 class SongActionViewModel @Inject constructor(
     private val analyticsRepository: AnalyticsRepository,
     private val playlistRepository: PlaylistRepository,
-    private val queueRepository: QueueRepository
+    private val queueRepository: QueueRepository,
+    private val songRepository: SongRepository
 ) : ViewModel() {
+
+    fun blacklistSong(songId: String) {
+        viewModelScope.launch {
+            songRepository.blacklistSong(songId)
+        }
+    }
 
     fun toggleFavorite(songId: String) {
         viewModelScope.launch {

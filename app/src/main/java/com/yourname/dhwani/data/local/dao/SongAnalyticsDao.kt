@@ -22,6 +22,12 @@ interface SongAnalyticsDao {
     @Query("SELECT * FROM song_analytics ORDER BY playCount DESC LIMIT :limit")
     fun getTopTracks(limit: Int): Flow<List<SongAnalyticsEntity>>
 
+    @Query("SELECT * FROM song_analytics ORDER BY skipCount DESC LIMIT :limit")
+    fun getMostSkippedTracks(limit: Int): Flow<List<SongAnalyticsEntity>>
+
+    @Query("SELECT * FROM song_analytics")
+    fun getAllSongAnalytics(): Flow<List<SongAnalyticsEntity>>
+
     @Query("SELECT SUM(playCount) FROM song_analytics")
     fun getTotalPlays(): Flow<Int?>
 

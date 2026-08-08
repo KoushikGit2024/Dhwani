@@ -11,6 +11,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
@@ -52,6 +56,39 @@ fun ArtworkImage(
                 contentDescription = "No Artwork",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+@Composable
+fun PlaylistArtworkImage(
+    artworks: List<String>,
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.medium
+) {
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        if (artworks.size >= 4) {
+            // 2x2 Grid of Artworks
+            Column {
+                Row(modifier = Modifier.weight(1f)) {
+                    ArtworkImage(data = artworks[0], modifier = Modifier.weight(1f).fillMaxHeight(), shape = androidx.compose.ui.graphics.RectangleShape)
+                    ArtworkImage(data = artworks[1], modifier = Modifier.weight(1f).fillMaxHeight(), shape = androidx.compose.ui.graphics.RectangleShape)
+                }
+                Row(modifier = Modifier.weight(1f)) {
+                    ArtworkImage(data = artworks[2], modifier = Modifier.weight(1f).fillMaxHeight(), shape = androidx.compose.ui.graphics.RectangleShape)
+                    ArtworkImage(data = artworks[3], modifier = Modifier.weight(1f).fillMaxHeight(), shape = androidx.compose.ui.graphics.RectangleShape)
+                }
+            }
+        } else if (artworks.isNotEmpty()) {
+            // Single Artwork
+            ArtworkImage(data = artworks[0], modifier = Modifier.fillMaxSize(), shape = shape)
+        } else {
+            // Empty / Fallback
+            ArtworkImage(data = null, modifier = Modifier.fillMaxSize(), shape = shape)
         }
     }
 }

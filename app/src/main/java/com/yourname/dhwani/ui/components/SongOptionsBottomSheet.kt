@@ -98,7 +98,7 @@ fun SongOptionsBottomSheet(
                     )
                 }
                 
-                if (currentPlaylistId != null) {
+                if (currentPlaylistId != null && currentPlaylistId > 0) {
                     item {
                         ListItem(
                             headlineContent = { Text("Remove from this Playlist") },
@@ -109,6 +109,18 @@ fun SongOptionsBottomSheet(
                             }
                         )
                     }
+                }
+
+                item {
+                    ListItem(
+                        headlineContent = { Text("Blacklist Song") },
+                        supportingContent = { Text("Hide this song from the app entirely") },
+                        leadingContent = { Icon(Icons.Default.Block, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            viewModel.blacklistSong(song.id)
+                            onDismissRequest()
+                        }
+                    )
                 }
 
                 item {

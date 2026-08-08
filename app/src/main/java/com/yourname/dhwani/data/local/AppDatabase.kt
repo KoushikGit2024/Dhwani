@@ -34,7 +34,7 @@ import com.yourname.dhwani.data.local.entity.SongFtsEntity
         BlacklistedSongEntity::class,
         SongFtsEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 @TypeConverters(FolderStatusConverter::class)
@@ -58,6 +58,12 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS `songs_fts` USING FTS4(`songId`, `title`, `artist`, `album`)")
                 db.execSQL("INSERT INTO songs_fts(songId, title, artist, album) SELECT id, title, artist, album FROM songs")
+            }
+        }
+
+        val MIGRATION_7_8 = object : androidx.room.migration.Migration(7, 8) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE blacklisted_songs ADD COLUMN wasRegistered INTEGER NOT NULL DEFAULT 0")
             }
         }
     }

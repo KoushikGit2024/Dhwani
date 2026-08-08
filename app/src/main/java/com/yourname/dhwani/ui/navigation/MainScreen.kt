@@ -244,6 +244,11 @@ fun MainScreen(
                         }
                     )
                 }
+                composable("blacklisted_songs") {
+                    com.yourname.dhwani.ui.settings.BlacklistedSongsScreen(
+                        onBackClick = { navController.navigateUp() }
+                    )
+                }
                 composable(
                     route = "playlist_details/{playlistId}",
                     arguments = listOf(androidx.navigation.navArgument("playlistId") { type = androidx.navigation.NavType.LongType })
@@ -287,7 +292,9 @@ fun MainScreen(
                     )
                 }
                 composable(Screen.Add.route) {
-                    com.yourname.dhwani.ui.scan.ScanScreen()
+                    com.yourname.dhwani.ui.scan.ScanScreen(
+                        onNavigateToBlacklisted = { navController.navigate("blacklisted_songs") }
+                    )
                 }
                 composable(Screen.Settings.route) {
                     com.yourname.dhwani.ui.settings.SettingsScreen(
@@ -387,7 +394,15 @@ fun MainScreen(
                     val folderPath = java.net.URLDecoder.decode(encoded, StandardCharsets.UTF_8.name())
                     com.yourname.dhwani.ui.folder.FolderDetailsScreen(
                         folderPath = folderPath,
-                        onBackClick = { navController.popBackStack() }
+                        onBackClick = { navController.popBackStack() },
+                        onNavigateToAlbum = { albumNameStr -> 
+                            val enc = java.net.URLEncoder.encode(albumNameStr, StandardCharsets.UTF_8.name())
+                            navController.navigate("album_details/$enc")
+                        },
+                        onNavigateToArtist = { artistNameStr -> 
+                            val enc = java.net.URLEncoder.encode(artistNameStr, StandardCharsets.UTF_8.name())
+                            navController.navigate("artist_details/$enc")
+                        }
                     )
                 }
             }
@@ -417,7 +432,13 @@ fun MainScreen(
                         leadingContent = { Icon(Icons.Default.Settings, contentDescription = null) },
                         modifier = Modifier.clickable {
                             showAccountMenu = false
-                            navController.navigate(Screen.Settings.route)
+                            navController.navigate(Screen.Settings.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
                     )
                 }

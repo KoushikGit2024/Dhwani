@@ -17,19 +17,27 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yourname.dhwani.domain.model.Song
 import com.yourname.dhwani.ui.components.SongListTile
+import com.yourname.dhwani.ui.components.SongOptionsBottomSheet
+import com.yourname.dhwani.ui.components.PlaylistPickerBottomSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FolderDetailsScreen(
     folderPath: String,
     onBackClick: () -> Unit,
-    viewModel: FolderDetailsViewModel = hiltViewModel()
+    onNavigateToAlbum: (String) -> Unit,
+    onNavigateToArtist: (String) -> Unit,
+    viewModel: FolderDetailsViewModel = hiltViewModel(),
+    libraryViewModel: com.yourname.dhwani.ui.library.LibraryViewModel = hiltViewModel()
 ) {
     val songs by viewModel.songs.collectAsStateWithLifecycle()
     val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
     val currentQueueTitle by viewModel.currentQueueTitle.collectAsStateWithLifecycle()
     val currentPlayingSongId by viewModel.currentPlayingSongId.collectAsStateWithLifecycle()
     val folderName = folderPath.substringAfterLast('/')
+
+    var selectedSongForOptions by remember { mutableStateOf<Song?>(null) }
+    var showPlaylistPickerForSong by remember { mutableStateOf<Song?>(null) }
 
     val isContextMatch = currentQueueTitle == "folder_${folderPath}"
     val showPause = isPlaying && isContextMatch
@@ -87,11 +95,34 @@ fun FolderDetailsScreen(
                         artworkUri = song.artworkUri,
                         isPlaying = isContextMatch && song.id == currentPlayingSongId,
                         onClick = { viewModel.playSong(song) },
-                        onLongClick = { },
-                        onMoreClick = { /* Handle options if needed */ }
+                        onLongClick = { selectedSongForOptions = song },
+                        onMoreClick = { selectedSongForOptions = song }
                     )
                 }
             }
         }
+    }
+
+    selectedSongForOptions?.let { song ->
+        SongOptionsBottomSheet(
+            song = song,
+            onDismissRequest = { selectedSongForOptions = null },
+            onNavigateToAlbum = { onNavigateToAlbum(it) },
+            onNavigateToArtist = { onNavigateToArtist(it) },
+            onShowPlaylistPicker = {
+                selectedSongForOptions = null
+                showPlaylistPickerForSong = it
+            }
+        )
+    }
+
+    showPlaylistPickerForSong?.let { song ->
+        PlaylistPickerBottomSheet(
+            onDismissRequest = { showPlaylistPickerForSong = null },
+            onPlaylistSelected = { playlist ->
+                libraryViewModel.addSongsToPlaylist(playlist.id, listOf(song))
+                showPlaylistPickerForSong = null
+            }
+        )
     }
 }

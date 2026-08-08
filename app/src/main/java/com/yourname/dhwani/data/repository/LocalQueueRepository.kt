@@ -63,6 +63,7 @@ class LocalQueueRepository @Inject constructor(
                     if (restoredQueue.isNotEmpty()) {
                         _currentQueue.value = restoredQueue
                         _currentSongIndex.value = if (prefs.queueIndex in restoredQueue.indices) prefs.queueIndex else 0
+                        _currentQueueTitle.value = prefs.queueTitle
                         // Broadcast initial queue to playback repository (autoPlay = false)
                         _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.NewQueue(restoredQueue, _currentSongIndex.value, autoPlay = false))
                     }
@@ -77,10 +78,12 @@ class LocalQueueRepository @Inject constructor(
         scope.launch(Dispatchers.IO) {
             val ids = _currentQueue.value.map { it.id }
             val index = _currentSongIndex.value
+            val title = _currentQueueTitle.value
             dataStore.updateData { prefs ->
                 prefs.copy(
                     queueIds = ids,
-                    queueIndex = index
+                    queueIndex = index,
+                    queueTitle = title
                 )
             }
         }

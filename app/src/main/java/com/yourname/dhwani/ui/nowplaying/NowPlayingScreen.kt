@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -92,7 +95,7 @@ fun SharedTransitionScope.NowPlayingScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().systemBarsPadding(),
         color = MaterialTheme.colorScheme.background
     ) {
         if (showQueueSheet) {
@@ -166,7 +169,9 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
     onQueueClick: () -> Unit,
     animatedVisibilityScope: AnimatedVisibilityScope
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+    ) {
         TopAppBar(
             title = {},
             navigationIcon = {
@@ -182,7 +187,7 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
         )
 
-        Spacer(modifier = Modifier.weight(0.5f))
+        Spacer(modifier = Modifier.height(32.dp))
 
         // Center: Large Artwork (60-65% width)
         Box(
@@ -208,7 +213,7 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
             }
         }
 
-        Spacer(modifier = Modifier.weight(0.5f))
+        Spacer(modifier = Modifier.height(32.dp))
 
         // Middle: Metadata
         Column(
@@ -246,7 +251,7 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
             }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(48.dp))
 
         // Bottom: Seek Bar and Controls
         PlaybackControlsSection(

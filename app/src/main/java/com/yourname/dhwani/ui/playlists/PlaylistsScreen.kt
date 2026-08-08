@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yourname.dhwani.ui.components.ArtworkImage
+import com.yourname.dhwani.ui.components.PlaylistArtworkImage
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -252,29 +253,11 @@ fun PlaylistListItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Artwork logic
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            if (uiModel.artworkUris.size >= 4) {
-                // 2x2 Grid of Artworks
-                Column {
-                    Row(modifier = Modifier.weight(1f)) {
-                        ArtworkImage(data = uiModel.artworkUris[0], modifier = Modifier.weight(1f).fillMaxHeight(), shape = androidx.compose.ui.graphics.RectangleShape)
-                        ArtworkImage(data = uiModel.artworkUris[1], modifier = Modifier.weight(1f).fillMaxHeight(), shape = androidx.compose.ui.graphics.RectangleShape)
-                    }
-                    Row(modifier = Modifier.weight(1f)) {
-                        ArtworkImage(data = uiModel.artworkUris[2], modifier = Modifier.weight(1f).fillMaxHeight(), shape = androidx.compose.ui.graphics.RectangleShape)
-                        ArtworkImage(data = uiModel.artworkUris[3], modifier = Modifier.weight(1f).fillMaxHeight(), shape = androidx.compose.ui.graphics.RectangleShape)
-                    }
-                }
-            } else if (uiModel.artworkUris.isNotEmpty()) {
-                // Single Artwork
-                ArtworkImage(data = uiModel.artworkUris[0], modifier = Modifier.fillMaxSize())
-            }
-        }
+        PlaylistArtworkImage(
+            artworks = uiModel.artworkUris,
+            modifier = Modifier.size(64.dp),
+            shape = RoundedCornerShape(8.dp)
+        )
 
         Spacer(modifier = Modifier.width(16.dp))
 

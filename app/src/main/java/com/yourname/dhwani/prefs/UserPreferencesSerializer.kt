@@ -35,6 +35,7 @@ object UserPreferencesSerializer : Serializer<UserPreferences> {
                     lastPositionMs = json.optLong("lastPositionMs", 0L),
                     queueIds = queueIdsList,
                     queueIndex = json.optInt("queueIndex", -1),
+                    queueTitle = if (json.has("queueTitle") && !json.isNull("queueTitle")) json.getString("queueTitle") else null,
                     username = json.optString("username", "User"),
                     avatarUri = if (json.has("avatarUri") && !json.isNull("avatarUri")) json.getString("avatarUri") else null,
                     bio = json.optString("bio", "I love listening to music on Dhwani!"),
@@ -58,6 +59,9 @@ object UserPreferencesSerializer : Serializer<UserPreferences> {
             t.queueIds.forEach { queueIdsArray.put(it) }
             put("queueIds", queueIdsArray)
             put("queueIndex", t.queueIndex)
+            if (t.queueTitle != null) {
+                put("queueTitle", t.queueTitle)
+            }
             put("username", t.username)
             if (t.avatarUri != null) {
                 put("avatarUri", t.avatarUri)

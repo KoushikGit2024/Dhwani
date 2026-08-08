@@ -14,7 +14,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yourname.dhwani.ui.components.ArtworkImage
@@ -49,6 +54,8 @@ fun HomeScreen(
     val recentlyAdded by viewModel.recentlyAdded.collectAsStateWithLifecycle()
     val topTracks by viewModel.topTracks.collectAsStateWithLifecycle()
     val customPlaylists by viewModel.customPlaylists.collectAsStateWithLifecycle()
+    val quickAccessItems by viewModel.quickAccessItems.collectAsStateWithLifecycle()
+    val mixedRecommendations by viewModel.mixedRecommendations.collectAsStateWithLifecycle()
     
     val currentQueue by viewModel.currentQueue.collectAsStateWithLifecycle()
     val currentSongIndex by viewModel.currentSongIndex.collectAsStateWithLifecycle()
@@ -67,14 +74,17 @@ fun HomeScreen(
                     }
                     Column {
                         Text(
-                            text = stringResource(id = R.string.app_name),
+                            text = stringResource(id = R.string.app_name).uppercase(),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            letterSpacing = 1.5.sp,
+                            fontWeight = FontWeight.ExtraBold
                         )
                         Text(
                             text = greeting,
                             style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
@@ -101,13 +111,13 @@ fun HomeScreen(
                 )
             )
         },
-        containerColor = Color.Transparent
+        containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(bottom = 80.dp) // Space for MiniPlayer
+                .padding(innerPadding)
         ) {
             if (isLoading) {
                 item {
@@ -140,7 +150,7 @@ fun HomeScreen(
             // 2. Quick Access Grid
             item {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    val quickItems = topTracks.take(6) // Take top 6 for the grid
+                    val quickItems = quickAccessItems.take(6)
                     val rowCount = (quickItems.size + 1) / 2
                     
                     for (i in 0 until rowCount) {
@@ -152,19 +162,19 @@ fun HomeScreen(
                             val secondItem = quickItems.getOrNull(i * 2 + 1)
                             
                             if (firstItem != null) {
-                                QuickAccessTile(
-                                    title = firstItem.title,
-                                    artworkUri = firstItem.artworkUri,
+                                HomeMediaItemTile(
+                                    item = firstItem,
                                     modifier = Modifier.weight(1f),
-                                    onClick = { viewModel.playSong(firstItem) }
+                                    viewModel = viewModel,
+                                    onNavigateToPlaylist = onNavigateToPlaylist
                                 )
                             }
                             if (secondItem != null) {
-                                QuickAccessTile(
-                                    title = secondItem.title,
-                                    artworkUri = secondItem.artworkUri,
+                                HomeMediaItemTile(
+                                    item = secondItem,
                                     modifier = Modifier.weight(1f),
-                                    onClick = { viewModel.playSong(secondItem) }
+                                    viewModel = viewModel,
+                                    onNavigateToPlaylist = onNavigateToPlaylist
                                 )
                             } else if (firstItem != null) {
                                 Spacer(modifier = Modifier.weight(1f))
@@ -174,7 +184,27 @@ fun HomeScreen(
                 }
             }
 
-            // 3. Jump Back In Carousel (Top Tracks)
+            // 3. Recommended For You Carousel (Mixed Content)
+            if (mixedRecommendations.isNotEmpty()) {
+                item {
+                    SectionHeader(title = "Made for you")
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(mixedRecommendations) { item ->
+                            HomeMediaItemCard(
+                                item = item,
+                                currentPlayingSongId = currentPlayingSongId,
+                                viewModel = viewModel,
+                                onNavigateToPlaylist = onNavigateToPlaylist
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 4. Jump Back In Carousel (Top Tracks)
             if (topTracks.isNotEmpty()) {
                 item {
                     SectionHeader(title = "Jump back in")
@@ -186,7 +216,7 @@ fun HomeScreen(
                             SquareMediaCard(
                                 title = song.title,
                                 subtitle = song.artist,
-                                artworkUri = song.artworkUri,
+                                artworkUris = listOfNotNull(song.artworkUri),
                                 isPlaying = song.id == currentPlayingSongId,
                                 onClick = { viewModel.playSong(song) }
                             )
@@ -207,7 +237,7 @@ fun HomeScreen(
                             SquareMediaCard(
                                 title = song.title,
                                 subtitle = "Added Recently",
-                                artworkUri = song.artworkUri,
+                                artworkUris = listOfNotNull(song.artworkUri),
                                 isPlaying = song.id == currentPlayingSongId,
                                 onClick = { viewModel.playSong(song) }
                             )
@@ -243,7 +273,7 @@ fun HomeScreen(
                             SquareMediaCard(
                                 title = uiModel.playlist.name,
                                 subtitle = "Playlist",
-                                artworkUri = uiModel.artworkUris.firstOrNull(), 
+                                artworkUris = uiModel.artworkUris, 
                                 onClick = { onNavigateToPlaylist(uiModel.playlist.id.toLongOrNull() ?: -1L) }
                             )
                         }
@@ -251,6 +281,113 @@ fun HomeScreen(
                 }
             }
             }
+        }
+    }
+}
+
+@Composable
+fun HomeMediaItemTile(
+    item: HomeMediaItem,
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel,
+    onNavigateToPlaylist: (Long) -> Unit
+) {
+    when (item) {
+        is HomeMediaItem.SongItem -> {
+            QuickAccessTile(
+                title = item.song.title,
+                artworkUris = listOfNotNull(item.song.artworkUri),
+                modifier = modifier,
+                onClick = { viewModel.playSong(item.song) }
+            )
+        }
+        is HomeMediaItem.SmartPlaylistItem -> {
+            val icon = when (item.playlist.icon) {
+                "star" -> androidx.compose.material.icons.Icons.Filled.Star
+                "local_fire_department" -> androidx.compose.material.icons.Icons.Filled.LocalFireDepartment
+                "diamond" -> androidx.compose.material.icons.Icons.Filled.Diamond
+                "history" -> androidx.compose.material.icons.Icons.Filled.History
+                else -> androidx.compose.material.icons.Icons.Filled.AccountCircle
+            }
+            val colorInt = try { android.graphics.Color.parseColor(item.playlist.color) } catch (e: Exception) { android.graphics.Color.DKGRAY }
+            val baseColor = Color(colorInt)
+            val brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                colors = listOf(baseColor.copy(alpha = 0.8f), baseColor.copy(alpha = 0.4f))
+            )
+            QuickAccessTile(
+                title = item.playlist.name,
+                artworkUris = emptyList(),
+                icon = icon,
+                iconTint = Color.White,
+                iconBackground = brush,
+                modifier = modifier,
+                onClick = { onNavigateToPlaylist(item.playlist.id) }
+            )
+        }
+        is HomeMediaItem.CustomPlaylistItem -> {
+            QuickAccessTile(
+                title = item.uiModel.playlist.name,
+                artworkUris = item.uiModel.artworkUris,
+                modifier = modifier,
+                onClick = { onNavigateToPlaylist(item.uiModel.playlist.id.toLongOrNull() ?: -1L) }
+            )
+        }
+    }
+}
+
+@Composable
+fun HomeMediaItemCard(
+    item: HomeMediaItem,
+    currentPlayingSongId: String?,
+    viewModel: HomeViewModel,
+    onNavigateToPlaylist: (Long) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    when (item) {
+        is HomeMediaItem.SongItem -> {
+            SquareMediaCard(
+                title = item.song.title,
+                subtitle = item.song.artist,
+                artworkUris = listOfNotNull(item.song.artworkUri),
+                isPlaying = item.song.id == currentPlayingSongId,
+                onClick = { viewModel.playSong(item.song) },
+                modifier = modifier
+            )
+        }
+        is HomeMediaItem.SmartPlaylistItem -> {
+            val icon = when (item.playlist.icon) {
+                "star" -> androidx.compose.material.icons.Icons.Filled.Star
+                "local_fire_department" -> androidx.compose.material.icons.Icons.Filled.LocalFireDepartment
+                "diamond" -> androidx.compose.material.icons.Icons.Filled.Diamond
+                "history" -> androidx.compose.material.icons.Icons.Filled.History
+                else -> androidx.compose.material.icons.Icons.Filled.AccountCircle
+            }
+            val colorInt = try { android.graphics.Color.parseColor(item.playlist.color) } catch (e: Exception) { android.graphics.Color.DKGRAY }
+            val baseColor = Color(colorInt)
+            val brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                colors = listOf(baseColor.copy(alpha = 0.8f), baseColor.copy(alpha = 0.4f))
+            )
+            SquareMediaCard(
+                title = item.playlist.name,
+                subtitle = "Smart Playlist",
+                artworkUris = emptyList(),
+                icon = icon,
+                iconTint = Color.White,
+                iconBackground = brush,
+                isPlaying = false,
+                onClick = { onNavigateToPlaylist(item.playlist.id) },
+                modifier = modifier
+            )
+        }
+        is HomeMediaItem.CustomPlaylistItem -> {
+            SquareMediaCard(
+                title = item.uiModel.playlist.name,
+                subtitle = "${item.uiModel.playlist.songCount} songs",
+                artworkUris = item.uiModel.artworkUris,
+                isPlaying = false,
+                onClick = { onNavigateToPlaylist(item.uiModel.playlist.id.toLongOrNull() ?: -1L) },
+                modifier = modifier
+            )
         }
     }
 }
@@ -313,8 +450,11 @@ fun SectionHeader(title: String) {
 @Composable
 fun QuickAccessTile(
     title: String,
-    artworkUri: String?,
+    artworkUris: List<String> = emptyList(),
     modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    iconTint: Color? = null,
+    iconBackground: androidx.compose.ui.graphics.Brush? = null,
     onClick: () -> Unit = {}
 ) {
     Surface(
@@ -326,11 +466,38 @@ fun QuickAccessTile(
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ArtworkImage(
-                data = artworkUri,
-                modifier = Modifier.size(56.dp),
-                shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
-            )
+            if (artworkUris.isNotEmpty()) {
+                com.yourname.dhwani.ui.components.PlaylistArtworkImage(
+                    artworks = artworkUris,
+                    modifier = Modifier.size(56.dp),
+                    shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
+                )
+            } else if (icon != null) {
+                val backgroundModifier = if (iconBackground != null) {
+                    Modifier.background(iconBackground)
+                } else {
+                    Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                }
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .then(backgroundModifier),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = iconTint ?: MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            } else {
+                com.yourname.dhwani.ui.components.ArtworkImage(
+                    data = null,
+                    modifier = Modifier.size(56.dp),
+                    shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
+                )
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
@@ -347,7 +514,10 @@ fun QuickAccessTile(
 fun SquareMediaCard(
     title: String,
     subtitle: String,
-    artworkUri: String?,
+    artworkUris: List<String> = emptyList(),
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    iconTint: Color? = null,
+    iconBackground: androidx.compose.ui.graphics.Brush? = null,
     isPlaying: Boolean = false,
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -361,11 +531,38 @@ fun SquareMediaCard(
                 .clip(RoundedCornerShape(8.dp))
                 .clickable { onClick() }
         ) {
-            ArtworkImage(
-                data = artworkUri,
-                modifier = Modifier.fillMaxSize(),
-                shape = RoundedCornerShape(8.dp)
-            )
+            if (artworkUris.isNotEmpty()) {
+                com.yourname.dhwani.ui.components.PlaylistArtworkImage(
+                    artworks = artworkUris,
+                    modifier = Modifier.fillMaxSize(),
+                    shape = RoundedCornerShape(8.dp)
+                )
+            } else if (icon != null) {
+                val backgroundModifier = if (iconBackground != null) {
+                    Modifier.background(iconBackground)
+                } else {
+                    Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(backgroundModifier),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = iconTint ?: MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+            } else {
+                com.yourname.dhwani.ui.components.ArtworkImage(
+                    data = null,
+                    modifier = Modifier.fillMaxSize(),
+                    shape = RoundedCornerShape(8.dp)
+                )
+            }
             if (isPlaying) {
                 Box(
                     modifier = Modifier

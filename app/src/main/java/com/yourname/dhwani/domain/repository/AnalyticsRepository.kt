@@ -11,8 +11,14 @@ interface AnalyticsRepository {
     suspend fun toggleFavorite(mediaStoreId: String)
     suspend fun updateListeningTime(mediaStoreId: String, durationMs: Long)
     suspend fun recordPlaybackEvent(songId: String, durationPlayedMs: Long)
+    
+    // Updated Analytics Queries
     fun getTopTracks(limit: Int): Flow<List<SongAnalyticsEntity>>
+    fun getMostSkippedTracks(limit: Int): Flow<List<SongAnalyticsEntity>>
+    fun getAllSongAnalytics(): Flow<List<SongAnalyticsEntity>>
+    
     fun getEventsSince(sinceTimestamp: Long): Flow<List<com.yourname.dhwani.data.local.entity.PlaybackEventEntity>>
+    fun getEventsBetween(startTimestamp: Long, endTimestamp: Long): Flow<List<com.yourname.dhwani.data.local.entity.PlaybackEventEntity>>
     fun getTotalListeningTime(): Flow<Long?>
     fun getTotalPlays(): Flow<Int?>
     fun getFavorites(limit: Int): Flow<List<SongAnalyticsEntity>>

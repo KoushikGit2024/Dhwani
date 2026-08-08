@@ -15,6 +15,9 @@ interface BlacklistedSongDao {
     @Query("SELECT songId FROM blacklisted_songs")
     suspend fun getBlacklistedSongIdsSync(): List<String>
 
+    @Query("SELECT * FROM blacklisted_songs WHERE songId = :songId")
+    suspend fun getBlacklistedSongSync(songId: String): BlacklistedSongEntity?
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun blacklistSong(song: BlacklistedSongEntity)
 

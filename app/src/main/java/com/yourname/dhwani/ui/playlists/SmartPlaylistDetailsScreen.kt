@@ -161,8 +161,7 @@ fun SmartPlaylistDetailsScreen(
 
             // Song List
             LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(bottom = 80.dp)
+                modifier = Modifier.fillMaxSize()
             ) {
                 if (songs.isEmpty()) {
                     item {

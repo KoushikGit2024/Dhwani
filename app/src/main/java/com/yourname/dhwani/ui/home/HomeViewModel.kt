@@ -27,6 +27,12 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 
+sealed class HomeMediaItem {
+    data class SongItem(val song: Song) : HomeMediaItem()
+    data class SmartPlaylistItem(val playlist: PlaylistEntity) : HomeMediaItem()
+    data class CustomPlaylistItem(val uiModel: PlaylistUiModel) : HomeMediaItem()
+}
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val songRepository: SongRepository,
@@ -63,6 +69,16 @@ class HomeViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
+    val recentlyPlayed: StateFlow<List<Song>> = analyticsRepository.getRecentlyPlayed(10)
+        .map { entities ->
+            entities.mapNotNull { songRepository.getSongById(it.mediaStoreId) }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            initialValue = emptyList()
+        )
+
     val smartPlaylists: List<PlaylistEntity> = smartPlaylistProvider.getSmartPlaylists()
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -89,6 +105,35 @@ class HomeViewModel @Inject constructor(
             started = SharingStarted.Lazily,
             initialValue = emptyList()
         )
+
+    val quickAccessItems: StateFlow<List<HomeMediaItem>> = combine(recentlyPlayed, customPlaylists) { recentSongs, customLists ->
+        val items = mutableListOf<HomeMediaItem>()
+        // Take up to 2 recently played songs
+        recentSongs.take(2).forEach { items.add(HomeMediaItem.SongItem(it)) }
+        // Take 2 smart playlists
+        val smartPlaylistsList = smartPlaylistProvider.getSmartPlaylists()
+        val favorites = smartPlaylistsList.find { it.id == SmartPlaylistProvider.ID_FAVORITES }
+        val recentlyPlayedPlaylist = smartPlaylistsList.find { it.id == SmartPlaylistProvider.ID_RECENTLY_PLAYED }
+        favorites?.let { items.add(HomeMediaItem.SmartPlaylistItem(it)) }
+        recentlyPlayedPlaylist?.let { items.add(HomeMediaItem.SmartPlaylistItem(it)) }
+        // Take up to 2 custom playlists
+        customLists.take(2).forEach { items.add(HomeMediaItem.CustomPlaylistItem(it)) }
+        // Shuffle the rest of the items to keep the grid dynamic, but always pin Favorites to index 0
+        val shuffledItems = items.shuffled().toMutableList()
+        favorites?.let { 
+            shuffledItems.remove(HomeMediaItem.SmartPlaylistItem(it))
+            shuffledItems.add(0, HomeMediaItem.SmartPlaylistItem(it))
+        }
+        shuffledItems
+    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    val mixedRecommendations: StateFlow<List<HomeMediaItem>> = combine(topTracks, recentlyAdded, customPlaylists) { top, recent, custom ->
+        val items = mutableListOf<HomeMediaItem>()
+        top.take(3).forEach { items.add(HomeMediaItem.SongItem(it)) }
+        custom.take(3).forEach { items.add(HomeMediaItem.CustomPlaylistItem(it)) }
+        recent.take(3).forEach { items.add(HomeMediaItem.SongItem(it)) }
+        items.shuffled()
+    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     val currentQueue = queueRepository.currentQueue
     val currentSongIndex = queueRepository.currentSongIndex

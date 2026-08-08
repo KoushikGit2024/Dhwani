@@ -93,8 +93,20 @@ class LocalAnalyticsRepository @Inject constructor(
         return analyticsDao.getTopTracks(limit)
     }
 
+    override fun getMostSkippedTracks(limit: Int): Flow<List<SongAnalyticsEntity>> {
+        return analyticsDao.getMostSkippedTracks(limit)
+    }
+
+    override fun getAllSongAnalytics(): Flow<List<SongAnalyticsEntity>> {
+        return analyticsDao.getAllSongAnalytics()
+    }
+
     override fun getEventsSince(sinceTimestamp: Long): Flow<List<PlaybackEventEntity>> {
         return playbackEventDao.getEventsSince(sinceTimestamp)
+    }
+
+    override fun getEventsBetween(startTimestamp: Long, endTimestamp: Long): Flow<List<PlaybackEventEntity>> {
+        return playbackEventDao.getEventsBetween(startTimestamp, endTimestamp)
     }
 
     override fun getTotalListeningTime(): Flow<Long?> {

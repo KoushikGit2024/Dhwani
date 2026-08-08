@@ -24,4 +24,7 @@ interface PlaybackEventDao {
 
     @Query("SELECT * FROM playback_events WHERE timestamp >= :sinceTimestamp")
     fun getEventsSince(sinceTimestamp: Long): Flow<List<PlaybackEventEntity>>
+
+    @Query("SELECT * FROM playback_events WHERE timestamp >= :startTimestamp AND timestamp < :endTimestamp")
+    fun getEventsBetween(startTimestamp: Long, endTimestamp: Long): Flow<List<PlaybackEventEntity>>
 }

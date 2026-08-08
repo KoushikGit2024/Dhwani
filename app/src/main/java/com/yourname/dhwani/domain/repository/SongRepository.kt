@@ -20,5 +20,7 @@ interface SongRepository {
     suspend fun clearAllSongs()
     suspend fun removeSongs(songIds: List<String>)
     suspend fun blacklistSong(songId: String)
+    suspend fun unblacklistSong(songId: String)
+    suspend fun getBlacklistedSongsDetails(): List<Song>
     suspend fun updateFolderConfig(path: String, status: com.yourname.dhwani.data.local.entity.FolderStatus)
 }

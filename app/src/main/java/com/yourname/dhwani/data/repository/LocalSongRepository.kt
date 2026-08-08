@@ -190,8 +190,29 @@ class LocalSongRepository @Inject constructor(
     )
 
     override suspend fun blacklistSong(songId: String) {
-        blacklistedSongDao.blacklistSong(com.yourname.dhwani.data.local.entity.BlacklistedSongEntity(songId))
+        val wasRegistered = songDao.getSongById(songId) != null
+        blacklistedSongDao.blacklistSong(com.yourname.dhwani.data.local.entity.BlacklistedSongEntity(songId, wasRegistered))
         songDao.removeSongs(listOf(songId))
+    }
+
+    override suspend fun unblacklistSong(songId: String) {
+        val entity = blacklistedSongDao.getBlacklistedSongSync(songId)
+        blacklistedSongDao.unblacklistSong(songId)
+        
+        if (entity?.wasRegistered == true) {
+            val allMediaStoreSongs = dataSource.getSongs()
+            val songToRecover = allMediaStoreSongs.find { it.id == songId }
+            if (songToRecover != null) {
+                songDao.insertSongs(listOf(songToRecover.toEntity()))
+            }
+        }
+    }
+
+    override suspend fun getBlacklistedSongsDetails(): List<Song> {
+        val blacklistedIds = blacklistedSongDao.getBlacklistedSongIdsSync().toSet()
+        if (blacklistedIds.isEmpty()) return emptyList()
+        val allMediaStoreSongs = dataSource.getSongs()
+        return allMediaStoreSongs.filter { it.id in blacklistedIds }
     }
 
     override suspend fun updateFolderConfig(path: String, status: FolderStatus) {
