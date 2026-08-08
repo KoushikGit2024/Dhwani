@@ -42,7 +42,9 @@ import android.graphics.drawable.BitmapDrawable
 import com.yourname.dhwani.ui.components.ArtworkImage
 import com.yourname.dhwani.domain.model.Song
 import com.yourname.dhwani.ui.playlists.SortOrder
-
+import androidx.compose.ui.res.painterResource
+import com.yourname.dhwani.R
+import androidx.compose.foundation.Image
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistDetailsScreen(
@@ -127,11 +129,6 @@ fun PlaylistDetailsScreen(
                 )
             }
         ) { innerPadding ->
-        if (songs.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-                Text("No songs in this mix yet. Keep listening!", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + 8.dp)
@@ -176,11 +173,10 @@ fun PlaylistDetailsScreen(
                                     } else if (songs.isNotEmpty()) {
                                         ArtworkImage(data = songs[0].artworkUri, modifier = Modifier.fillMaxSize())
                                     } else {
-                                        Icon(
-                                            Icons.Filled.PlayArrow,
+                                        Image(
+                                            painter = painterResource(id = R.mipmap.ic_launcher),
                                             contentDescription = null,
-                                            modifier = Modifier.align(Alignment.Center).size(48.dp),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            modifier = Modifier.align(Alignment.Center).size(140.dp)
                                         )
                                     }
                                 }
@@ -338,23 +334,45 @@ fun PlaylistDetailsScreen(
                     }
                 }
                 
-                items(
-                    items = songs,
-                    key = { it.id }
-                ) { song ->
-                    SongListTile(
-                        title = song.title,
-                        artist = song.artist,
-                        artworkUri = song.artworkUri,
-                        isPlaying = isContextMatch && song.id == currentPlayingSongId,
-                        onClick = { viewModel.playSong(song) },
-                        onLongClick = { },
-                        onMoreClick = { songForOptions = song },
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
+                if (songs.isEmpty() && playlistId >= 0) {
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(32.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(Icons.Filled.QueueMusic, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("This playlist is empty", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Add some songs to get started", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(modifier = Modifier.height(24.dp))
+                            Button(onClick = { showSongSelectionPicker = true }) {
+                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Add Songs")
+                            }
+                        }
+                    }
+                } else {
+                    items(
+                        items = songs,
+                        key = { it.id }
+                    ) { song ->
+                        SongListTile(
+                            title = song.title,
+                            artist = song.artist,
+                            artworkUri = song.artworkUri,
+                            isPlaying = isContextMatch && song.id == currentPlayingSongId,
+                            onClick = { viewModel.playSong(song) },
+                            onLongClick = { },
+                            onMoreClick = { songForOptions = song },
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
+                    }
                 }
             }
-        }
         }
         
         if (showEditDetailsDialog && playlist != null) {
@@ -379,6 +397,7 @@ fun PlaylistDetailsScreen(
                     songActionViewModel.addSongsToPlaylist(selectedPlaylist.id, songsToAddToPlaylist)
                     showPlaylistPicker = false
                     songsToAddToPlaylist = emptyList()
+                    android.widget.Toast.makeText(context, "Added to playlist", android.widget.Toast.LENGTH_SHORT).show()
                 }
             )
         }
@@ -389,6 +408,7 @@ fun PlaylistDetailsScreen(
                 onSongsSelected = { selectedSongs ->
                     songActionViewModel.addSongsToPlaylist(playlistId, selectedSongs)
                     showSongSelectionPicker = false
+                    android.widget.Toast.makeText(context, "Added ${selectedSongs.size} songs to playlist", android.widget.Toast.LENGTH_SHORT).show()
                 }
             )
         }

@@ -35,6 +35,15 @@ class ScanViewModel @Inject constructor(
         loadMoreUnlistedSongs()
     }
 
+    fun rescan() {
+        if (_isScanning.value) return
+        _unlistedSongs.value = emptyList()
+        _selectedSongIds.value = emptySet()
+        currentOffset = 0
+        hasMore = true
+        loadMoreUnlistedSongs()
+    }
+
     fun loadMoreUnlistedSongs() {
         if (_isScanning.value || !hasMore) return
 

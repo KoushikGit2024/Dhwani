@@ -40,6 +40,7 @@ fun EditProfileScreen(
     val username by viewModel.username.collectAsStateWithLifecycle()
     val bio by viewModel.bio.collectAsStateWithLifecycle()
     val avatarUri by viewModel.avatarUri.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     var editNameValue by remember(username) { mutableStateOf(username) }
     var editBioValue by remember(bio) { mutableStateOf(bio) }
@@ -77,6 +78,7 @@ fun EditProfileScreen(
                     TextButton(onClick = {
                         viewModel.setUsername(editNameValue)
                         viewModel.setBio(editBioValue)
+                        android.widget.Toast.makeText(context, "Profile saved successfully", android.widget.Toast.LENGTH_SHORT).show()
                         onBackClick()
                     }) {
                         Text("Save")

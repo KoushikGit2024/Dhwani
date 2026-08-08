@@ -25,6 +25,7 @@ fun BlacklistedSongsScreen(
 ) {
     val blacklistedSongs by viewModel.blacklistedSongs.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Scaffold(
         topBar = {
@@ -70,7 +71,10 @@ fun BlacklistedSongsScreen(
                             )
                         },
                         trailingContent = {
-                            IconButton(onClick = { viewModel.unblacklistSong(song.id) }) {
+                            IconButton(onClick = { 
+                                viewModel.unblacklistSong(song.id) 
+                                android.widget.Toast.makeText(context, "Song recovered", android.widget.Toast.LENGTH_SHORT).show()
+                            }) {
                                 Icon(
                                     imageVector = Icons.Default.Restore,
                                     contentDescription = "Recover Song",

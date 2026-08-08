@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -51,10 +52,10 @@ fun ArtworkImage(
             )
         } else {
             // Placeholder icon (Custom Dhwani Logo)
-            Icon(
-                painter = painterResource(id = R.drawable.ic_dhwani_logo), // Custom Neo-Sky fallback
+            Image(
+                painter = painterResource(id = R.mipmap.ic_launcher), // App logo
                 contentDescription = "No Artwork",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                modifier = Modifier.fillMaxSize()
             )
         }
     }

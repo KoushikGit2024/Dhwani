@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +36,7 @@ fun ScanScreen(
     val isAdding by viewModel.isAdding.collectAsStateWithLifecycle()
 
     var showConfirmDialog by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Scaffold(
         topBar = {
@@ -69,79 +71,85 @@ fun ScanScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Radar Animation / Scanning State
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp),
-                contentAlignment = Alignment.Center
+            PullToRefreshBox(
+                isRefreshing = isScanning,
+                onRefresh = { viewModel.rescan() },
+                modifier = Modifier.fillMaxSize()
             ) {
-                if (isScanning && unlistedSongs.isEmpty()) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator()
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text("Scanning device for new music...", style = MaterialTheme.typography.bodyMedium)
-                    }
-                } else if (!isScanning && unlistedSongs.isEmpty()) {
-                    Text("No new music found on device.", style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Lazy List of Songs
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 88.dp) // Spacing for MiniPlayer & FAB
-            ) {
-                itemsIndexed(unlistedSongs) { index, song ->
-                    // Trigger load more when reaching the end
-                    if (index >= unlistedSongs.size - 1 && !isScanning) {
-                        LaunchedEffect(unlistedSongs.size) {
-                            viewModel.loadMoreUnlistedSongs()
-                        }
-                    }
-
-                    val isSelected = selectedSongIds.contains(song.id)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.toggleSelection(song.id) }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = isSelected,
-                            onCheckedChange = { viewModel.toggleSelection(song.id) }
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = song.title,
-                                style = MaterialTheme.typography.bodyLarge,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            val context = androidx.compose.ui.platform.LocalContext.current
-                            val formattedSize = android.text.format.Formatter.formatShortFileSize(context, song.size)
-                            Text(
-                                text = "${song.artist} • ${song.album} • $formattedSize",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-                
-                if (isScanning && unlistedSongs.isNotEmpty()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 88.dp) // Spacing for MiniPlayer & FAB
+                ) {
                     item {
-                        Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
+                        // Radar Animation / Scanning State
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(150.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isScanning && unlistedSongs.isEmpty()) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    CircularProgressIndicator()
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Text("Scanning device for new music...", style = MaterialTheme.typography.bodyMedium)
+                                }
+                            } else if (!isScanning && unlistedSongs.isEmpty()) {
+                                Text("No new music found on device.", style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+
+                    itemsIndexed(unlistedSongs) { index, song ->
+                            // Trigger load more when reaching the end
+                            if (index >= unlistedSongs.size - 1 && !isScanning) {
+                                LaunchedEffect(unlistedSongs.size) {
+                                    viewModel.loadMoreUnlistedSongs()
+                                }
+                            }
+
+                            val isSelected = selectedSongIds.contains(song.id)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { viewModel.toggleSelection(song.id) }
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = isSelected,
+                                    onCheckedChange = { viewModel.toggleSelection(song.id) }
+                                )
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = song.title,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    val context = androidx.compose.ui.platform.LocalContext.current
+                                    val formattedSize = android.text.format.Formatter.formatShortFileSize(context, song.size)
+                                    Text(
+                                        text = "${song.artist} • ${song.album} • $formattedSize",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                        
+                        if (isScanning && unlistedSongs.isNotEmpty()) {
+                            item {
+                                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator()
+                                }
+                            }
                         }
                     }
-                }
             }
         }
     }
@@ -154,8 +162,10 @@ fun ScanScreen(
             confirmButton = {
                 Button(
                     onClick = {
+                        val count = selectedSongIds.size
                         viewModel.addSelectedSongs {
                             showConfirmDialog = false
+                            android.widget.Toast.makeText(context, "Added $count songs to library", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     },
                     enabled = !isAdding
@@ -171,8 +181,10 @@ fun ScanScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(
                         onClick = {
+                            val count = selectedSongIds.size
                             viewModel.blacklistSelectedSongs {
                                 showConfirmDialog = false
+                                android.widget.Toast.makeText(context, "Blacklisted $count songs", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         },
                         enabled = !isAdding

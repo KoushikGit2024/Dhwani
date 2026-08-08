@@ -6,6 +6,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -24,6 +26,18 @@ fun SongSelectionBottomSheet(
 ) {
     val allSongs by viewModel.allSongs.collectAsStateWithLifecycle(initialValue = emptyList())
     val selectedSongs = remember { mutableStateListOf<Song>() }
+    var searchQuery by remember { mutableStateOf("") }
+    
+    val filteredSongs = remember(allSongs, searchQuery) {
+        if (searchQuery.isBlank()) {
+            allSongs
+        } else {
+            allSongs.filter {
+                it.title.contains(searchQuery, ignoreCase = true) || 
+                it.artist.contains(searchQuery, ignoreCase = true)
+            }
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -59,13 +73,32 @@ fun SongSelectionBottomSheet(
                     }
                 }
             }
+            
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                placeholder = { Text("Search songs...") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Filled.Clear, contentDescription = "Clear search")
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium
+            )
 
-            LazyColumn {
+            LazyColumn(modifier = Modifier.weight(1f)) {
                 items(
-                    count = allSongs.size,
-                    key = { index -> allSongs[index].id }
+                    count = filteredSongs.size,
+                    key = { index -> filteredSongs[index].id }
                 ) { index ->
-                    val song = allSongs[index]
+                    val song = filteredSongs[index]
                     val isSelected = selectedSongs.contains(song)
                     ListItem(
                         headlineContent = { Text(song.title) },

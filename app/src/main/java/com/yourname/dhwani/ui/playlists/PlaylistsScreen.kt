@@ -53,6 +53,7 @@ fun PlaylistsScreen(
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val selectedFilter by viewModel.selectedFilter.collectAsStateWithLifecycle()
     val smartPlaylists = viewModel.smartPlaylists
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     var showCreateDialog by remember { mutableStateOf(false) }
 
@@ -62,6 +63,7 @@ fun PlaylistsScreen(
                 onCreate = { name, desc, songIds ->
                     viewModel.createPlaylist(name, desc, songIds)
                     showCreateDialog = false
+                    android.widget.Toast.makeText(context, "Playlist '$name' created", android.widget.Toast.LENGTH_SHORT).show()
                 }
             )
     }
@@ -76,6 +78,7 @@ fun PlaylistsScreen(
             onConfirm = { name, desc ->
                 viewModel.updatePlaylist(playlist.id, name, desc)
                 showEditDialogFor = null
+                android.widget.Toast.makeText(context, "Playlist updated", android.widget.Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -218,7 +221,10 @@ fun PlaylistsScreen(
                         uiModel = uiModel, 
                         onClick = { onNavigateToPlaylist(playlistId) },
                         onPlayAll = { libraryViewModel.playPlaylist(playlistId) },
-                        onDelete = { viewModel.deletePlaylist(playlistId) },
+                        onDelete = { 
+                            viewModel.deletePlaylist(playlistId)
+                            android.widget.Toast.makeText(context, "Playlist deleted", android.widget.Toast.LENGTH_SHORT).show()
+                        },
                         onEdit = { 
                             showEditDialogFor = PlaylistEntity(
                                 id = playlistId,
