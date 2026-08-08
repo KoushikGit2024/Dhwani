@@ -34,6 +34,8 @@ import com.yourname.dhwani.ui.components.ArtworkImage
 import com.yourname.dhwani.ui.components.shimmerEffect
 import com.yourname.dhwani.domain.model.Song
 import java.util.Calendar
+import androidx.compose.ui.res.stringResource
+import com.yourname.dhwani.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,11 +65,18 @@ fun HomeScreen(
                         in 12..16 -> "Good Afternoon"
                         else -> "Good Evening"
                     }
-                    Text(
-                        text = greeting,
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Column {
+                        Text(
+                            text = stringResource(id = R.string.app_name),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = greeting,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 },
                 actions = {
                     IconButton(onClick = onOpenAccountMenu) {

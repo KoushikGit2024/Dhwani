@@ -52,9 +52,13 @@ class DatabaseViewerViewModel @Inject constructor(
                     tableNames.add(cursor.getString(0))
                 }
                 cursor.close()
-                _tables.value = tableNames.sorted()
-                if (tableNames.isNotEmpty()) {
-                    loadTable(tableNames.first())
+                val sortedNames = tableNames.sorted().toMutableList()
+                if (sortedNames.remove("songs")) {
+                    sortedNames.add(0, "songs")
+                }
+                _tables.value = sortedNames
+                if (sortedNames.isNotEmpty()) {
+                    loadTable(sortedNames.first())
                 }
             } catch (e: Exception) {
                 _uiMessage.emit("Error fetching tables: ${e.message}")
