@@ -47,10 +47,18 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.clickable
 import com.yourname.dhwani.ui.playlists.SmartPlaylistDetailsScreen
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ListItem
 import androidx.compose.runtime.setValue
+import com.yourname.dhwani.ui.nowplaying.NowPlayingScreen
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,7 +81,7 @@ val bottomNavItems = listOf(
     Screen.Settings
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun MainScreen(
     viewModel: MainViewModel = hiltViewModel()
@@ -83,7 +91,7 @@ fun MainScreen(
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
     val currentSongIndex by viewModel.currentSongIndex.collectAsStateWithLifecycle()
     val currentQueue by viewModel.currentQueue.collectAsStateWithLifecycle()
-    val currentPosition by viewModel.currentPosition.collectAsStateWithLifecycle()
+    val currentPositionFlow = viewModel.currentPosition
     val avatarUri by viewModel.avatarUri.collectAsStateWithLifecycle()
 
     var showAccountMenu by remember { mutableStateOf(false) }
@@ -101,18 +109,26 @@ fun MainScreen(
         }
     }
 
-    Scaffold(
-        bottomBar = {
-            if (currentRoute != "now_playing") {
+    SharedTransitionLayout {
+        Scaffold(
+            bottomBar = {
                 Column {
-                    MiniPlayer(
-                        currentSong = currentSong,
-                        playbackState = playbackState,
-                        currentPosition = currentPosition,
-                        onPlayPauseClick = { viewModel.playPause() },
-                        onClick = { navController.navigate("now_playing") }
-                    )
-                    NavigationBar(
+                    AnimatedVisibility(
+                        visible = currentRoute != "now_playing" && currentSong != null,
+                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+                    ) {
+                        MiniPlayer(
+                            currentSong = currentSong,
+                            playbackState = playbackState,
+                            currentPositionFlow = currentPositionFlow,
+                            onPlayPauseClick = { viewModel.playPause() },
+                            onClick = { navController.navigate("now_playing") },
+                            animatedVisibilityScope = this
+                        )
+                    }
+                    if (currentRoute != "now_playing") {
+                        NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface,
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ) {
@@ -285,8 +301,9 @@ fun MainScreen(
                     )
                 }
                 composable("now_playing") {
-                    com.yourname.dhwani.ui.nowplaying.NowPlayingScreen(
-                        onBackClick = { navController.navigateUp() }
+                    NowPlayingScreen(
+                        onBackClick = { navController.navigateUp() },
+                        animatedVisibilityScope = this
                     )
                 }
                 
@@ -407,4 +424,5 @@ fun MainScreen(
             }
         }
     }
+}
 }

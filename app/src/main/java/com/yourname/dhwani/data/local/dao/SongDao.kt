@@ -6,16 +6,36 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.yourname.dhwani.data.local.entity.SongEntity
+import com.yourname.dhwani.data.local.entity.SongFtsEntity
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SongDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertSongs(songs: List<SongEntity>)
+    suspend fun insertSongsInternal(songs: List<SongEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertSongsFts(songs: List<SongFtsEntity>)
+
+    @Transaction
+    suspend fun insertSongs(songs: List<SongEntity>) {
+        insertSongsInternal(songs)
+        insertSongsFts(songs.map { SongFtsEntity(it.id, it.title, it.artist, it.album) })
+    }
 
     @Query("DELETE FROM songs WHERE id IN (:songIds)")
-    suspend fun removeSongs(songIds: List<String>)
+    suspend fun removeSongsInternal(songIds: List<String>)
+
+    @Query("DELETE FROM songs_fts WHERE songId IN (:songIds)")
+    suspend fun removeSongsFts(songIds: List<String>)
+
+    @Transaction
+    suspend fun removeSongs(songIds: List<String>) {
+        removeSongsInternal(songIds)
+        removeSongsFts(songIds)
+    }
 
     @Query("SELECT * FROM songs ORDER BY title ASC")
     fun getPagedSongsByTitleAsc(): PagingSource<Int, SongEntity>
@@ -60,13 +80,20 @@ interface SongDao {
     fun getSongsByFolder(folderPath: String): Flow<List<SongEntity>>
 
     @Query("""
-        SELECT * FROM songs 
-        WHERE (title LIKE '%' || :query || '%' AND title NOT LIKE 'Unknown%')
-           OR (artist LIKE '%' || :query || '%' AND artist NOT LIKE 'Unknown%')
-           OR (album LIKE '%' || :query || '%' AND album NOT LIKE 'Unknown%')
-        ORDER BY title ASC
+        SELECT songs.* FROM songs 
+        JOIN songs_fts ON songs.id = songs_fts.songId
+        WHERE songs_fts MATCH :query
+        ORDER BY songs.title ASC
     """)
     fun searchSongs(query: String): Flow<List<SongEntity>>
+    
+    @Query("""
+        SELECT songs.* FROM songs 
+        JOIN songs_fts ON songs.id = songs_fts.songId
+        WHERE songs_fts MATCH :query
+        ORDER BY songs.title ASC
+    """)
+    suspend fun searchSongsSync(query: String): List<SongEntity>
 
     @Query("SELECT * FROM songs WHERE id = :id LIMIT 1")
     suspend fun getSongById(id: String): SongEntity?
@@ -78,5 +105,14 @@ interface SongDao {
     suspend fun getAllSongIds(): List<String>
 
     @Query("DELETE FROM songs")
-    suspend fun deleteAllSongs()
+    suspend fun deleteAllSongsInternal()
+    
+    @Query("DELETE FROM songs_fts")
+    suspend fun deleteAllSongsFts()
+    
+    @Transaction
+    suspend fun deleteAllSongs() {
+        deleteAllSongsInternal()
+        deleteAllSongsFts()
+    }
 }

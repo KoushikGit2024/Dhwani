@@ -52,6 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yourname.dhwani.domain.model.Song
 import com.yourname.dhwani.ui.components.ArtworkImage
+import com.yourname.dhwani.ui.components.DelayedVisibility
 import com.yourname.dhwani.ui.navigation.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,8 +78,10 @@ fun QueueBottomSheetContent(
         )
 
         if (currentQueue.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = "Queue is empty", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            DelayedVisibility(visible = true) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(text = "Queue is empty", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         } else {
             val listState = rememberLazyListState()

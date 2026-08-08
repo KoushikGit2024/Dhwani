@@ -129,8 +129,12 @@ class PlaybackRepository(
     fun playPause() {
         val mediaController = controller ?: return
         if (mediaController.isPlaying) {
+            _playbackState.value = PlaybackState.PAUSED
+            _isPlaying.value = false
             mediaController.pause()
         } else {
+            _playbackState.value = PlaybackState.PLAYING
+            _isPlaying.value = true
             mediaController.play()
         }
     }

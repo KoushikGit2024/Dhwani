@@ -67,25 +67,22 @@ class HomeViewModel @Inject constructor(
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val customPlaylists: StateFlow<List<PlaylistUiModel>> = playlistRepository.getAllPlaylists()
-        .flatMapLatest { entities ->
-            if (entities.isEmpty()) return@flatMapLatest flowOf(emptyList())
-
-            val uiModelsFlow = entities.map { entity ->
-                playlistRepository.getPlaylistSongs(entity.id)
-                    .map { mediaStoreIds ->
-                        val uris = mediaStoreIds.take(4).mapNotNull { id ->
-                            songRepository.getSongById(id)?.artworkUri
-                        }
-                        val playlist = Playlist(
-                            id = entity.id.toString(),
-                            name = entity.name,
-                            songCount = mediaStoreIds.size,
-                            isPinned = entity.isPinned
-                        )
-                        PlaylistUiModel(playlist, uris)
+        .map { entities ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                entities.map { entity ->
+                    val mediaStoreIds = playlistRepository.getPlaylistSongsSync(entity.id)
+                    val uris = mediaStoreIds.take(4).mapNotNull { id ->
+                        songRepository.getSongById(id)?.artworkUri
                     }
+                    val playlist = Playlist(
+                        id = entity.id.toString(),
+                        name = entity.name,
+                        songCount = mediaStoreIds.size,
+                        isPinned = entity.isPinned
+                    )
+                    PlaylistUiModel(playlist, uris)
+                }
             }
-            combine(uiModelsFlow) { it.toList() }
         }
         .stateIn(
             scope = viewModelScope,
@@ -95,6 +92,14 @@ class HomeViewModel @Inject constructor(
 
     val currentQueue = queueRepository.currentQueue
     val currentSongIndex = queueRepository.currentSongIndex
+
+    val isLoading = combine(recentlyAdded, topTracks, customPlaylists) { _, _, _ ->
+        false
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Lazily,
+        initialValue = true
+    )
 
     fun playSong(song: Song) {
         viewModelScope.launch {

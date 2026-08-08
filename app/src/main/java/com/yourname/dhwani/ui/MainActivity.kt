@@ -21,7 +21,7 @@ import com.yourname.dhwani.ui.splash.SplashScreen
 import com.yourname.dhwani.ui.theme.DhwaniTheme
 import dagger.hilt.android.AndroidEntryPoint
 
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import com.yourname.dhwani.domain.repository.SettingsRepository
 import com.yourname.dhwani.domain.repository.AppTheme
@@ -37,8 +37,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val currentTheme by settingsRepository.appTheme.collectAsState(initial = AppTheme.DARK)
-            val useDynamicColor by settingsRepository.useDynamicColor.collectAsState(initial = true)
+            val currentTheme by settingsRepository.appTheme.collectAsStateWithLifecycle(initialValue = AppTheme.DARK)
+            val useDynamicColor by settingsRepository.useDynamicColor.collectAsStateWithLifecycle(initialValue = true)
             
             DhwaniTheme(appTheme = currentTheme, useDynamicColor = useDynamicColor) {
                 Surface(

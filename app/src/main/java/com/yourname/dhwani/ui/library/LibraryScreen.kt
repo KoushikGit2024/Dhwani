@@ -27,6 +27,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.yourname.dhwani.ui.components.SongListTile
+import com.yourname.dhwani.ui.components.DelayedVisibility
 import com.yourname.dhwani.domain.model.SortOrder
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -180,7 +181,9 @@ fun LibraryScreen(
                     LibraryErrorState(onRetry = { pagedSongs.retry() })
                 }
                 refreshState is LoadState.NotLoading && pagedSongs.itemCount == 0 -> {
-                    LibraryEmptyState()
+                    DelayedVisibility(visible = true) {
+                        LibraryEmptyState()
+                    }
                 }
                 else -> {
                     LazyColumn(

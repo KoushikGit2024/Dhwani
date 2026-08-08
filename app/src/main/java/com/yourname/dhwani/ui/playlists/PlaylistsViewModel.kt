@@ -50,25 +50,22 @@ class PlaylistsViewModel @Inject constructor(
         .combine(_searchQuery) { entities, query ->
             if (query.isBlank()) entities else entities.filter { it.name.contains(query, ignoreCase = true) }
         }
-        .flatMapLatest { filteredEntities ->
-            if (filteredEntities.isEmpty()) return@flatMapLatest flowOf(emptyList())
-
-            val uiModelsFlow = filteredEntities.map { entity ->
-                playlistRepository.getPlaylistSongs(entity.id)
-                    .map { mediaStoreIds ->
-                        val uris = mediaStoreIds.take(4).mapNotNull { id ->
-                            songRepository.getSongById(id)?.artworkUri
-                        }
-                        val playlist = Playlist(
-                            id = entity.id.toString(),
-                            name = entity.name,
-                            songCount = mediaStoreIds.size,
-                            isPinned = entity.isPinned
-                        )
-                        PlaylistUiModel(playlist, uris)
+        .map { filteredEntities ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                filteredEntities.map { entity ->
+                    val mediaStoreIds = playlistRepository.getPlaylistSongsSync(entity.id)
+                    val uris = mediaStoreIds.take(4).mapNotNull { id ->
+                        songRepository.getSongById(id)?.artworkUri
                     }
+                    val playlist = Playlist(
+                        id = entity.id.toString(),
+                        name = entity.name,
+                        songCount = mediaStoreIds.size,
+                        isPinned = entity.isPinned
+                    )
+                    PlaylistUiModel(playlist, uris)
+                }
             }
-            combine(uiModelsFlow) { it.toList() }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

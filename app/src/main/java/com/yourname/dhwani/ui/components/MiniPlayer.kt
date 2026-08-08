@@ -31,30 +31,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
 import com.yourname.dhwani.domain.model.Song
 import com.yourname.dhwani.domain.playback.PlaybackState
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.AnimatedVisibilityScope
+
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun MiniPlayer(
+fun SharedTransitionScope.MiniPlayer(
     currentSong: Song?,
     playbackState: PlaybackState,
-    currentPosition: Long,
+    currentPositionFlow: kotlinx.coroutines.flow.StateFlow<Long>,
     onPlayPauseClick: () -> Unit,
     onClick: () -> Unit,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     modifier: Modifier = Modifier
 ) {
-    AnimatedVisibility(
-        visible = currentSong != null,
-        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp) // Margin for floating effect
-    ) {
-        if (currentSong == null) return@AnimatedVisibility
+    if (currentSong == null) return
 
         androidx.compose.material3.Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shadowElevation = 8.dp,
@@ -64,12 +64,15 @@ fun MiniPlayer(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                        .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     ArtworkImage(
                         data = currentSong.artworkUri,
-                        modifier = Modifier.size(56.dp), // Larger artwork
+                        modifier = Modifier.size(56.dp).sharedElement(
+                            state = rememberSharedContentState(key = "album_art_${currentSong.id}"),
+                            animatedVisibilityScope = animatedVisibilityScope
+                        ),
                         shape = RoundedCornerShape(8.dp)
                     )
 
@@ -108,6 +111,7 @@ fun MiniPlayer(
                 }
 
                 // Progress indicator at the bottom
+                val currentPosition by currentPositionFlow.collectAsStateWithLifecycle()
                 val progress = if (currentSong.duration > 0) {
                     (currentPosition.toFloat() / currentSong.duration.toFloat()).coerceIn(0f, 1f)
                 } else 0f
@@ -122,5 +126,4 @@ fun MiniPlayer(
                 )
             }
         }
-    }
 }

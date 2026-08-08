@@ -93,4 +93,8 @@ class LocalPlaylistRepository @Inject constructor(
     override fun getPlaylistSongs(playlistId: Long): Flow<List<String>> {
         return playlistDao.getPlaylistSongs(playlistId).map { list -> list.map { it.mediaStoreId } }
     }
+
+    override suspend fun getPlaylistSongsSync(playlistId: Long): List<String> {
+        return playlistDao.getPlaylistSongsSync(playlistId).map { it.mediaStoreId }
+    }
 }

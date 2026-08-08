@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yourname.dhwani.ui.components.ArtworkImage
+import com.yourname.dhwani.ui.components.shimmerEffect
 import com.yourname.dhwani.domain.model.Song
 import java.util.Calendar
 
@@ -50,6 +51,7 @@ fun HomeScreen(
     val currentQueue by viewModel.currentQueue.collectAsStateWithLifecycle()
     val currentSongIndex by viewModel.currentSongIndex.collectAsStateWithLifecycle()
     val currentPlayingSongId = if (currentSongIndex in currentQueue.indices) currentQueue[currentSongIndex].id else null
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -98,8 +100,13 @@ fun HomeScreen(
                 .padding(innerPadding),
             contentPadding = PaddingValues(bottom = 80.dp) // Space for MiniPlayer
         ) {
-            // 1. Filter Chips
-            item {
+            if (isLoading) {
+                item {
+                    HomeSkeleton()
+                }
+            } else {
+                // 1. Filter Chips
+                item {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -234,10 +241,47 @@ fun HomeScreen(
                     }
                 }
             }
+            }
         }
     }
+}
 
-
+@Composable
+fun HomeSkeleton() {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        // Quick Access Grid Skeleton
+        Spacer(modifier = Modifier.height(16.dp))
+        for (i in 0 until 3) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(8.dp)).shimmerEffect()
+                )
+                Box(
+                    modifier = Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(8.dp)).shimmerEffect()
+                )
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(32.dp))
+        
+        // Carousel Skeleton
+        Box(modifier = Modifier.width(150.dp).height(24.dp).clip(RoundedCornerShape(4.dp)).shimmerEffect())
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            for (i in 0 until 3) {
+                Column {
+                    Box(modifier = Modifier.size(140.dp).clip(RoundedCornerShape(12.dp)).shimmerEffect())
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Box(modifier = Modifier.width(100.dp).height(16.dp).clip(RoundedCornerShape(4.dp)).shimmerEffect())
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Box(modifier = Modifier.width(60.dp).height(12.dp).clip(RoundedCornerShape(4.dp)).shimmerEffect())
+                }
+            }
+        }
+    }
 }
 
 @Composable

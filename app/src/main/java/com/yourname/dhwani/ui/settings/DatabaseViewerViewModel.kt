@@ -102,7 +102,7 @@ class DatabaseViewerViewModel @Inject constructor(
                 // Force checkpoint to ensure wal is written to main db
                 appDatabase.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").close()
                 
-                val dbFile = context.getDatabasePath("dhwani_database")
+                val dbFile = context.getDatabasePath("dhwani.db")
                 if (dbFile.exists()) {
                     FileInputStream(dbFile).use { input ->
                         context.contentResolver.openOutputStream(uri)?.use { output ->
@@ -111,7 +111,7 @@ class DatabaseViewerViewModel @Inject constructor(
                     }
                     _uiMessage.emit("Database backup saved successfully!")
                 } else {
-                    _uiMessage.emit("Database file not found.")
+                    _uiMessage.emit("Database file not found at ${dbFile.absolutePath}")
                 }
             } catch (e: Exception) {
                 _uiMessage.emit("Backup failed: ${e.message}")

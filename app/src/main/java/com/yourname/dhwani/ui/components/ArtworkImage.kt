@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import androidx.compose.runtime.remember
 import com.yourname.dhwani.R
 
 @Composable
@@ -30,11 +32,15 @@ fun ArtworkImage(
         contentAlignment = Alignment.Center
     ) {
         if (data != null) {
-            AsyncImage(
-                model = coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val request = remember(data) {
+                ImageRequest.Builder(context)
                     .data(data)
                     .crossfade(true)
-                    .build(),
+                    .build()
+            }
+            AsyncImage(
+                model = request,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize()

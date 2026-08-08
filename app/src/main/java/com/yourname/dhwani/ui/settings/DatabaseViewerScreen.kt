@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -65,9 +66,9 @@ fun DatabaseViewerScreen(
     }
 
     val filteredRows = remember(rows, searchQuery) {
-        if (searchQuery.isEmpty()) rows
+        if (searchQuery.isBlank()) rows
         else rows.filter { row ->
-            row.values.any { it.contains(searchQuery, ignoreCase = true) }
+            row.values.any { it.contains(searchQuery.trim(), ignoreCase = true) }
         }
     }
 
@@ -151,7 +152,14 @@ fun DatabaseViewerScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
                     singleLine = true,
-                    shape = RoundedCornerShape(24.dp)
+                    shape = RoundedCornerShape(24.dp),
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Filled.Clear, contentDescription = "Clear search")
+                            }
+                        }
+                    }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))

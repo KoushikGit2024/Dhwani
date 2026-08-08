@@ -60,15 +60,21 @@ import com.yourname.dhwani.ui.components.ArtworkImage
 import com.yourname.dhwani.ui.navigation.MainViewModel
 import java.util.Locale
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.AnimatedVisibilityScope
+
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun NowPlayingScreen(
+fun SharedTransitionScope.NowPlayingScreen(
     onBackClick: () -> Unit,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     viewModel: MainViewModel = hiltViewModel()
 ) {
     val currentSongIndex by viewModel.currentSongIndex.collectAsStateWithLifecycle()
     val currentQueue by viewModel.currentQueue.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
-    val currentPosition by viewModel.currentPosition.collectAsStateWithLifecycle()
+    val currentPositionFlow = viewModel.currentPosition
     val duration by viewModel.duration.collectAsStateWithLifecycle()
     val shuffleModeEnabled by viewModel.shuffleModeEnabled.collectAsStateWithLifecycle()
     val repeatMode by viewModel.repeatMode.collectAsStateWithLifecycle()
@@ -105,7 +111,7 @@ fun NowPlayingScreen(
             NowPlayingLandscapeLayout(
                 currentSong = currentSong,
                 playbackState = playbackState,
-                currentPosition = currentPosition,
+                currentPositionFlow = currentPositionFlow,
                 duration = duration,
                 onBackClick = onBackClick,
                 onPlayPauseClick = { viewModel.playPause() },
@@ -116,13 +122,14 @@ fun NowPlayingScreen(
                 onRepeatClick = { viewModel.toggleRepeat() },
                 shuffleModeEnabled = shuffleModeEnabled,
                 repeatMode = repeatMode,
-                onQueueClick = { showQueueSheet = true }
+                onQueueClick = { showQueueSheet = true },
+                animatedVisibilityScope = animatedVisibilityScope
             )
         } else {
             NowPlayingPortraitLayout(
                 currentSong = currentSong,
                 playbackState = playbackState,
-                currentPosition = currentPosition,
+                currentPositionFlow = currentPositionFlow,
                 duration = duration,
                 onBackClick = onBackClick,
                 onPlayPauseClick = { viewModel.playPause() },
@@ -133,18 +140,19 @@ fun NowPlayingScreen(
                 onRepeatClick = { viewModel.toggleRepeat() },
                 shuffleModeEnabled = shuffleModeEnabled,
                 repeatMode = repeatMode,
-                onQueueClick = { showQueueSheet = true }
+                onQueueClick = { showQueueSheet = true },
+                animatedVisibilityScope = animatedVisibilityScope
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
-private fun NowPlayingPortraitLayout(
+private fun SharedTransitionScope.NowPlayingPortraitLayout(
     currentSong: Song?,
     playbackState: PlaybackState,
-    currentPosition: Long,
+    currentPositionFlow: kotlinx.coroutines.flow.StateFlow<Long>,
     duration: Long,
     onBackClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
@@ -155,7 +163,8 @@ private fun NowPlayingPortraitLayout(
     onRepeatClick: () -> Unit,
     shuffleModeEnabled: Boolean,
     repeatMode: Int,
-    onQueueClick: () -> Unit
+    onQueueClick: () -> Unit,
+    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -190,7 +199,10 @@ private fun NowPlayingPortraitLayout(
             ) {
                 ArtworkImage(
                     data = currentSong?.artworkUri,
-                    modifier = Modifier.size(artworkSize),
+                    modifier = Modifier.size(artworkSize).sharedElement(
+                        state = rememberSharedContentState(key = "album_art_${currentSong?.id}"),
+                        animatedVisibilityScope = animatedVisibilityScope
+                    ),
                     shape = RoundedCornerShape(24.dp)
                 )
             }
@@ -239,7 +251,7 @@ private fun NowPlayingPortraitLayout(
         // Bottom: Seek Bar and Controls
         PlaybackControlsSection(
             playbackState = playbackState,
-            currentPosition = currentPosition,
+            currentPositionFlow = currentPositionFlow,
             duration = duration,
             onPlayPauseClick = onPlayPauseClick,
             onNextClick = onNextClick,
@@ -254,12 +266,12 @@ private fun NowPlayingPortraitLayout(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
-private fun NowPlayingLandscapeLayout(
+private fun SharedTransitionScope.NowPlayingLandscapeLayout(
     currentSong: Song?,
     playbackState: PlaybackState,
-    currentPosition: Long,
+    currentPositionFlow: kotlinx.coroutines.flow.StateFlow<Long>,
     duration: Long,
     onBackClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
@@ -270,7 +282,8 @@ private fun NowPlayingLandscapeLayout(
     onRepeatClick: () -> Unit,
     shuffleModeEnabled: Boolean,
     repeatMode: Int,
-    onQueueClick: () -> Unit
+    onQueueClick: () -> Unit,
+    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     Row(modifier = Modifier.fillMaxSize()) {
         // Left: Artwork
@@ -290,7 +303,10 @@ private fun NowPlayingLandscapeLayout(
             ) {
                 ArtworkImage(
                     data = currentSong?.artworkUri,
-                    modifier = Modifier.size(artworkSize),
+                    modifier = Modifier.size(artworkSize).sharedElement(
+                        state = rememberSharedContentState(key = "album_art_${currentSong?.id}"),
+                        animatedVisibilityScope = animatedVisibilityScope
+                    ),
                     shape = RoundedCornerShape(24.dp)
                 )
             }
@@ -350,7 +366,7 @@ private fun NowPlayingLandscapeLayout(
 
             PlaybackControlsSection(
                 playbackState = playbackState,
-                currentPosition = currentPosition,
+                currentPositionFlow = currentPositionFlow,
                 duration = duration,
                 onPlayPauseClick = onPlayPauseClick,
                 onNextClick = onNextClick,
@@ -369,7 +385,7 @@ private fun NowPlayingLandscapeLayout(
 @Composable
 private fun PlaybackControlsSection(
     playbackState: PlaybackState,
-    currentPosition: Long,
+    currentPositionFlow: kotlinx.coroutines.flow.StateFlow<Long>,
     duration: Long,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -382,6 +398,9 @@ private fun PlaybackControlsSection(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
+        // Collect current position here so only this section recomposes!
+        val currentPosition by currentPositionFlow.collectAsStateWithLifecycle()
+
         // Seek Bar logic
         var isDragging by rememberSaveable { mutableStateOf(false) }
         var dragProgress by rememberSaveable { mutableFloatStateOf(0f) }

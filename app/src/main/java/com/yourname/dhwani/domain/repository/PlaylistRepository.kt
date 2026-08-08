@@ -14,4 +14,5 @@ interface PlaylistRepository {
     suspend fun addSongsToPlaylist(playlistId: Long, mediaStoreIds: List<String>)
     suspend fun removeSongFromPlaylist(playlistId: Long, mediaStoreId: String)
     fun getPlaylistSongs(playlistId: Long): Flow<List<String>> // Returns List of mediaStoreIds
+    suspend fun getPlaylistSongsSync(playlistId: Long): List<String>
 }

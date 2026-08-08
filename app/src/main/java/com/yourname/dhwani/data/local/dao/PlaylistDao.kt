@@ -57,6 +57,15 @@ interface PlaylistDao {
 
     @Query(
         """
+        SELECT * FROM playlist_songs
+        WHERE playlistId = :playlistId
+        ORDER BY position ASC
+        """
+    )
+    suspend fun getPlaylistSongsSync(playlistId: Long): List<PlaylistSongCrossRef>
+
+    @Query(
+        """
         UPDATE playlist_songs
         SET position = :newIndex
         WHERE playlistId = :playlistId AND mediaStoreId = :mediaStoreId
