@@ -16,10 +16,11 @@ fun Modifier.shimmerEffect(
 ): Modifier = composed {
     if (!showShimmer) return@composed this
 
+    val baseColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
     val shimmerColors = listOf(
-        Color.LightGray.copy(alpha = 0.6f),
-        Color.LightGray.copy(alpha = 0.2f),
-        Color.LightGray.copy(alpha = 0.6f),
+        baseColor.copy(alpha = 0.1f),
+        baseColor.copy(alpha = 0.03f),
+        baseColor.copy(alpha = 0.1f),
     )
 
     val transition = rememberInfiniteTransition(label = "shimmer_transition")

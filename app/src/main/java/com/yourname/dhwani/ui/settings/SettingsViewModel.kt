@@ -5,7 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yourname.dhwani.data.repository.LocalSongRepository
-import com.yourname.dhwani.domain.repository.AppTheme
+import com.yourname.dhwani.domain.repository.AppDarkMode
+import com.yourname.dhwani.domain.repository.AppPalette
 import com.yourname.dhwani.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -27,16 +28,16 @@ class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    val appTheme = settingsRepository.appTheme.stateIn(
+    val appPalette = settingsRepository.appPalette.stateIn(
         viewModelScope,
         SharingStarted.Lazily,
-        AppTheme.DARK
+        AppPalette.INDIGO_INK
     )
 
-    val useDynamicColor = settingsRepository.useDynamicColor.stateIn(
+    val appDarkMode = settingsRepository.appDarkMode.stateIn(
         viewModelScope,
         SharingStarted.Lazily,
-        true
+        AppDarkMode.SYSTEM
     )
 
     private val _missingSongs = MutableStateFlow<List<com.yourname.dhwani.domain.model.Song>>(emptyList())
@@ -51,15 +52,15 @@ class SettingsViewModel @Inject constructor(
     private val _uiMessage = MutableSharedFlow<String>()
     val uiMessage = _uiMessage.asSharedFlow()
 
-    fun setAppTheme(theme: AppTheme) {
+    fun setAppPalette(palette: AppPalette) {
         viewModelScope.launch {
-            settingsRepository.setAppTheme(theme)
+            settingsRepository.setAppPalette(palette)
         }
     }
 
-    fun setUseDynamicColor(useDynamic: Boolean) {
+    fun setAppDarkMode(mode: AppDarkMode) {
         viewModelScope.launch {
-            settingsRepository.setUseDynamicColor(useDynamic)
+            settingsRepository.setAppDarkMode(mode)
         }
     }
 

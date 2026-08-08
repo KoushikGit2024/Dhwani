@@ -110,7 +110,12 @@ fun MainScreen(
     }
 
     SharedTransitionLayout {
-        Scaffold(
+        Box(modifier = Modifier.fillMaxSize()) {
+            com.yourname.dhwani.ui.components.AmbientBackground(
+                artworkUri = currentSong?.artworkUri
+            )
+            Scaffold(
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
             bottomBar = {
                 Column {
                     AnimatedVisibility(
@@ -129,7 +134,7 @@ fun MainScreen(
                     }
                     if (currentRoute != "now_playing") {
                         NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ) {
                         val currentDestination = navBackStackEntry?.destination
@@ -171,17 +176,8 @@ fun MainScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .background(
-                    androidx.compose.ui.graphics.Brush.radialGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                            MaterialTheme.colorScheme.background,
-                            MaterialTheme.colorScheme.background
-                        ),
-                        radius = 1200f
-                    )
-                )
         ) {
+            
             NavHost(
                 navController = navController,
                 startDestination = Screen.Home.route,
@@ -441,6 +437,7 @@ fun MainScreen(
                             }
                         }
                     )
+                }
                 }
             }
         }

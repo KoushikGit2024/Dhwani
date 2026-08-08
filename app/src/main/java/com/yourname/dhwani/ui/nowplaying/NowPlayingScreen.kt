@@ -94,10 +94,12 @@ fun SharedTransitionScope.NowPlayingScreen(
     @OptIn(ExperimentalMaterial3Api::class)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
 
-    Surface(
-        modifier = Modifier.fillMaxSize().systemBarsPadding(),
-        color = MaterialTheme.colorScheme.background
+    Box(
+        modifier = Modifier.fillMaxSize().systemBarsPadding()
     ) {
+        com.yourname.dhwani.ui.components.AmbientBackground(
+            artworkUri = currentSong?.artworkUri
+        )
         if (showQueueSheet) {
             @OptIn(ExperimentalMaterial3Api::class)
             ModalBottomSheet(
@@ -224,7 +226,7 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
         ) {
             Text(
                 text = currentSong?.title ?: "Unknown Title",
-                style = MaterialTheme.typography.displayMedium, // Largest emphasis
+                style = MaterialTheme.typography.headlineLarge, // Dominant but not theatrical
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -341,7 +343,7 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
             ) {
                 Text(
                     text = currentSong?.title ?: "Unknown Title",
-                    style = MaterialTheme.typography.displayMedium,
+                    style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

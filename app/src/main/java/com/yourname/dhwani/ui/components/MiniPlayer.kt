@@ -56,8 +56,8 @@ fun SharedTransitionScope.MiniPlayer(
         androidx.compose.material3.Surface(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.3f),
+            shadowElevation = 0.dp, // No shadow for glassmorphism
             onClick = onClick
         ) {
             Column {

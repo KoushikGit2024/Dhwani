@@ -235,7 +235,7 @@ fun HomeScreen(
                         items(recentlyAdded) { song ->
                             SquareMediaCard(
                                 title = song.title,
-                                subtitle = "Added Recently",
+                                subtitle = song.artist,
                                 artworkUris = listOfNotNull(song.artworkUri),
                                 isPlaying = song.id == currentPlayingSongId,
                                 onClick = { viewModel.playSong(song) }
@@ -308,11 +308,28 @@ fun HomeMediaItemTile(
                 "history" -> androidx.compose.material.icons.Icons.Filled.History
                 else -> androidx.compose.material.icons.Icons.Filled.AccountCircle
             }
-            val colorInt = try { android.graphics.Color.parseColor(item.playlist.color) } catch (e: Exception) { android.graphics.Color.DKGRAY }
-            val baseColor = Color(colorInt)
-            val brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                colors = listOf(baseColor.copy(alpha = 0.8f), baseColor.copy(alpha = 0.4f))
-            )
+            // Radiant Gradients for Smart Playlists
+            val brush = when (item.playlist.icon) {
+                "star" -> androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(Color(0xFFF59E0B), Color(0xFFE11D48)) // Sunset (Gold to Rose)
+                )
+                "local_fire_department" -> androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(Color(0xFFF97316), Color(0xFF991B1B)) // Heat (Orange to Dark Red)
+                )
+                "history" -> androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(Color(0xFF06B6D4), Color(0xFF1D4ED8)) // Aurora (Cyan to Blue)
+                )
+                "diamond" -> androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(Color(0xFF8B5CF6), Color(0xFF4338CA)) // Mystic (Purple to Indigo)
+                )
+                else -> {
+                    val colorInt = try { android.graphics.Color.parseColor(item.playlist.color) } catch (e: Exception) { android.graphics.Color.DKGRAY }
+                    val baseColor = Color(colorInt)
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        colors = listOf(baseColor, baseColor.copy(alpha = 0.5f))
+                    )
+                }
+            }
             QuickAccessTile(
                 title = item.playlist.name,
                 artworkUris = emptyList(),
@@ -361,11 +378,28 @@ fun HomeMediaItemCard(
                 "history" -> androidx.compose.material.icons.Icons.Filled.History
                 else -> androidx.compose.material.icons.Icons.Filled.AccountCircle
             }
-            val colorInt = try { android.graphics.Color.parseColor(item.playlist.color) } catch (e: Exception) { android.graphics.Color.DKGRAY }
-            val baseColor = Color(colorInt)
-            val brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                colors = listOf(baseColor.copy(alpha = 0.8f), baseColor.copy(alpha = 0.4f))
-            )
+            // Radiant Gradients for Smart Playlists
+            val brush = when (item.playlist.icon) {
+                "star" -> androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(Color(0xFFF59E0B), Color(0xFFE11D48)) // Sunset
+                )
+                "local_fire_department" -> androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(Color(0xFFF97316), Color(0xFF991B1B)) // Heat
+                )
+                "history" -> androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(Color(0xFF06B6D4), Color(0xFF1D4ED8)) // Aurora
+                )
+                "diamond" -> androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(Color(0xFF8B5CF6), Color(0xFF4338CA)) // Mystic
+                )
+                else -> {
+                    val colorInt = try { android.graphics.Color.parseColor(item.playlist.color) } catch (e: Exception) { android.graphics.Color.DKGRAY }
+                    val baseColor = Color(colorInt)
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        colors = listOf(baseColor, baseColor.copy(alpha = 0.5f))
+                    )
+                }
+            }
             SquareMediaCard(
                 title = item.playlist.name,
                 subtitle = "Smart Playlist",
@@ -458,7 +492,7 @@ fun QuickAccessTile(
 ) {
     Surface(
         modifier = modifier.height(56.dp).clickable { onClick() },
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.3f),
         shape = RoundedCornerShape(4.dp)
     ) {
         Row(

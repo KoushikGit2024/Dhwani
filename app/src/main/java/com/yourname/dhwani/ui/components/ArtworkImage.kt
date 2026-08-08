@@ -53,7 +53,7 @@ fun ArtworkImage(
         } else {
             // Placeholder icon (Custom Dhwani Logo)
             Image(
-                painter = painterResource(id = R.mipmap.ic_launcher), // App logo
+                painter = painterResource(id = R.drawable.default_artwork), // App logo
                 contentDescription = "No Artwork",
                 modifier = Modifier.fillMaxSize()
             )

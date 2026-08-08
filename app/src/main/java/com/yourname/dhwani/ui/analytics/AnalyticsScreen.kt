@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.atan2
+import com.yourname.dhwani.ui.components.StatGlassCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,26 +43,50 @@ fun AnalyticsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val surfaceColor = MaterialTheme.colorScheme.background
+    val gradientBrush = remember(surfaceColor) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF1E88E5).copy(alpha = 0.15f), // subtle blue tint at top
+                surfaceColor,
+                surfaceColor
+            ),
+            startY = 0f,
+            endY = 1000f
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Your Analytics") },
+                title = { Text("Your Analytics", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground
+                )
             )
-        }
+        },
+        containerColor = Color.Transparent
     ) { innerPadding ->
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(32.dp)
+                .background(brush = gradientBrush)
         ) {
-            item {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(32.dp),
+                contentPadding = PaddingValues(bottom = 32.dp)
+            ) {
+                item {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     TimeRangeSelector(
                         selectedRange = uiState.selectedTimeRange,
@@ -85,22 +110,26 @@ fun AnalyticsScreen(
 
             item {
                 SectionHeader("Listening Trends", "Based on your selected time range")
-                InteractiveListeningTrendsChart(
-                    data = uiState.chartData,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(250.dp)
-                )
+                StatGlassCard {
+                    InteractiveListeningTrendsChart(
+                        data = uiState.chartData,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(250.dp)
+                    )
+                }
             }
 
             item {
                 SectionHeader("Time of Day", "When do you listen the most?")
-                TimeOfDayPieChart(
-                    data = uiState.timeOfDayDistribution,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(300.dp)
-                )
+                StatGlassCard {
+                    TimeOfDayPieChart(
+                        data = uiState.timeOfDayDistribution,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(300.dp)
+                    )
+                }
             }
 
             item {
@@ -110,12 +139,14 @@ fun AnalyticsScreen(
 
             item {
                 SectionHeader("Top Artists (All Time)", "Your favorite artists")
-                TopArtistsPieChart(
-                    artists = uiState.topArtists,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(300.dp)
-                )
+                StatGlassCard {
+                    TopArtistsPieChart(
+                        artists = uiState.topArtists,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(300.dp)
+                    )
+                }
             }
 
             item {
@@ -132,8 +163,7 @@ fun AnalyticsScreen(
                 SectionHeader("Most Skipped Albums", "Albums you tend to pass on")
                 AlbumStatList(albums = uiState.mostSkippedAlbums, showSkips = true)
             }
-
-            item { Spacer(modifier = Modifier.height(32.dp)) }
+        }
         }
     }
 }
@@ -214,24 +244,18 @@ fun SummaryCards(totalTimeMs: Long, totalSongs: Int) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Card(
-            modifier = Modifier.weight(1f),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("All-Time Listening", style = MaterialTheme.typography.labelMedium)
-                Spacer(modifier = Modifier.height(4.dp))
+        StatGlassCard(modifier = Modifier.weight(1f)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text("All-Time Listening", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(formatDuration(totalTimeMs), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
         
-        Card(
-            modifier = Modifier.weight(1f),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Unique Songs", style = MaterialTheme.typography.labelMedium)
-                Spacer(modifier = Modifier.height(4.dp))
+        StatGlassCard(modifier = Modifier.weight(1f)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text("Unique Songs", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(8.dp))
                 Text("$totalSongs", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
@@ -513,13 +537,11 @@ fun TrackStatList(tracks: List<TrackStat>, showSkips: Boolean = false) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         tracks.forEachIndexed { index, stat ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            StatGlassCard(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                 Text(
                     text = "#${index + 1}",
                     style = MaterialTheme.typography.titleMedium,
@@ -537,6 +559,7 @@ fun TrackStatList(tracks: List<TrackStat>, showSkips: Boolean = false) {
                     Text(text = subText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
             }
+            }
         }
     }
 }
@@ -549,13 +572,11 @@ fun AlbumStatList(albums: List<AlbumStat>, showSkips: Boolean = false) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         albums.forEachIndexed { index, stat ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            StatGlassCard(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                 Text(
                     text = "#${index + 1}",
                     style = MaterialTheme.typography.titleMedium,
@@ -572,6 +593,7 @@ fun AlbumStatList(albums: List<AlbumStat>, showSkips: Boolean = false) {
                     }
                     Text(text = subText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
+            }
             }
         }
     }

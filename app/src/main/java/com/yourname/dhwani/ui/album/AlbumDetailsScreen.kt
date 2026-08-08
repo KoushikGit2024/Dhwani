@@ -58,6 +58,7 @@ fun AlbumDetailsScreen(
     var dominantColor by remember(songs) { mutableStateOf<Color?>(null) }
     var selectedSongForOptions by remember { mutableStateOf<Song?>(null) }
     var showPlaylistPickerForSong by remember { mutableStateOf<Song?>(null) }
+    var showCreatePlaylistDialog by remember { mutableStateOf(false) }
     
     // Artwork from first song
     val artworkUri = songs.firstOrNull()?.artworkUri
@@ -181,8 +182,8 @@ fun AlbumDetailsScreen(
                                         viewModel.playAll()
                                     }
                                 },
-                                containerColor = Color(0xFF1DB954),
-                                contentColor = Color.Black,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                                 shape = CircleShape
                             ) {
                                 Icon(
@@ -208,6 +209,14 @@ fun AlbumDetailsScreen(
                                         text = { Text("Add to Queue") },
                                         onClick = { 
                                             viewModel.addAlbumToQueue()
+                                            showOptionsMenu = false
+                                        },
+                                        leadingIcon = { Icon(Icons.Filled.QueueMusic, contentDescription = null) }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Save as Playlist") },
+                                        onClick = { 
+                                            showCreatePlaylistDialog = true
                                             showOptionsMenu = false
                                         },
                                         leadingIcon = { Icon(Icons.Filled.QueueMusic, contentDescription = null) }
@@ -256,6 +265,22 @@ fun AlbumDetailsScreen(
             onPlaylistSelected = { playlist ->
                 libraryViewModel.addSongsToPlaylist(playlist.id, listOf(song))
                 showPlaylistPickerForSong = null
+                android.widget.Toast.makeText(context, "Added to playlist", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    if (showCreatePlaylistDialog) {
+        com.yourname.dhwani.ui.playlists.CreatePlaylistDialog(
+            onDismiss = { showCreatePlaylistDialog = false },
+            onCreate = { name, description, _ ->
+                libraryViewModel.createPlaylist(
+                    name = name,
+                    description = description,
+                    mediaStoreIds = songs.map { it.id }
+                )
+                showCreatePlaylistDialog = false
+                android.widget.Toast.makeText(context, "Playlist created", android.widget.Toast.LENGTH_SHORT).show()
             }
         )
     }

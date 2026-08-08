@@ -238,8 +238,8 @@ fun PlaylistDetailsScreen(
                                             viewModel.playAll() 
                                         }
                                     },
-                                    containerColor = Color(0xFF1DB954), // Spotify Green
-                                    contentColor = Color.Black,
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
                                     shape = CircleShape
                                 ) {
                                     Icon(
@@ -402,9 +402,10 @@ fun PlaylistDetailsScreen(
             )
         }
     }
-    if (showSongSelectionPicker) {
+        if (showSongSelectionPicker) {
             com.yourname.dhwani.ui.components.SongSelectionBottomSheet(
                 onDismissRequest = { showSongSelectionPicker = false },
+                excludeSongIds = songs.map { it.id },
                 onSongsSelected = { selectedSongs ->
                     songActionViewModel.addSongsToPlaylist(playlistId, selectedSongs)
                     showSongSelectionPicker = false

@@ -65,6 +65,7 @@ class LocalPlaylistRepository @Inject constructor(
             addedAt = System.currentTimeMillis()
         )
         playlistDao.insertPlaylistSong(crossRef)
+        touchPlaylist(playlistId)
     }
 
     override suspend fun addSongsToPlaylist(playlistId: Long, mediaStoreIds: List<String>) {
@@ -81,12 +82,21 @@ class LocalPlaylistRepository @Inject constructor(
             )
         }
         playlistDao.insertPlaylistSongs(crossRefs)
+        touchPlaylist(playlistId)
     }
 
     override suspend fun removeSongFromPlaylist(playlistId: Long, mediaStoreId: String) {
         val crossRef = playlistDao.getPlaylistSongCrossRef(playlistId, mediaStoreId)
         if (crossRef != null) {
             playlistDao.deletePlaylistSong(crossRef)
+            touchPlaylist(playlistId)
+        }
+    }
+    
+    private suspend fun touchPlaylist(playlistId: Long) {
+        val playlist = playlistDao.getPlaylist(playlistId)
+        if (playlist != null) {
+            playlistDao.updatePlaylist(playlist.copy(updatedAt = System.currentTimeMillis()))
         }
     }
 

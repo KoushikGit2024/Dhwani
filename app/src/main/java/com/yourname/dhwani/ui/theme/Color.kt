@@ -2,52 +2,443 @@ package com.yourname.dhwani.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// -- Neo-Sky Theme (Default) --
-val NeoSkyBackground = Color(0xFF070B11)
-val NeoSkySurface = Color(0xFF101722)
-val NeoSkySurfaceElevated = Color(0xFF1A2639)
-val NeoSkyCard = Color(0xFF24364D)
-val NeoSkyPrimary = Color(0xFF38BDF8) // Sky Blue
-val NeoSkySecondary = Color(0xFF818CF8) // Indigo
+// ══════════════════════════════════════════════════════════════
+//  PALETTE 1 — INDIGO INK
+//  Sophisticated charcoal with muted periwinkle. The default.
+// ══════════════════════════════════════════════════════════════
 
-// -- Midnight Blue Theme --
-val MidnightBackground = Color(0xFF020617)
-val MidnightSurface = Color(0xFF0F172A)
-val MidnightSurfaceElevated = Color(0xFF1E293B)
-val MidnightCard = Color(0xFF334155)
-val MidnightPrimary = Color(0xFF60A5FA) // Blue
-val MidnightSecondary = Color(0xFF34D399) // Emerald
+// Dark
+val IndigoInkDarkBackground          = Color(0xFF0E0F14)
+val IndigoInkDarkSurface             = Color(0xFF161820)
+val IndigoInkDarkSurfaceVariant      = Color(0xFF1E2130)
+val IndigoInkDarkSurfaceContainer    = Color(0xFF1A1C27)
+val IndigoInkDarkSurfaceContainerHigh= Color(0xFF212435)
+val IndigoInkDarkSurfaceContainerLow = Color(0xFF131520)
+val IndigoInkDarkPrimary             = Color(0xFF818CF8) // muted periwinkle
+val IndigoInkDarkOnPrimary           = Color(0xFF0E0F14)
+val IndigoInkDarkPrimaryContainer    = Color(0xFF1E2347)
+val IndigoInkDarkOnPrimaryContainer  = Color(0xFFC7D2FE)
+val IndigoInkDarkSecondary           = Color(0xFF94A3B8)
+val IndigoInkDarkOnSecondary         = Color(0xFF0E0F14)
+val IndigoInkDarkSecondaryContainer  = Color(0xFF1A2135)
+val IndigoInkDarkOnSecondaryContainer= Color(0xFFCBD5E1)
+val IndigoInkDarkOnBackground        = Color(0xFFE8EAF6)
+val IndigoInkDarkOnSurface           = Color(0xFFE8EAF6)
+val IndigoInkDarkOnSurfaceVariant    = Color(0xFF9099C0)
+val IndigoInkDarkOutline             = Color(0xFF3E4461)
+val IndigoInkDarkOutlineVariant      = Color(0xFF2A2E44)
+val IndigoInkDarkError               = Color(0xFFCF6679)
 
-// -- Text Colors (Universal Dark) --
-val TextPrimary = Color(0xFFF8FAFC)
-val TextSecondary = Color(0xFF94A3B8)
-val TextTertiary = Color(0xFF475569)
+// Light
+val IndigoInkLightBackground          = Color(0xFFF5F5FA)
+val IndigoInkLightSurface             = Color(0xFFFFFFFF)
+val IndigoInkLightSurfaceVariant      = Color(0xFFE8EAF6)
+val IndigoInkLightSurfaceContainer    = Color(0xFFEEEEF8)
+val IndigoInkLightSurfaceContainerHigh= Color(0xFFE4E5F1)
+val IndigoInkLightSurfaceContainerLow = Color(0xFFF2F2FB)
+val IndigoInkLightPrimary             = Color(0xFF4338CA)
+val IndigoInkLightOnPrimary           = Color(0xFFFFFFFF)
+val IndigoInkLightPrimaryContainer    = Color(0xFFE0E7FF)
+val IndigoInkLightOnPrimaryContainer  = Color(0xFF1E1B4B)
+val IndigoInkLightSecondary           = Color(0xFF475569)
+val IndigoInkLightOnSecondary         = Color(0xFFFFFFFF)
+val IndigoInkLightSecondaryContainer  = Color(0xFFE2E8F0)
+val IndigoInkLightOnSecondaryContainer= Color(0xFF1E293B)
+val IndigoInkLightOnBackground        = Color(0xFF1E1F2E)
+val IndigoInkLightOnSurface           = Color(0xFF1E1F2E)
+val IndigoInkLightOnSurfaceVariant    = Color(0xFF475569)
+val IndigoInkLightOutline             = Color(0xFFC7C9D9)
+val IndigoInkLightOutlineVariant      = Color(0xFFDDDFED)
+val IndigoInkLightError               = Color(0xFFB00020)
 
-// -- Vibrant Neon Theme --
-val NeonBackground = Color(0xFF000000)
-val NeonSurface = Color(0xFF111111)
-val NeonSurfaceElevated = Color(0xFF1E1E1E)
-val NeonCard = Color(0xFF252525)
-val NeonPrimary = Color(0xFFF900BF) // Hot Pink
-val NeonSecondary = Color(0xFF00F0FF) // Cyan
+// ══════════════════════════════════════════════════════════════
+//  PALETTE 2 — SLATE
+//  Pure cool neutral. Restrained desaturated azure. Minimal.
+// ══════════════════════════════════════════════════════════════
 
-// -- Sunset Theme --
-val SunsetBackground = Color(0xFF1F0D15)
-val SunsetSurface = Color(0xFF2E1520)
-val SunsetSurfaceElevated = Color(0xFF3F1B2B)
-val SunsetCard = Color(0xFF502237)
-val SunsetPrimary = Color(0xFFFF512F) // Bright Orange
-val SunsetSecondary = Color(0xFFDD2476) // Deep Pink
+// Dark
+val SlateDarkBackground          = Color(0xFF0A0A0C)
+val SlateDarkSurface             = Color(0xFF111216)
+val SlateDarkSurfaceVariant      = Color(0xFF18191F)
+val SlateDarkSurfaceContainer    = Color(0xFF15161C)
+val SlateDarkSurfaceContainerHigh= Color(0xFF1D1E27)
+val SlateDarkSurfaceContainerLow = Color(0xFF0F1014)
+val SlateDarkPrimary             = Color(0xFF60A5FA) // desaturated azure
+val SlateDarkOnPrimary           = Color(0xFF0A0A0C)
+val SlateDarkPrimaryContainer    = Color(0xFF1E3A5F)
+val SlateDarkOnPrimaryContainer  = Color(0xFFBAD4F5)
+val SlateDarkSecondary           = Color(0xFF64748B)
+val SlateDarkOnSecondary         = Color(0xFF0A0A0C)
+val SlateDarkSecondaryContainer  = Color(0xFF1A2030)
+val SlateDarkOnSecondaryContainer= Color(0xFFCBD5E1)
+val SlateDarkOnBackground        = Color(0xFFE2E8F0)
+val SlateDarkOnSurface           = Color(0xFFE2E8F0)
+val SlateDarkOnSurfaceVariant    = Color(0xFF7D8BA3)
+val SlateDarkOutline             = Color(0xFF2D3040)
+val SlateDarkOutlineVariant      = Color(0xFF1E2230)
+val SlateDarkError               = Color(0xFFCF6679)
 
-// -- Light Theme --
-val LightBackground = Color(0xFFF8FAFC)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceElevated = Color(0xFFF1F5F9)
-val LightCard = Color(0xFFE2E8F0)
-val LightPrimary = Color(0xFF0EA5E9) // Blue
-val LightSecondary = Color(0xFF6366F1) // Indigo
+// Light
+val SlateLightBackground          = Color(0xFFF8FAFC)
+val SlateLightSurface             = Color(0xFFFFFFFF)
+val SlateLightSurfaceVariant      = Color(0xFFF1F5F9)
+val SlateLightSurfaceContainer    = Color(0xFFEEF2F7)
+val SlateLightSurfaceContainerHigh= Color(0xFFE4EBF3)
+val SlateLightSurfaceContainerLow = Color(0xFFF5F7FA)
+val SlateLightPrimary             = Color(0xFF1D4ED8)
+val SlateLightOnPrimary           = Color(0xFFFFFFFF)
+val SlateLightPrimaryContainer    = Color(0xFFDBEAFE)
+val SlateLightOnPrimaryContainer  = Color(0xFF1E3A5F)
+val SlateLightSecondary           = Color(0xFF475569)
+val SlateLightOnSecondary         = Color(0xFFFFFFFF)
+val SlateLightSecondaryContainer  = Color(0xFFE2E8F0)
+val SlateLightOnSecondaryContainer= Color(0xFF1E293B)
+val SlateLightOnBackground        = Color(0xFF0F172A)
+val SlateLightOnSurface           = Color(0xFF0F172A)
+val SlateLightOnSurfaceVariant    = Color(0xFF475569)
+val SlateLightOutline             = Color(0xFFCBD5E1)
+val SlateLightOutlineVariant      = Color(0xFFDDE3EA)
+val SlateLightError               = Color(0xFFB00020)
 
-// -- Text Colors (Universal Light) --
-val TextPrimaryLight = Color(0xFF0F172A)
-val TextSecondaryLight = Color(0xFF475569)
-val TextTertiaryLight = Color(0xFF94A3B8)
+// ══════════════════════════════════════════════════════════════
+//  PALETTE 3 — FOREST
+//  Muted deep green. Natural, earthy, warm.
+// ══════════════════════════════════════════════════════════════
+
+// Dark
+val ForestDarkBackground          = Color(0xFF0A0F0C)
+val ForestDarkSurface             = Color(0xFF121A14)
+val ForestDarkSurfaceVariant      = Color(0xFF1A2B1E)
+val ForestDarkSurfaceContainer    = Color(0xFF162019)
+val ForestDarkSurfaceContainerHigh= Color(0xFF1F3024)
+val ForestDarkSurfaceContainerLow = Color(0xFF0E170F)
+val ForestDarkPrimary             = Color(0xFF4ADE80) // muted emerald
+val ForestDarkOnPrimary           = Color(0xFF0A0F0C)
+val ForestDarkPrimaryContainer    = Color(0xFF14532D)
+val ForestDarkOnPrimaryContainer  = Color(0xFFBBF7D0)
+val ForestDarkSecondary           = Color(0xFF86EFAC)
+val ForestDarkOnSecondary         = Color(0xFF0A0F0C)
+val ForestDarkSecondaryContainer  = Color(0xFF166534)
+val ForestDarkOnSecondaryContainer= Color(0xFFD1FAE5)
+val ForestDarkOnBackground        = Color(0xFFE6F2EA)
+val ForestDarkOnSurface           = Color(0xFFE6F2EA)
+val ForestDarkOnSurfaceVariant    = Color(0xFF7DAF8A)
+val ForestDarkOutline             = Color(0xFF2D4A36)
+val ForestDarkOutlineVariant      = Color(0xFF1E3326)
+val ForestDarkError               = Color(0xFFCF6679)
+
+// Light
+val ForestLightBackground          = Color(0xFFF0FDF4)
+val ForestLightSurface             = Color(0xFFFFFFFF)
+val ForestLightSurfaceVariant      = Color(0xFFDCFCE7)
+val ForestLightSurfaceContainer    = Color(0xFFE8F8EE)
+val ForestLightSurfaceContainerHigh= Color(0xFFD8F3E1)
+val ForestLightSurfaceContainerLow = Color(0xFFF4FDF7)
+val ForestLightPrimary             = Color(0xFF16A34A)
+val ForestLightOnPrimary           = Color(0xFFFFFFFF)
+val ForestLightPrimaryContainer    = Color(0xFFDCFCE7)
+val ForestLightOnPrimaryContainer  = Color(0xFF14532D)
+val ForestLightSecondary           = Color(0xFF374151)
+val ForestLightOnSecondary         = Color(0xFFFFFFFF)
+val ForestLightSecondaryContainer  = Color(0xFFD1FAE5)
+val ForestLightOnSecondaryContainer= Color(0xFF064E3B)
+val ForestLightOnBackground        = Color(0xFF0C1F14)
+val ForestLightOnSurface           = Color(0xFF0C1F14)
+val ForestLightOnSurfaceVariant    = Color(0xFF4B7A5A)
+val ForestLightOutline             = Color(0xFFBBF7D0)
+val ForestLightOutlineVariant      = Color(0xFFD1FAE5)
+val ForestLightError               = Color(0xFFB00020)
+
+// ══════════════════════════════════════════════════════════════
+//  PALETTE 4 — ROSEWOOD
+//  Deep muted rose-brown. Mature, musical, rich.
+// ══════════════════════════════════════════════════════════════
+
+// Dark
+val RosewoodDarkBackground          = Color(0xFF0F0B0C)
+val RosewoodDarkSurface             = Color(0xFF1A1214)
+val RosewoodDarkSurfaceVariant      = Color(0xFF251A1E)
+val RosewoodDarkSurfaceContainer    = Color(0xFF1F1416)
+val RosewoodDarkSurfaceContainerHigh= Color(0xFF2D1D22)
+val RosewoodDarkSurfaceContainerLow = Color(0xFF150E10)
+val RosewoodDarkPrimary             = Color(0xFFF9A8D4) // dusty rose
+val RosewoodDarkOnPrimary           = Color(0xFF0F0B0C)
+val RosewoodDarkPrimaryContainer    = Color(0xFF881337)
+val RosewoodDarkOnPrimaryContainer  = Color(0xFFFECDD3)
+val RosewoodDarkSecondary           = Color(0xFFFDA4AF)
+val RosewoodDarkOnSecondary         = Color(0xFF0F0B0C)
+val RosewoodDarkSecondaryContainer  = Color(0xFF6B1A28)
+val RosewoodDarkOnSecondaryContainer= Color(0xFFFFE4E6)
+val RosewoodDarkOnBackground        = Color(0xFFF2E8EA)
+val RosewoodDarkOnSurface           = Color(0xFFF2E8EA)
+val RosewoodDarkOnSurfaceVariant    = Color(0xFFB08090)
+val RosewoodDarkOutline             = Color(0xFF4A2830)
+val RosewoodDarkOutlineVariant      = Color(0xFF321820)
+val RosewoodDarkError               = Color(0xFFCF6679)
+
+// Light
+val RosewoodLightBackground          = Color(0xFFFFF1F2)
+val RosewoodLightSurface             = Color(0xFFFFFFFF)
+val RosewoodLightSurfaceVariant      = Color(0xFFFFE4E6)
+val RosewoodLightSurfaceContainer    = Color(0xFFFCEEF0)
+val RosewoodLightSurfaceContainerHigh= Color(0xFFF8E2E5)
+val RosewoodLightSurfaceContainerLow = Color(0xFFFFF7F8)
+val RosewoodLightPrimary             = Color(0xFF9F1239)
+val RosewoodLightOnPrimary           = Color(0xFFFFFFFF)
+val RosewoodLightPrimaryContainer    = Color(0xFFFFE4E6)
+val RosewoodLightOnPrimaryContainer  = Color(0xFF881337)
+val RosewoodLightSecondary           = Color(0xFF4B1A26)
+val RosewoodLightOnSecondary         = Color(0xFFFFFFFF)
+val RosewoodLightSecondaryContainer  = Color(0xFFFECDD3)
+val RosewoodLightOnSecondaryContainer= Color(0xFF6B1A28)
+val RosewoodLightOnBackground        = Color(0xFF1C0A0F)
+val RosewoodLightOnSurface           = Color(0xFF1C0A0F)
+val RosewoodLightOnSurfaceVariant    = Color(0xFF7A3A4A)
+val RosewoodLightOutline             = Color(0xFFFECDD3)
+val RosewoodLightOutlineVariant      = Color(0xFFFFE4E6)
+val RosewoodLightError               = Color(0xFFB00020)
+
+// ══════════════════════════════════════════════════════════════
+//  PALETTE 5 — PRISM
+//  High-energy cyberpunk multi-color (Cyan, Pink, Yellow)
+// ══════════════════════════════════════════════════════════════
+
+// Dark
+val PrismDarkBackground          = Color(0xFF0A0514)
+val PrismDarkSurface             = Color(0xFF130A24)
+val PrismDarkSurfaceVariant      = Color(0xFF1F113D)
+val PrismDarkSurfaceContainer    = Color(0xFF170C2D)
+val PrismDarkSurfaceContainerHigh= Color(0xFF221142)
+val PrismDarkSurfaceContainerLow = Color(0xFF0D061A)
+val PrismDarkPrimary             = Color(0xFF22D3EE)
+val PrismDarkOnPrimary           = Color(0xFF082F49)
+val PrismDarkPrimaryContainer    = Color(0xFF0891B2)
+val PrismDarkOnPrimaryContainer  = Color(0xFFCFFAFE)
+val PrismDarkSecondary           = Color(0xFFF472B6)
+val PrismDarkOnSecondary         = Color(0xFF500724)
+val PrismDarkSecondaryContainer  = Color(0xFFBE185D)
+val PrismDarkOnSecondaryContainer= Color(0xFFFCE7F3)
+val PrismDarkOnBackground        = Color(0xFFE2E8F0)
+val PrismDarkOnSurface           = Color(0xFFE2E8F0)
+val PrismDarkOnSurfaceVariant    = Color(0xFFCBD5E1)
+val PrismDarkOutline             = Color(0xFF475569)
+val PrismDarkOutlineVariant      = Color(0xFF334155)
+val PrismDarkError               = Color(0xFFF87171)
+
+// Light
+val PrismLightBackground          = Color(0xFFF8FAFC)
+val PrismLightSurface             = Color(0xFFFFFFFF)
+val PrismLightSurfaceVariant      = Color(0xFFF1F5F9)
+val PrismLightSurfaceContainer    = Color(0xFFF1F5F9)
+val PrismLightSurfaceContainerHigh= Color(0xFFE2E8F0)
+val PrismLightSurfaceContainerLow = Color(0xFFF8FAFC)
+val PrismLightPrimary             = Color(0xFF0891B2)
+val PrismLightOnPrimary           = Color(0xFFFFFFFF)
+val PrismLightPrimaryContainer    = Color(0xFFCFFAFE)
+val PrismLightOnPrimaryContainer  = Color(0xFF164E63)
+val PrismLightSecondary           = Color(0xFFDB2777)
+val PrismLightOnSecondary         = Color(0xFFFFFFFF)
+val PrismLightSecondaryContainer  = Color(0xFFFCE7F3)
+val PrismLightOnSecondaryContainer= Color(0xFF831843)
+val PrismLightOnBackground        = Color(0xFF0F172A)
+val PrismLightOnSurface           = Color(0xFF0F172A)
+val PrismLightOnSurfaceVariant    = Color(0xFF334155)
+val PrismLightOutline             = Color(0xFF94A3B8)
+val PrismLightOutlineVariant      = Color(0xFFCBD5E1)
+val PrismLightError               = Color(0xFFDC2626)
+
+// ══════════════════════════════════════════════════════════════
+//  PALETTE 6 — SUNSET
+//  Warm multi-color (Orange, Rose, Gold)
+// ══════════════════════════════════════════════════════════════
+
+// Dark
+val SunsetDarkBackground          = Color(0xFF140A05)
+val SunsetDarkSurface             = Color(0xFF1C0E08)
+val SunsetDarkSurfaceVariant      = Color(0xFF2E170E)
+val SunsetDarkSurfaceContainer    = Color(0xFF24120A)
+val SunsetDarkSurfaceContainerHigh= Color(0xFF361B0F)
+val SunsetDarkSurfaceContainerLow = Color(0xFF190C06)
+val SunsetDarkPrimary             = Color(0xFFFB923C)
+val SunsetDarkOnPrimary           = Color(0xFF431407)
+val SunsetDarkPrimaryContainer    = Color(0xFFC2410C)
+val SunsetDarkOnPrimaryContainer  = Color(0xFFFFEDD5)
+val SunsetDarkSecondary           = Color(0xFFFB7185)
+val SunsetDarkOnSecondary         = Color(0xFF4C0519)
+val SunsetDarkSecondaryContainer  = Color(0xFFBE123C)
+val SunsetDarkOnSecondaryContainer= Color(0xFFFFE4E6)
+val SunsetDarkOnBackground        = Color(0xFFFFF7ED)
+val SunsetDarkOnSurface           = Color(0xFFFFF7ED)
+val SunsetDarkOnSurfaceVariant    = Color(0xFFFDBA74)
+val SunsetDarkOutline             = Color(0xFF9A3412)
+val SunsetDarkOutlineVariant      = Color(0xFF7C2D12)
+val SunsetDarkError               = Color(0xFFF87171)
+
+// Light
+val SunsetLightBackground          = Color(0xFFFFFAF5)
+val SunsetLightSurface             = Color(0xFFFFFFFF)
+val SunsetLightSurfaceVariant      = Color(0xFFFFEDD5)
+val SunsetLightSurfaceContainer    = Color(0xFFFFF7ED)
+val SunsetLightSurfaceContainerHigh= Color(0xFFFFE4CC)
+val SunsetLightSurfaceContainerLow = Color(0xFFFFFFFF)
+val SunsetLightPrimary             = Color(0xFFEA580C)
+val SunsetLightOnPrimary           = Color(0xFFFFFFFF)
+val SunsetLightPrimaryContainer    = Color(0xFFFFEDD5)
+val SunsetLightOnPrimaryContainer  = Color(0xFF7C2D12)
+val SunsetLightSecondary           = Color(0xFFE11D48)
+val SunsetLightOnSecondary         = Color(0xFFFFFFFF)
+val SunsetLightSecondaryContainer  = Color(0xFFFFE4E6)
+val SunsetLightOnSecondaryContainer= Color(0xFF881337)
+val SunsetLightOnBackground        = Color(0xFF431407)
+val SunsetLightOnSurface           = Color(0xFF431407)
+val SunsetLightOnSurfaceVariant    = Color(0xFF9A3412)
+val SunsetLightOutline             = Color(0xFFFDBA74)
+val SunsetLightOutlineVariant      = Color(0xFFFFEDD5)
+val SunsetLightError               = Color(0xFFDC2626)
+
+// ══════════════════════════════════════════════════════════════
+//  PALETTE 7 — AURORA
+//  Cool multi-color (Mint, Indigo, Teal)
+// ══════════════════════════════════════════════════════════════
+
+// Dark
+val AuroraDarkBackground          = Color(0xFF041014)
+val AuroraDarkSurface             = Color(0xFF081C24)
+val AuroraDarkSurfaceVariant      = Color(0xFF0C2E3B)
+val AuroraDarkSurfaceContainer    = Color(0xFF0A242E)
+val AuroraDarkSurfaceContainerHigh= Color(0xFF103847)
+val AuroraDarkSurfaceContainerLow = Color(0xFF05151A)
+val AuroraDarkPrimary             = Color(0xFF4ADE80)
+val AuroraDarkOnPrimary           = Color(0xFF052E16)
+val AuroraDarkPrimaryContainer    = Color(0xFF15803D)
+val AuroraDarkOnPrimaryContainer  = Color(0xFFDCFCE7)
+val AuroraDarkSecondary           = Color(0xFF818CF8)
+val AuroraDarkOnSecondary         = Color(0xFF1E1B4B)
+val AuroraDarkSecondaryContainer  = Color(0xFF4338CA)
+val AuroraDarkOnSecondaryContainer= Color(0xFFE0E7FF)
+val AuroraDarkOnBackground        = Color(0xFFECFEFF)
+val AuroraDarkOnSurface           = Color(0xFFECFEFF)
+val AuroraDarkOnSurfaceVariant    = Color(0xFF6EE7B7)
+val AuroraDarkOutline             = Color(0xFF0D9488)
+val AuroraDarkOutlineVariant      = Color(0xFF115E59)
+val AuroraDarkError               = Color(0xFFF87171)
+
+// Light
+val AuroraLightBackground          = Color(0xFFF0FDF4)
+val AuroraLightSurface             = Color(0xFFFFFFFF)
+val AuroraLightSurfaceVariant      = Color(0xFFDCFCE7)
+val AuroraLightSurfaceContainer    = Color(0xFFECFDF5)
+val AuroraLightSurfaceContainerHigh= Color(0xFFD1FAE5)
+val AuroraLightSurfaceContainerLow = Color(0xFFF4FDF8)
+val AuroraLightPrimary             = Color(0xFF16A34A)
+val AuroraLightOnPrimary           = Color(0xFFFFFFFF)
+val AuroraLightPrimaryContainer    = Color(0xFFDCFCE7)
+val AuroraLightOnPrimaryContainer  = Color(0xFF14532D)
+val AuroraLightSecondary           = Color(0xFF4F46E5)
+val AuroraLightOnSecondary         = Color(0xFFFFFFFF)
+val AuroraLightSecondaryContainer  = Color(0xFFE0E7FF)
+val AuroraLightOnSecondaryContainer= Color(0xFF312E81)
+val AuroraLightOnBackground        = Color(0xFF064E3B)
+val AuroraLightOnSurface           = Color(0xFF064E3B)
+val AuroraLightOnSurfaceVariant    = Color(0xFF0D9488)
+val AuroraLightOutline             = Color(0xFF6EE7B7)
+val AuroraLightOutlineVariant      = Color(0xFFA7F3D0)
+val AuroraLightError               = Color(0xFFDC2626)
+
+// ══════════════════════════════════════════════════════════════
+//  PALETTE 8 — VAPORWAVE
+//  80s neon multi-color (Purple, Cyan, Yellow)
+// ══════════════════════════════════════════════════════════════
+
+// Dark
+val VaporwaveDarkBackground          = Color(0xFF120524)
+val VaporwaveDarkSurface             = Color(0xFF1D0A38)
+val VaporwaveDarkSurfaceVariant      = Color(0xFF2E105C)
+val VaporwaveDarkSurfaceContainer    = Color(0xFF260D4A)
+val VaporwaveDarkSurfaceContainerHigh= Color(0xFF3A1473)
+val VaporwaveDarkSurfaceContainerLow = Color(0xFF18072E)
+val VaporwaveDarkPrimary             = Color(0xFFC084FC)
+val VaporwaveDarkOnPrimary           = Color(0xFF3B0764)
+val VaporwaveDarkPrimaryContainer    = Color(0xFF7E22CE)
+val VaporwaveDarkOnPrimaryContainer  = Color(0xFFF3E8FF)
+val VaporwaveDarkSecondary           = Color(0xFF22D3EE)
+val VaporwaveDarkOnSecondary         = Color(0xFF082F49)
+val VaporwaveDarkSecondaryContainer  = Color(0xFF0891B2)
+val VaporwaveDarkOnSecondaryContainer= Color(0xFFCFFAFE)
+val VaporwaveDarkOnBackground        = Color(0xFFFAF5FF)
+val VaporwaveDarkOnSurface           = Color(0xFFFAF5FF)
+val VaporwaveDarkOnSurfaceVariant    = Color(0xFFD8B4FE)
+val VaporwaveDarkOutline             = Color(0xFF9333EA)
+val VaporwaveDarkOutlineVariant      = Color(0xFF6B21A8)
+val VaporwaveDarkError               = Color(0xFFF87171)
+
+// Light
+val VaporwaveLightBackground          = Color(0xFFFAF5FF)
+val VaporwaveLightSurface             = Color(0xFFFFFFFF)
+val VaporwaveLightSurfaceVariant      = Color(0xFFF3E8FF)
+val VaporwaveLightSurfaceContainer    = Color(0xFFF5F3FF)
+val VaporwaveLightSurfaceContainerHigh= Color(0xFFEDE9FE)
+val VaporwaveLightSurfaceContainerLow = Color(0xFFFCFAFF)
+val VaporwaveLightPrimary             = Color(0xFF9333EA)
+val VaporwaveLightOnPrimary           = Color(0xFFFFFFFF)
+val VaporwaveLightPrimaryContainer    = Color(0xFFF3E8FF)
+val VaporwaveLightOnPrimaryContainer  = Color(0xFF581C87)
+val VaporwaveLightSecondary           = Color(0xFF0891B2)
+val VaporwaveLightOnSecondary         = Color(0xFFFFFFFF)
+val VaporwaveLightSecondaryContainer  = Color(0xFFCFFAFE)
+val VaporwaveLightOnSecondaryContainer= Color(0xFF164E63)
+val VaporwaveLightOnBackground        = Color(0xFF3B0764)
+val VaporwaveLightOnSurface           = Color(0xFF3B0764)
+val VaporwaveLightOnSurfaceVariant    = Color(0xFF7E22CE)
+val VaporwaveLightOutline             = Color(0xFFD8B4FE)
+val VaporwaveLightOutlineVariant      = Color(0xFFE9D5FF)
+val VaporwaveLightError               = Color(0xFFDC2626)
+
+// ══════════════════════════════════════════════════════════════
+//  PALETTE 9 — REEF
+//  Tropical multi-color (Coral, Sea Green, Gold)
+// ══════════════════════════════════════════════════════════════
+
+// Dark
+val ReefDarkBackground          = Color(0xFF081416)
+val ReefDarkSurface             = Color(0xFF0D2124)
+val ReefDarkSurfaceVariant      = Color(0xFF14363A)
+val ReefDarkSurfaceContainer    = Color(0xFF112B30)
+val ReefDarkSurfaceContainerHigh= Color(0xFF194248)
+val ReefDarkSurfaceContainerLow = Color(0xFF0A1A1C)
+val ReefDarkPrimary             = Color(0xFFFDA4AF)
+val ReefDarkOnPrimary           = Color(0xFF4C0519)
+val ReefDarkPrimaryContainer    = Color(0xFFE11D48)
+val ReefDarkOnPrimaryContainer  = Color(0xFFFFE4E6)
+val ReefDarkSecondary           = Color(0xFF6EE7B7)
+val ReefDarkOnSecondary         = Color(0xFF022C22)
+val ReefDarkSecondaryContainer  = Color(0xFF059669)
+val ReefDarkOnSecondaryContainer= Color(0xFFD1FAE5)
+val ReefDarkOnBackground        = Color(0xFFF0FDF4)
+val ReefDarkOnSurface           = Color(0xFFF0FDF4)
+val ReefDarkOnSurfaceVariant    = Color(0xFFFECDD3)
+val ReefDarkOutline             = Color(0xFF0D9488)
+val ReefDarkOutlineVariant      = Color(0xFF0F766E)
+val ReefDarkError               = Color(0xFFF87171)
+
+// Light
+val ReefLightBackground          = Color(0xFFF0FDF4)
+val ReefLightSurface             = Color(0xFFFFFFFF)
+val ReefLightSurfaceVariant      = Color(0xFFD1FAE5)
+val ReefLightSurfaceContainer    = Color(0xFFECFDF5)
+val ReefLightSurfaceContainerHigh= Color(0xFFD1FAE5)
+val ReefLightSurfaceContainerLow = Color(0xFFF4FDF8)
+val ReefLightPrimary             = Color(0xFFE11D48)
+val ReefLightOnPrimary           = Color(0xFFFFFFFF)
+val ReefLightPrimaryContainer    = Color(0xFFFFE4E6)
+val ReefLightOnPrimaryContainer  = Color(0xFF881337)
+val ReefLightSecondary           = Color(0xFF059669)
+val ReefLightOnSecondary         = Color(0xFFFFFFFF)
+val ReefLightSecondaryContainer  = Color(0xFFD1FAE5)
+val ReefLightOnSecondaryContainer= Color(0xFF064E3B)
+val ReefLightOnBackground        = Color(0xFF022C22)
+val ReefLightOnSurface           = Color(0xFF022C22)
+val ReefLightOnSurfaceVariant    = Color(0xFF0F766E)
+val ReefLightOutline             = Color(0xFF6EE7B7)
+val ReefLightOutlineVariant      = Color(0xFFA7F3D0)
+val ReefLightError               = Color(0xFFDC2626)

@@ -22,17 +22,19 @@ import com.yourname.dhwani.domain.model.Song
 fun SongSelectionBottomSheet(
     onDismissRequest: () -> Unit,
     onSongsSelected: (List<Song>) -> Unit,
+    excludeSongIds: List<String> = emptyList(),
     viewModel: SongSelectionViewModel = hiltViewModel()
 ) {
     val allSongs by viewModel.allSongs.collectAsStateWithLifecycle(initialValue = emptyList())
     val selectedSongs = remember { mutableStateListOf<Song>() }
     var searchQuery by remember { mutableStateOf("") }
     
-    val filteredSongs = remember(allSongs, searchQuery) {
+    val filteredSongs = remember(allSongs, searchQuery, excludeSongIds) {
+        val nonExcluded = allSongs.filter { it.id !in excludeSongIds }
         if (searchQuery.isBlank()) {
-            allSongs
+            nonExcluded
         } else {
-            allSongs.filter {
+            nonExcluded.filter {
                 it.title.contains(searchQuery, ignoreCase = true) || 
                 it.artist.contains(searchQuery, ignoreCase = true)
             }

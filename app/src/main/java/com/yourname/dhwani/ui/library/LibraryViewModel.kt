@@ -157,6 +157,12 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    fun createPlaylist(name: String, description: String = "", mediaStoreIds: List<String> = emptyList()) {
+        viewModelScope.launch {
+            playlistRepository.createPlaylist(name, description, mediaStoreIds)
+        }
+    }
+
     fun playPlaylist(playlistId: Long) {
         viewModelScope.launch {
             try {

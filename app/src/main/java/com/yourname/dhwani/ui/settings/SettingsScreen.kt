@@ -19,7 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.yourname.dhwani.domain.repository.AppTheme
+import com.yourname.dhwani.domain.repository.AppDarkMode
+import com.yourname.dhwani.domain.repository.AppPalette
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,8 +29,8 @@ fun SettingsScreen(
     onNavigateToFolders: () -> Unit = {},
     onNavigateToDatabaseViewer: () -> Unit = {}
 ) {
-    val appTheme by viewModel.appTheme.collectAsStateWithLifecycle()
-    val useDynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
+    val appPalette by viewModel.appPalette.collectAsStateWithLifecycle()
+    val appDarkMode by viewModel.appDarkMode.collectAsStateWithLifecycle()
     val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
     val missingSongs by viewModel.missingSongs.collectAsStateWithLifecycle()
     val exportStatus by viewModel.exportStatus.collectAsStateWithLifecycle()
@@ -42,7 +43,8 @@ fun SettingsScreen(
         }
     }
 
-    var showThemeMenu by remember { mutableStateOf(false) }
+    var showPaletteMenu by remember { mutableStateOf(false) }
+    var showDarkModeMenu by remember { mutableStateOf(false) }
     var showFlushDialog by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -65,9 +67,13 @@ fun SettingsScreen(
     }
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text("Settings", fontWeight = FontWeight.Bold) }
+                title = { Text("Settings", fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent
+                )
             )
         },
         snackbarHost = {
@@ -96,40 +102,47 @@ fun SettingsScreen(
             }
             item {
                 ListItem(
-                    headlineContent = { Text("App Theme") },
-                    supportingContent = { Text("Current: ${appTheme.name}") },
+                    headlineContent = { Text("Color Theme") },
+                    supportingContent = { Text(appPalette.displayName()) },
                     leadingContent = { Icon(Icons.Filled.Palette, contentDescription = null) },
-                    modifier = Modifier.clickable { showThemeMenu = true }
+                    modifier = Modifier.clickable { showPaletteMenu = true }
                 )
-                if (showThemeMenu) {
-                    DropdownMenu(
-                        expanded = showThemeMenu,
-                        onDismissRequest = { showThemeMenu = false }
-                    ) {
-                        AppTheme.entries.forEach { theme ->
-                            DropdownMenuItem(
-                                text = { Text(theme.name) },
-                                onClick = {
-                                    viewModel.setAppTheme(theme)
-                                    showThemeMenu = false
-                                }
-                            )
-                        }
+                DropdownMenu(
+                    expanded = showPaletteMenu,
+                    onDismissRequest = { showPaletteMenu = false }
+                ) {
+                    AppPalette.entries.forEach { palette ->
+                        DropdownMenuItem(
+                            text = { Text(palette.displayName()) },
+                            onClick = {
+                                viewModel.setAppPalette(palette)
+                                showPaletteMenu = false
+                            }
+                        )
                     }
                 }
             }
             item {
                 ListItem(
-                    headlineContent = { Text("Dynamic Colors") },
-                    supportingContent = { Text("Use Material You colors on Android 12+") },
-                    leadingContent = { Icon(Icons.Filled.Colorize, contentDescription = null) },
-                    trailingContent = {
-                        Switch(
-                            checked = useDynamicColor,
-                            onCheckedChange = { viewModel.setUseDynamicColor(it) }
+                    headlineContent = { Text("Dark Mode") },
+                    supportingContent = { Text(appDarkMode.displayName()) },
+                    leadingContent = { Icon(Icons.Filled.BrightnessMedium, contentDescription = null) },
+                    modifier = Modifier.clickable { showDarkModeMenu = true }
+                )
+                DropdownMenu(
+                    expanded = showDarkModeMenu,
+                    onDismissRequest = { showDarkModeMenu = false }
+                ) {
+                    AppDarkMode.entries.forEach { mode ->
+                        DropdownMenuItem(
+                            text = { Text(mode.displayName()) },
+                            onClick = {
+                                viewModel.setAppDarkMode(mode)
+                                showDarkModeMenu = false
+                            }
                         )
                     }
-                )
+                }
             }
 
             // Audio

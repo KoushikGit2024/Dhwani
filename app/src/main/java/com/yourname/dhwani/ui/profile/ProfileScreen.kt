@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,6 +57,11 @@ fun ProfileScreen(
     val totalListeningTime by viewModel.totalListeningTime.collectAsStateWithLifecycle()
     val totalPlays by viewModel.totalPlays.collectAsStateWithLifecycle()
     val topTracks by viewModel.topTracks.collectAsStateWithLifecycle()
+    val weeklyListeningData by viewModel.weeklyListeningData.collectAsStateWithLifecycle()
+    val playSkipRatio by viewModel.playSkipRatio.collectAsStateWithLifecycle()
+    val listeningProfile by viewModel.listeningProfile.collectAsStateWithLifecycle()
+    val monthlyPlaybackHistory by viewModel.monthlyPlaybackHistory.collectAsStateWithLifecycle()
+    val timeRange by viewModel.timeRange.collectAsStateWithLifecycle()
 
     var showFullImage by remember { mutableStateOf(false) }
 
@@ -172,6 +178,156 @@ fun ProfileScreen(
                         icon = Icons.Default.PlayArrow,
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         onColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Time Range Selector
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val ranges = listOf("Current", "Weekly", "Monthly", "All Time")
+                    items(ranges) { range ->
+                        FilterChip(
+                            selected = timeRange == range,
+                            onClick = { viewModel.setTimeRange(range) },
+                            label = { Text(range) },
+                            shape = RoundedCornerShape(50)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Custom Premium Analytics Charts
+                Text(
+                    text = "Activity",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                com.yourname.dhwani.ui.components.StatGlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                ) {
+                    com.yourname.dhwani.ui.components.AnimatedBarChart(
+                        data = weeklyListeningData,
+                        barColor = MaterialTheme.colorScheme.primary,
+                        gradientEndColor = MaterialTheme.colorScheme.tertiary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = "Engagement Ratio",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                com.yourname.dhwani.ui.components.StatGlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("Plays vs. Skips", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Completed", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Skipped", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        
+                        com.yourname.dhwani.ui.components.AnimatedDonutChart(
+                            values = playSkipRatio,
+                            colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.error),
+                            centerText = "${playSkipRatio.firstOrNull()?.toInt() ?: 0}%",
+                            modifier = Modifier.padding(start = 16.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = "Listening Profile",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                com.yourname.dhwani.ui.components.StatGlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        com.yourname.dhwani.ui.components.AnimatedRadarChart(
+                            data = listeningProfile,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        // Legend for Radar Chart
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            listeningProfile.forEach { (label, _) ->
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = "Activity Trends",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                com.yourname.dhwani.ui.components.StatGlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                ) {
+                    com.yourname.dhwani.ui.components.AnimatedLineChart(
+                        data = monthlyPlaybackHistory,
+                        lineColor = MaterialTheme.colorScheme.tertiary,
+                        gradientEndColor = MaterialTheme.colorScheme.primary
                     )
                 }
 

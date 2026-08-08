@@ -133,8 +133,8 @@ fun SmartPlaylistDetailsScreen(
                             viewModel.playPlaylist() 
                         }
                     },
-                    containerColor = Color(0xFF1DB954), // Spotify Green
-                    contentColor = Color.Black,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     shape = CircleShape,
                     modifier = Modifier.weight(1f)
                 ) {

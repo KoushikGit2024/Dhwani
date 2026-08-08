@@ -3,11 +3,11 @@ package com.yourname.dhwani.data.repository
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.yourname.dhwani.domain.repository.AppTheme
+import com.yourname.dhwani.domain.repository.AppDarkMode
+import com.yourname.dhwani.domain.repository.AppPalette
 import com.yourname.dhwani.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -19,27 +19,30 @@ class LocalSettingsRepository @Inject constructor(
     private val context: Context
 ) : SettingsRepository {
 
-    private val THEME_KEY = stringPreferencesKey("app_theme")
-    private val DYNAMIC_COLOR_KEY = booleanPreferencesKey("dynamic_color")
+    private val PALETTE_KEY = stringPreferencesKey("app_palette")
+    private val DARK_MODE_KEY = stringPreferencesKey("app_dark_mode")
 
-    override val appTheme: Flow<AppTheme> = context.dataStore.data.map { preferences ->
-        val themeName = preferences[THEME_KEY] ?: AppTheme.DARK.name
-        AppTheme.valueOf(themeName)
+    override val appPalette: Flow<AppPalette> = context.dataStore.data.map { preferences ->
+        runCatching {
+            AppPalette.valueOf(preferences[PALETTE_KEY] ?: AppPalette.INDIGO_INK.name)
+        }.getOrDefault(AppPalette.INDIGO_INK)
     }
 
-    override val useDynamicColor: Flow<Boolean> = context.dataStore.data.map { preferences ->
-        preferences[DYNAMIC_COLOR_KEY] ?: true // Default to true on supported devices
+    override val appDarkMode: Flow<AppDarkMode> = context.dataStore.data.map { preferences ->
+        runCatching {
+            AppDarkMode.valueOf(preferences[DARK_MODE_KEY] ?: AppDarkMode.SYSTEM.name)
+        }.getOrDefault(AppDarkMode.SYSTEM)
     }
 
-    override suspend fun setAppTheme(theme: AppTheme) {
+    override suspend fun setAppPalette(palette: AppPalette) {
         context.dataStore.edit { preferences ->
-            preferences[THEME_KEY] = theme.name
+            preferences[PALETTE_KEY] = palette.name
         }
     }
 
-    override suspend fun setUseDynamicColor(useDynamic: Boolean) {
+    override suspend fun setAppDarkMode(mode: AppDarkMode) {
         context.dataStore.edit { preferences ->
-            preferences[DYNAMIC_COLOR_KEY] = useDynamic
+            preferences[DARK_MODE_KEY] = mode.name
         }
     }
 }

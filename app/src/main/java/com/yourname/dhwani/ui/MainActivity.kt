@@ -24,7 +24,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import com.yourname.dhwani.domain.repository.SettingsRepository
-import com.yourname.dhwani.domain.repository.AppTheme
+import com.yourname.dhwani.domain.repository.AppDarkMode
+import com.yourname.dhwani.domain.repository.AppPalette
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -37,10 +38,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val currentTheme by settingsRepository.appTheme.collectAsStateWithLifecycle(initialValue = AppTheme.DARK)
-            val useDynamicColor by settingsRepository.useDynamicColor.collectAsStateWithLifecycle(initialValue = true)
+            val currentPalette by settingsRepository.appPalette.collectAsStateWithLifecycle(initialValue = AppPalette.INDIGO_INK)
+            val currentDarkMode by settingsRepository.appDarkMode.collectAsStateWithLifecycle(initialValue = AppDarkMode.SYSTEM)
             
-            DhwaniTheme(appTheme = currentTheme, useDynamicColor = useDynamicColor) {
+            DhwaniTheme(palette = currentPalette, darkMode = currentDarkMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

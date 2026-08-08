@@ -73,8 +73,8 @@ fun FolderDetailsScreen(
                             viewModel.playSong(songs.first())
                         }
                     },
-                    containerColor = Color(0xFF1DB954),
-                    contentColor = Color.Black,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     shape = CircleShape
                 ) {
                     Icon(
