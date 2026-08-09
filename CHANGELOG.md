@@ -2,8 +2,38 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased] - Milestone 2
+## [Unreleased] - Milestone 4 (Polish & Optimization)
 
+### Added
+- Created 9 stunning dynamic themes (Prism, Vaporwave, Sunset, etc.) with `DynamicTheme.kt`.
+- Added completely procedural, math-driven animated splash screen with neon waves (`SplashScreen.kt`).
+- Introduced glowing, animated Ambient Backgrounds behind the player powered by Compose Canvas.
+- Re-architected UI into a "Glasmorphism" aesthetic, featuring heavily frosted cards (`StatGlassCard`, `GlassSheet`) and neon glows.
+- Added elegant Loading Skeletons (`NeonQuickAccessSkeleton`, `NeonListSkeleton`) with shimmering gradients.
+- Added dynamic color palette extraction using `Palette` API from Android to theme the UI around the currently playing Album Art.
+
+### Changed
+- Moved heavy File I/O operations (missing file scanning and playlist exports) to `Dispatchers.IO` to completely eliminate UI lag and ANRs.
+- Replaced hardcoded `Color.White` with dynamic `onSurface` coloring for splash screen elements to seamlessly adapt to both Light and Dark themes.
+- Cleaned the codebase by removing all stray debug logs and `TODO` comments.
+
+### Fixed
+- Fixed fatal crash during `VectorDrawable` / `AdaptiveIconDrawable` bitmap conversion in `ArtworkImage` by using AndroidX Core's `toBitmap()`.
+- Fixed sharp, unnatural horizontal cut-offs in neon waves by extending the `closeToBaseline` parameter to the full screen height.
+
+## [Unreleased] - Milestone 3 (Media Playback & Service)
+
+### Added
+- Fully integrated AndroidX Media3 `MediaSessionService` for background playback (`PlaybackService`).
+- Created robust `PlaybackRepository` for MediaController connection and playback state flow management.
+- Implemented persistent Mini-Player accessible globally across all tabs.
+- Added comprehensive Queue management (`QueueBottomSheet`), supporting Play Next and Add to Queue.
+- Implemented Smart Playlists (Recently Played, Most Played, Favorites) using local SQLite aggregates.
+
+### Changed
+- Converted MainActivity into a single-activity Compose host using Jetpack Navigation.
+
+## [Unreleased] - Milestone 2
 ### Added
 - Created comprehensive `Song` domain model matching MediaStore schema.
 - Recreated Repository interfaces (`SongRepository`, `PlaylistRepository`, `AnalyticsRepository`) in the domain layer.
