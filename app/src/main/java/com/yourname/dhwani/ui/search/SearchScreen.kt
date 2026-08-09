@@ -181,7 +181,7 @@ fun SearchScreen(
                         }
                     }
 
-                    items(recentSearches) { history ->
+                    items(recentSearches, key = { it.query }) { history ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()

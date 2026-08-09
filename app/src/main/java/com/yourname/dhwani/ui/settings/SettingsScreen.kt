@@ -39,7 +39,7 @@ fun SettingsScreen(
     
     LaunchedEffect(Unit) {
         viewModel.uiMessage.collect { message ->
-            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(context.applicationContext, message, android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -77,7 +77,8 @@ fun SettingsScreen(
             )
         },
         snackbarHost = {
-            if (exportStatus != null) {
+            val status = exportStatus
+            if (status != null) {
                 Snackbar(
                     modifier = Modifier.padding(16.dp),
                     action = {
@@ -86,7 +87,7 @@ fun SettingsScreen(
                         }
                     }
                 ) {
-                    Text(exportStatus!!)
+                    Text(status)
                 }
             }
         }

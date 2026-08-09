@@ -170,7 +170,7 @@ fun ScanScreen(
                         val count = selectedSongIds.size
                         viewModel.blacklistSelectedSongs {
                             showConfirmDialog = false
-                            android.widget.Toast.makeText(context, "Blacklisted $count songs", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context.applicationContext, "Blacklisted $count songs", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     },
                     enabled = !isAdding
@@ -189,7 +189,7 @@ fun ScanScreen(
                         val count = selectedSongIds.size
                         viewModel.addSelectedSongs {
                             showConfirmDialog = false
-                            android.widget.Toast.makeText(context, "Added $count songs to library", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context.applicationContext, "Added $count songs to library", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     },
                     enabled = !isAdding

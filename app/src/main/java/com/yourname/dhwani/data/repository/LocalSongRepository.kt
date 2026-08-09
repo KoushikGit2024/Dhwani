@@ -54,25 +54,25 @@ class LocalSongRepository @Inject constructor(
             }
         ).flow.map { pagingData ->
             pagingData.map { it.toSong() }
-        }
+        }.flowOn(Dispatchers.IO)
     }
 
     override fun getRecentlyAddedSongs(limit: Int): Flow<List<Song>> {
         return songDao.getRecentlyAddedSongs(limit).map { entities ->
             entities.map { it.toSong() }
-        }
+        }.flowOn(Dispatchers.IO)
     }
 
     override fun getSongsByAlbum(album: String): Flow<List<Song>> {
         return songDao.getSongsByAlbum(album).map { entities ->
             entities.map { it.toSong() }
-        }
+        }.flowOn(Dispatchers.IO)
     }
 
     override fun getSongsByArtist(artist: String): Flow<List<Song>> {
         return songDao.getSongsByArtist(artist).map { entities ->
             entities.map { it.toSong() }
-        }
+        }.flowOn(Dispatchers.IO)
     }
 
     override fun getAllAlbums(): Flow<List<String>> {
@@ -90,13 +90,13 @@ class LocalSongRepository @Inject constructor(
     override fun getSongsByFolder(folderPath: String): Flow<List<Song>> {
         return songDao.getSongsByFolder(folderPath).map { entities ->
             entities.map { it.toSong() }
-        }
+        }.flowOn(Dispatchers.IO)
     }
 
     override fun searchSongs(query: String): Flow<List<Song>> {
         return songDao.searchSongs(query).map { entities ->
             entities.map { it.toSong() }
-        }
+        }.flowOn(Dispatchers.IO)
     }
 
     override suspend fun getSongById(id: String): Song? {
@@ -126,7 +126,9 @@ class LocalSongRepository @Inject constructor(
     }
 
     suspend fun addSongs(songs: List<Song>) {
-        songDao.insertSongs(songs.map { it.toEntity() })
+        songs.chunked(500).forEach { chunk ->
+            songDao.insertSongs(chunk.map { it.toEntity() })
+        }
     }
     
     suspend fun getUnlistedSongs(limit: Int, offset: Int): List<Song> {

@@ -63,7 +63,7 @@ fun PlaylistsScreen(
                 onCreate = { name, desc, songIds ->
                     viewModel.createPlaylist(name, desc, songIds)
                     showCreateDialog = false
-                    android.widget.Toast.makeText(context, "Playlist '$name' created", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context.applicationContext, "Playlist '$name' created", android.widget.Toast.LENGTH_SHORT).show()
                 }
             )
     }
@@ -78,7 +78,7 @@ fun PlaylistsScreen(
             onConfirm = { name, desc ->
                 viewModel.updatePlaylist(playlist.id, name, desc)
                 showEditDialogFor = null
-                android.widget.Toast.makeText(context, "Playlist updated", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context.applicationContext, "Playlist updated", android.widget.Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -196,7 +196,7 @@ fun PlaylistsScreen(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            items(smartPlaylists) { smartPlaylist ->
+                            items(smartPlaylists, key = { it.id }) { smartPlaylist ->
                                 SmartPlaylistCard(
                                     playlist = smartPlaylist,
                                     onClick = { onNavigateToPlaylist(smartPlaylist.id) }
@@ -223,7 +223,7 @@ fun PlaylistsScreen(
                     }
                 }
                 
-                items(playlists) { uiModel ->
+                items(playlists, key = { it.playlist.id }) { uiModel ->
                     val playlistId = uiModel.playlist.id.toLongOrNull() ?: -1L
                     PlaylistListItem(
                         uiModel = uiModel, 
@@ -231,7 +231,7 @@ fun PlaylistsScreen(
                         onPlayAll = { libraryViewModel.playPlaylist(playlistId) },
                         onDelete = { 
                             viewModel.deletePlaylist(playlistId)
-                            android.widget.Toast.makeText(context, "Playlist deleted", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context.applicationContext, "Playlist deleted", android.widget.Toast.LENGTH_SHORT).show()
                         },
                         onEdit = { 
                             showEditDialogFor = PlaylistEntity(

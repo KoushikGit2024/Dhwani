@@ -113,15 +113,9 @@ fun MainScreen(
 
     SharedTransitionLayout {
         Box(modifier = Modifier.fillMaxSize()) {
-            AnimatedVisibility(
-                visible = currentRoute == "now_playing",
-                enter = fadeIn(tween(500)),
-                exit = fadeOut(tween(500))
-            ) {
-                com.yourname.dhwani.ui.components.AmbientBackground(
-                    artworkUri = currentSong?.artworkUri
-                )
-            }
+            com.yourname.dhwani.ui.components.AmbientBackground(
+                artworkUri = currentSong?.artworkUri
+            )
             Scaffold(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),

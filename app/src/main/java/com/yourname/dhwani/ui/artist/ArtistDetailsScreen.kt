@@ -1,4 +1,5 @@
 package com.yourname.dhwani.ui.artist
+import androidx.core.graphics.drawable.toBitmap
 
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.background
@@ -69,7 +70,12 @@ fun ArtistDetailsScreen(
             
             val result = context.imageLoader.execute(request)
             if (result is SuccessResult) {
-                val bitmap = (result.drawable as? BitmapDrawable)?.bitmap
+                val drawable = result.drawable
+                    val bitmap = if (drawable is android.graphics.drawable.BitmapDrawable) {
+                        drawable.bitmap
+                    } else {
+                        drawable.toBitmap()
+                    }
                 if (bitmap != null) {
                     Palette.from(bitmap).generate { palette ->
                         palette?.dominantSwatch?.rgb?.let { colorInt ->
@@ -84,11 +90,12 @@ fun ArtistDetailsScreen(
     }
 
     val gradientBrush = remember(dominantColor, surfaceColor) {
-        if (dominantColor != null) {
+        val color = dominantColor
+        if (color != null) {
             Brush.verticalGradient(
                 colors = listOf(
-                    dominantColor!!.copy(alpha = 0.8f),
-                    dominantColor!!.copy(alpha = 0.4f),
+                    color.copy(alpha = 0.8f),
+                    color.copy(alpha = 0.4f),
                     surfaceColor
                 ),
                 startY = 0f,
@@ -262,7 +269,7 @@ fun ArtistDetailsScreen(
             onPlaylistSelected = { playlist ->
                 libraryViewModel.addSongsToPlaylist(playlist.id, listOf(song))
                 showPlaylistPickerForSong = null
-                android.widget.Toast.makeText(context, "Added to playlist", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context.applicationContext, "Added to playlist", android.widget.Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -277,7 +284,7 @@ fun ArtistDetailsScreen(
                     mediaStoreIds = songs.map { it.id }
                 )
                 showCreatePlaylistDialog = false
-                android.widget.Toast.makeText(context, "Playlist created", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context.applicationContext, "Playlist created", android.widget.Toast.LENGTH_SHORT).show()
             }
         )
     }

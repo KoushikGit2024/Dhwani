@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
@@ -69,7 +70,7 @@ class SettingsViewModel @Inject constructor(
         _isScanning.value = true
         _missingSongs.value = emptyList()
 
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _uiMessage.emit("Scanning library for dead links...")
             val allDbSongs = localSongRepository.getAllSongs()
             val missing = mutableListOf<com.yourname.dhwani.domain.model.Song>()
@@ -96,7 +97,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun removeMissingFiles() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _uiMessage.emit("Removing dead links...")
             val missingIds = _missingSongs.value.map { it.id }
             localSongRepository.removeSongs(missingIds)
@@ -110,7 +111,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun exportDatabaseToUri(uri: android.net.Uri) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             try {
                 val json = localSongRepository.exportDatabaseAsJson()
                 context.contentResolver.openOutputStream(uri)?.use { outputStream ->
@@ -132,7 +133,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun flushLibrary() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             localSongRepository.clearAllSongs()
         }
     }

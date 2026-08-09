@@ -1,4 +1,5 @@
 package com.yourname.dhwani.ui.playlists
+import androidx.core.graphics.drawable.toBitmap
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -96,7 +97,12 @@ fun PlaylistDetailsScreen(
                     .build()
                 val result = context.imageLoader.execute(request)
                 if (result is SuccessResult) {
-                    val bitmap = (result.drawable as? BitmapDrawable)?.bitmap
+                    val drawable = result.drawable
+                    val bitmap = if (drawable is android.graphics.drawable.BitmapDrawable) {
+                        drawable.bitmap
+                    } else {
+                        drawable.toBitmap()
+                    }
                     if (bitmap != null) {
                         Palette.from(bitmap).generate { palette ->
                             val colorInt = palette?.mutedSwatch?.rgb 
@@ -397,7 +403,7 @@ fun PlaylistDetailsScreen(
                     songActionViewModel.addSongsToPlaylist(selectedPlaylist.id, songsToAddToPlaylist)
                     showPlaylistPicker = false
                     songsToAddToPlaylist = emptyList()
-                    android.widget.Toast.makeText(context, "Added to playlist", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context.applicationContext, "Added to playlist", android.widget.Toast.LENGTH_SHORT).show()
                 }
             )
         }
@@ -409,7 +415,7 @@ fun PlaylistDetailsScreen(
                 onSongsSelected = { selectedSongs ->
                     songActionViewModel.addSongsToPlaylist(playlistId, selectedSongs)
                     showSongSelectionPicker = false
-                    android.widget.Toast.makeText(context, "Added ${selectedSongs.size} songs to playlist", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context.applicationContext, "Added ${selectedSongs.size} songs to playlist", android.widget.Toast.LENGTH_SHORT).show()
                 }
             )
         }

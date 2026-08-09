@@ -73,7 +73,7 @@ fun BlacklistedSongsScreen(
                         trailingContent = {
                             IconButton(onClick = { 
                                 viewModel.unblacklistSong(song.id) 
-                                android.widget.Toast.makeText(context, "Song recovered", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context.applicationContext, "Song recovered", android.widget.Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(
                                     imageVector = Icons.Default.Restore,

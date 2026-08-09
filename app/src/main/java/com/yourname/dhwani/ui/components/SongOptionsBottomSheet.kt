@@ -73,7 +73,7 @@ fun SongOptionsBottomSheet(
                         modifier = Modifier.clickable {
                             viewModel.playNext(song)
                             onDismissRequest()
-                            android.widget.Toast.makeText(context, "Added to play next", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context.applicationContext, "Added to play next", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -85,7 +85,7 @@ fun SongOptionsBottomSheet(
                         modifier = Modifier.clickable {
                             viewModel.addToQueue(song)
                             onDismissRequest()
-                            android.widget.Toast.makeText(context, "Added to queue", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context.applicationContext, "Added to queue", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -109,7 +109,7 @@ fun SongOptionsBottomSheet(
                             modifier = Modifier.clickable {
                                 viewModel.removeFromPlaylist(currentPlaylistId, song.id)
                                 onDismissRequest()
-                                android.widget.Toast.makeText(context, "Removed from playlist", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context.applicationContext, "Removed from playlist", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         )
                     }
@@ -123,7 +123,7 @@ fun SongOptionsBottomSheet(
                         modifier = Modifier.clickable {
                             viewModel.unregisterSong(song.id)
                             onDismissRequest()
-                            android.widget.Toast.makeText(context, "Song unregistered from app", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context.applicationContext, "Song unregistered from app", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -136,7 +136,7 @@ fun SongOptionsBottomSheet(
                         modifier = Modifier.clickable {
                             viewModel.blacklistSong(song.id)
                             onDismissRequest()
-                            android.widget.Toast.makeText(context, "Song blacklisted", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context.applicationContext, "Song blacklisted", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -156,7 +156,7 @@ fun SongOptionsBottomSheet(
                         modifier = Modifier.clickable {
                             viewModel.toggleFavorite(song.id)
                             val msg = if (isFavorite) "Removed from Favorites" else "Added to Favorites"
-                            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context.applicationContext, msg, android.widget.Toast.LENGTH_SHORT).show()
                             onDismissRequest() // or leave open for feedback?
                         }
                     )

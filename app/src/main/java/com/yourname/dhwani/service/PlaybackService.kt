@@ -14,6 +14,7 @@ import com.yourname.dhwani.domain.repository.AnalyticsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
 import androidx.media3.common.MediaItem
 import com.yourname.dhwani.core.utils.Logger
 
@@ -40,7 +41,6 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        Logger.d(Logger.Subsystem.PLAYBACK, "PlaybackService onCreate")
         
         sleepTimerManager.setTimerFinishedCallback {
             if (::player.isInitialized) {
@@ -158,9 +158,10 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        Logger.d(Logger.Subsystem.PLAYBACK, "PlaybackService onDestroy")
         audioVisualizerManager.release()
         flushAnalytics(null)
+        sleepTimerManager.setTimerFinishedCallback {} // Clear callback to prevent IllegalStateException
+        serviceScope.cancel() // Prevent memory leak
         mediaSession?.run {
             player.release()
             release()

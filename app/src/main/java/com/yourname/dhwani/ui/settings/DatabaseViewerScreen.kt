@@ -45,7 +45,7 @@ fun DatabaseViewerScreen(
 
     LaunchedEffect(Unit) {
         viewModel.uiMessage.collect { msg ->
-            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context.applicationContext, msg, Toast.LENGTH_SHORT).show()
         }
     }
 

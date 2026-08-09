@@ -83,7 +83,7 @@ fun FolderFilterScreen(
                                         onClick = { 
                                             viewModel.updateFolderStatus(folder.path, FolderStatus.DEFAULT)
                                             expanded = false
-                                            android.widget.Toast.makeText(context, "Folder set to default", android.widget.Toast.LENGTH_SHORT).show()
+                                            android.widget.Toast.makeText(context.applicationContext, "Folder set to default", android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     )
                                     DropdownMenuItem(
@@ -91,7 +91,7 @@ fun FolderFilterScreen(
                                         onClick = { 
                                             viewModel.updateFolderStatus(folder.path, FolderStatus.WHITELIST)
                                             expanded = false
-                                            android.widget.Toast.makeText(context, "Folder whitelisted", android.widget.Toast.LENGTH_SHORT).show()
+                                            android.widget.Toast.makeText(context.applicationContext, "Folder whitelisted", android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     )
                                     DropdownMenuItem(
@@ -99,7 +99,7 @@ fun FolderFilterScreen(
                                         onClick = { 
                                             viewModel.updateFolderStatus(folder.path, FolderStatus.BLACKLIST)
                                             expanded = false
-                                            android.widget.Toast.makeText(context, "Folder blacklisted", android.widget.Toast.LENGTH_SHORT).show()
+                                            android.widget.Toast.makeText(context.applicationContext, "Folder blacklisted", android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     )
                                 }

@@ -85,7 +85,6 @@ suspend fun extractDynamicColorScheme(
             }
         }
     } catch (e: Exception) {
-        e.printStackTrace()
     }
     null
 }

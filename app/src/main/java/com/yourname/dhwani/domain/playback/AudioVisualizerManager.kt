@@ -71,9 +71,7 @@ class AudioVisualizerManager @Inject constructor() {
 
                 enabled = true
             }
-            Logger.d(Logger.Subsystem.PLAYBACK, "Visualizer attached to session $audioSessionId")
         } catch (e: Exception) {
-            Logger.e(Logger.Subsystem.PLAYBACK, "Failed to initialize visualizer", e)
             visualizer = null
         }
     }
@@ -97,9 +95,7 @@ class AudioVisualizerManager @Inject constructor() {
             _waveformData.tryEmit(FloatArray(0))
             _fftData.tryEmit(FloatArray(0))
             
-            Logger.d(Logger.Subsystem.PLAYBACK, "Visualizer released")
         } catch (e: Exception) {
-            Logger.e(Logger.Subsystem.PLAYBACK, "Error releasing visualizer", e)
         }
     }
 }

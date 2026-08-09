@@ -76,7 +76,7 @@ fun SplashScreen(
     val primary   = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary  = MaterialTheme.colorScheme.tertiary
-    val white     = Color.White
+    val fgColor   = MaterialTheme.colorScheme.onSurface
     val bgColor   = MaterialTheme.colorScheme.background
 
     // ── Procedural wave definitions ────────────────────────────────────────────
@@ -198,7 +198,7 @@ fun SplashScreen(
                 // ── 1. Soft filled wave bodies — dreamy blurred glass backdrop ─────
                 waves.forEach { spec ->
                     val wavePath = buildWavePath(spec, w, h, phaseFor(spec), amp)
-                    val body = closeToBaseline(wavePath, w, h * spec.centerY)
+                    val body = closeToBaseline(wavePath, w, h)
                     drawPath(
                         path = body,
                         brush = Brush.verticalGradient(
@@ -206,7 +206,7 @@ fun SplashScreen(
                             0.5f to spec.secondaryColor.copy(alpha = 0.10f * fillF),
                             1f to Color.Transparent
                         ),
-                        blendMode = BlendMode.Plus
+                        
                     )
                 }
 
@@ -229,7 +229,7 @@ fun SplashScreen(
                 if (reveal > 0.35f) {
                     val sparkAlpha = ((reveal - 0.35f) / 0.65f).coerceIn(0f, 1f)
                     val sparkXs = listOf(0.28f, 0.5f, 0.72f)
-                    val sparkColors = listOf(primary, white, tertiary)
+                    val sparkColors = listOf(primary, fgColor, tertiary)
                     sparkXs.forEachIndexed { i, xf ->
                         val angle = Math.toRadians((sparkDrift + i * 130).toDouble())
                         val bob = sin(angle).toFloat()
@@ -240,13 +240,13 @@ fun SplashScreen(
                             color = sparkColors[i].copy(alpha = 0.32f * sparkAlpha),
                             radius = r * 3.4f,
                             center = Offset(cx, cy),
-                            blendMode = BlendMode.Screen
+                            
                         )
                         drawCircle(
-                            color = white.copy(alpha = 0.85f * sparkAlpha),
+                            color = fgColor.copy(alpha = 0.85f * sparkAlpha),
                             radius = r * 0.55f,
                             center = Offset(cx, cy),
-                            blendMode = BlendMode.Screen
+                            
                         )
                     }
                 }
@@ -276,18 +276,18 @@ fun SplashScreen(
                     // Outer ambient bloom behind the glass so it lifts off the waves.
                     drawPath(
                         path = panelPath,
-                        color = white.copy(alpha = 0.10f * glow),
+                        color = fgColor.copy(alpha = 0.10f * glow),
                         style = Stroke(width = panelSize * 0.18f),
-                        blendMode = BlendMode.Screen
+                        
                     )
 
                     // Frosted translucent glass backing with a diagonal sheen gradient.
                     drawPath(
                         path = panelPath,
                         brush = Brush.linearGradient(
-                            0f   to white.copy(alpha = 0.14f),
-                            0.45f to white.copy(alpha = 0.05f),
-                            1f   to white.copy(alpha = 0.02f),
+                            0f   to fgColor.copy(alpha = 0.14f),
+                            0.45f to fgColor.copy(alpha = 0.05f),
+                            1f   to fgColor.copy(alpha = 0.02f),
                             start = Offset(panelLeft, panelTop),
                             end   = Offset(panelLeft + panelSize, panelTop + panelSize)
                         ),
@@ -295,7 +295,7 @@ fun SplashScreen(
                     )
                     drawPath(
                         path = panelPath,
-                        color = white.copy(alpha = 0.4f),
+                        color = fgColor.copy(alpha = 0.4f),
                         style = Stroke(width = panelSize * 0.012f)
                     )
 
@@ -318,17 +318,17 @@ fun SplashScreen(
                         path = playPath,
                         brush = Brush.linearGradient(
                             0f   to primary.copy(alpha = 0.5f * reveal),
-                            0.5f to white.copy(alpha = 0.35f * reveal),
+                            0.5f to fgColor.copy(alpha = 0.35f * reveal),
                             1f   to tertiary.copy(alpha = 0.45f * reveal),
                             start = Offset(cx - triW / 2f, cy - triH / 2f),
                             end   = Offset(cx + triW / 2f, cy + triH / 2f)
                         ),
                         style = Fill,
-                        blendMode = BlendMode.Screen
+                        
                     )
                     drawGlowingPath(
                         path = playTraced,
-                        baseColor = white,
+                        baseColor = fgColor,
                         strokeUnit = strokeUnit * 0.9f,
                         intensity = glow
                     )

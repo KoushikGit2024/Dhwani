@@ -59,7 +59,7 @@ fun CategoryListScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-            items(items) { item ->
+            items(items, key = { it.originalId }) { item ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

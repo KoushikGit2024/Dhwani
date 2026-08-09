@@ -157,7 +157,7 @@ fun HomeScreen(
                     modifier = Modifier.padding(bottom = 16.dp)
                 ) {
                     val chips = listOf("All", "Albums", "Artists", "Folders")
-                    items(chips) { chip ->
+                    items(chips, key = { it }) { chip ->
                         FilterChip(
                             selected = chip == "All",
                             onClick = { 
@@ -237,7 +237,7 @@ fun HomeScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(topTracks) { song ->
+                        items(topTracks, key = { it.id }) { song ->
                             SquareMediaCard(
                                 title = song.title,
                                 subtitle = song.artist,
@@ -258,7 +258,7 @@ fun HomeScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(recentlyAdded) { song ->
+                        items(recentlyAdded, key = { it.id }) { song ->
                             SquareMediaCard(
                                 title = song.title,
                                 subtitle = song.artist,
@@ -277,7 +277,7 @@ fun HomeScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(viewModel.smartPlaylists) { playlist ->
+                    items(viewModel.smartPlaylists, key = { it.id }) { playlist ->
                         com.yourname.dhwani.ui.playlists.SmartPlaylistCard(
                             playlist = playlist,
                             onClick = { onNavigateToPlaylist(playlist.id) }
@@ -294,7 +294,7 @@ fun HomeScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(customPlaylists) { uiModel ->
+                        items(customPlaylists, key = { it.playlist.id }) { uiModel ->
                             SquareMediaCard(
                                 title = uiModel.playlist.name,
                                 subtitle = "Playlist",
@@ -446,7 +446,10 @@ fun HomeMediaItemCard(
                 isPlaying = false,
                 onClick = { onNavigateToPlaylist(item.uiModel.playlist.id.toLongOrNull() ?: -1L) },
                 modifier = modifier
-// HomeSkeleton removed since it's replaced by Neon skeletons inline
+            )
+        }
+    }
+}
 
 @Composable
 fun SectionHeader(title: String) {

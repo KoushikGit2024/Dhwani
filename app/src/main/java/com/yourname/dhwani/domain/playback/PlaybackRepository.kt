@@ -63,7 +63,6 @@ class PlaybackRepository(
     }
 
     private fun initializeController() {
-        com.yourname.dhwani.core.utils.Logger.d(com.yourname.dhwani.core.utils.Logger.Subsystem.PLAYBACK, "Initializing MediaController")
         try {
             val sessionToken = androidx.media3.session.SessionToken(context, android.content.ComponentName(context, com.yourname.dhwani.service.PlaybackService::class.java))
             controllerFuture = androidx.media3.session.MediaController.Builder(context, sessionToken).buildAsync()
@@ -72,13 +71,10 @@ class PlaybackRepository(
                     controller = controllerFuture?.get()
                     controller?.addListener(this)
                     _isConnected.value = true
-                    com.yourname.dhwani.core.utils.Logger.d(com.yourname.dhwani.core.utils.Logger.Subsystem.PLAYBACK, "MediaController Connected successfully")
                 } catch (e: Exception) {
-                    com.yourname.dhwani.core.utils.Logger.e(com.yourname.dhwani.core.utils.Logger.Subsystem.PLAYBACK, "Failed to connect MediaController", e)
                 }
             }, androidx.core.content.ContextCompat.getMainExecutor(context))
         } catch (e: Exception) {
-            com.yourname.dhwani.core.utils.Logger.e(com.yourname.dhwani.core.utils.Logger.Subsystem.PLAYBACK, "Error building MediaController", e)
         }
     }
 
@@ -218,7 +214,6 @@ class PlaybackRepository(
 
     override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
         super.onPlayerError(error)
-        Logger.e(Logger.Subsystem.PLAYBACK, "Player error: ${error.message}", error)
         _playbackState.value = PlaybackState.ERROR
         _playbackError.value = error.message
     }

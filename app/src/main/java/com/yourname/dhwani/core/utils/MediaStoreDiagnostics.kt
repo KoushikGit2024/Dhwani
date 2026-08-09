@@ -10,7 +10,6 @@ import java.io.File
 
 object MediaStoreDiagnostics {
     fun runDiagnostics(contentResolver: ContentResolver, outputDir: File): String {
-        Logger.d(Logger.Subsystem.DEBUG, "Running MediaStore Diagnostics...")
         val uri: Uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
@@ -55,10 +54,8 @@ object MediaStoreDiagnostics {
             
             val outputFile = File(outputDir, "mediastore_diagnostics.json")
             outputFile.writeText(jsonArray.toString(2))
-            Logger.d(Logger.Subsystem.DEBUG, "Diagnostics written to: ${outputFile.absolutePath}")
             return outputFile.absolutePath
         } catch (e: Exception) {
-            Logger.e(Logger.Subsystem.DEBUG, "Failed to run diagnostics", e)
             return "Failed: ${e.message}"
         }
     }

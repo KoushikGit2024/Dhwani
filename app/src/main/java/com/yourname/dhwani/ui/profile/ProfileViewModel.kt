@@ -165,7 +165,6 @@ class ProfileViewModel @Inject constructor(
                         outputStream.close()
                         Uri.fromFile(file).toString()
                     } catch (e: Exception) {
-                        e.printStackTrace()
                         uri // fallback to original
                     }
                 }

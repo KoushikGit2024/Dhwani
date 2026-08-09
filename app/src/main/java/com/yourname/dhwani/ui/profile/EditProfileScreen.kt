@@ -78,7 +78,7 @@ fun EditProfileScreen(
                     TextButton(onClick = {
                         viewModel.setUsername(editNameValue)
                         viewModel.setBio(editBioValue)
-                        android.widget.Toast.makeText(context, "Profile saved successfully", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context.applicationContext, "Profile saved successfully", android.widget.Toast.LENGTH_SHORT).show()
                         onBackClick()
                     }) {
                         Text("Save")
