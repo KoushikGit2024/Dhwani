@@ -210,9 +210,7 @@ fun SearchScreen(
                     is SearchUiState.Idle -> { }
                     is SearchUiState.Loading -> {
                         item {
-                            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                                com.yourname.dhwani.ui.components.NeonLoadingSpinner()
-                            }
+                            com.yourname.dhwani.ui.components.NeonListSkeleton(count = 5)
                         }
                     }
                     is SearchUiState.Error -> {
@@ -225,7 +223,7 @@ fun SearchScreen(
                     is SearchUiState.NoResults -> {
                         item {
                             Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                                Text("No results found for \"$query\"", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                com.yourname.dhwani.ui.components.NeonEmptyState(message = "No results found for \"$query\"")
                             }
                         }
                     }

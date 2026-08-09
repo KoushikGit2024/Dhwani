@@ -29,7 +29,8 @@ fun NeonTextField(
     placeholder: String = "",
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
-    singleLine: Boolean = true
+    singleLine: Boolean = true,
+    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -65,6 +66,7 @@ fun NeonTextField(
                         color = MaterialTheme.colorScheme.onSurface
                     ),
                     singleLine = singleLine,
+                    keyboardOptions = keyboardOptions,
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     interactionSource = interactionSource,
                     modifier = Modifier.fillMaxWidth()

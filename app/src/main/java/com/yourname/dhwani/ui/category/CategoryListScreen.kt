@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yourname.dhwani.ui.components.ArtworkImage
+import com.yourname.dhwani.ui.components.NeonListSkeleton
+import com.yourname.dhwani.ui.components.NeonEmptyState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,11 +45,20 @@ fun CategoryListScreen(
             )
         }
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+        
+        if (isLoading) {
+            NeonListSkeleton(modifier = Modifier.fillMaxSize().padding(innerPadding))
+        } else if (items.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
+                NeonEmptyState(message = "No items found")
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
             items(items) { item ->
                 Row(
                     modifier = Modifier
@@ -95,6 +106,7 @@ fun CategoryListScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

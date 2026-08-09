@@ -2,6 +2,7 @@ package com.yourname.dhwani.ui.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -54,6 +55,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ListItem
@@ -111,11 +113,18 @@ fun MainScreen(
 
     SharedTransitionLayout {
         Box(modifier = Modifier.fillMaxSize()) {
-            com.yourname.dhwani.ui.components.AmbientBackground(
-                artworkUri = currentSong?.artworkUri
-            )
+            AnimatedVisibility(
+                visible = currentRoute == "now_playing",
+                enter = fadeIn(tween(500)),
+                exit = fadeOut(tween(500))
+            ) {
+                com.yourname.dhwani.ui.components.AmbientBackground(
+                    artworkUri = currentSong?.artworkUri
+                )
+            }
             Scaffold(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 Column {
                     AnimatedVisibility(

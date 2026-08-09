@@ -166,6 +166,19 @@ fun PlaylistsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+
+            if (isLoading) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    com.yourname.dhwani.ui.components.NeonSquareMediaSkeleton(count = 2)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    com.yourname.dhwani.ui.components.NeonSquareMediaSkeleton(count = 2)
+                }
+            } else if (playlists.isEmpty() && smartPlaylists.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    com.yourname.dhwani.ui.components.NeonEmptyState(message = "No playlists found")
+                }
+            } else {
             // Playlists List
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -232,6 +245,7 @@ fun PlaylistsScreen(
                         }
                     )
                 }
+            }
             }
         }
     }

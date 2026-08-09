@@ -48,7 +48,11 @@ fun NeonDialog(
                 
                 Spacer(modifier = Modifier.height(16.dp))
                 
-                content()
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface
+                ) {
+                    content()
+                }
             }
         }
     }

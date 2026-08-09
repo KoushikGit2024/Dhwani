@@ -27,9 +27,12 @@ class CategoryViewModel @Inject constructor(
 
     private val _items = MutableStateFlow<List<CategoryItemUiModel>>(emptyList())
     val items = _items.asStateFlow()
+    private val _isLoading = MutableStateFlow(true)
+    val isLoading = _isLoading.asStateFlow()
 
     init {
         viewModelScope.launch {
+            _isLoading.value = true
             val allSongs = songRepository.getAllSongs()
             
             when (categoryName) {
@@ -67,6 +70,7 @@ class CategoryViewModel @Inject constructor(
                     }.sortedBy { it.title }
                 }
             }
+            _isLoading.value = false
         }
     }
 }

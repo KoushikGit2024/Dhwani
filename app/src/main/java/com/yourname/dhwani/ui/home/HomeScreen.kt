@@ -41,6 +41,9 @@ import com.yourname.dhwani.domain.model.Song
 import java.util.Calendar
 import androidx.compose.ui.res.stringResource
 import com.yourname.dhwani.R
+import com.yourname.dhwani.ui.components.NeonQuickAccessSkeleton
+import com.yourname.dhwani.ui.components.NeonSquareMediaSkeleton
+import com.yourname.dhwani.ui.components.NeonEmptyState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,7 +123,30 @@ fun HomeScreen(
         ) {
             if (isLoading) {
                 item {
-                    HomeSkeleton()
+                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        NeonQuickAccessSkeleton()
+                        Spacer(modifier = Modifier.height(32.dp))
+                        Box(modifier = Modifier.width(150.dp).height(24.dp).clip(RoundedCornerShape(4.dp)).shimmerEffect())
+                        Spacer(modifier = Modifier.height(16.dp))
+                        NeonSquareMediaSkeleton(count = 3)
+                    }
+                }
+            } else if (
+                quickAccessItems.isEmpty() && 
+                mixedRecommendations.isEmpty() && 
+                topTracks.isEmpty() && 
+                recentlyAdded.isEmpty() && 
+                viewModel.smartPlaylists.isEmpty() && 
+                customPlaylists.isEmpty()
+            ) {
+                item {
+                    Box(modifier = Modifier.fillParentMaxSize()) {
+                        NeonEmptyState(
+                            message = "No music found on your device",
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
                 }
             } else {
                 // 1. Filter Chips
@@ -420,48 +446,7 @@ fun HomeMediaItemCard(
                 isPlaying = false,
                 onClick = { onNavigateToPlaylist(item.uiModel.playlist.id.toLongOrNull() ?: -1L) },
                 modifier = modifier
-            )
-        }
-    }
-}
-
-@Composable
-fun HomeSkeleton() {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        // Quick Access Grid Skeleton
-        Spacer(modifier = Modifier.height(16.dp))
-        for (i in 0 until 3) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(8.dp)).shimmerEffect()
-                )
-                Box(
-                    modifier = Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(8.dp)).shimmerEffect()
-                )
-            }
-        }
-        
-        Spacer(modifier = Modifier.height(32.dp))
-        
-        // Carousel Skeleton
-        Box(modifier = Modifier.width(150.dp).height(24.dp).clip(RoundedCornerShape(4.dp)).shimmerEffect())
-        Spacer(modifier = Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            for (i in 0 until 3) {
-                Column {
-                    Box(modifier = Modifier.size(140.dp).clip(RoundedCornerShape(12.dp)).shimmerEffect())
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Box(modifier = Modifier.width(100.dp).height(16.dp).clip(RoundedCornerShape(4.dp)).shimmerEffect())
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Box(modifier = Modifier.width(60.dp).height(12.dp).clip(RoundedCornerShape(4.dp)).shimmerEffect())
-                }
-            }
-        }
-    }
-}
+// HomeSkeleton removed since it's replaced by Neon skeletons inline
 
 @Composable
 fun SectionHeader(title: String) {

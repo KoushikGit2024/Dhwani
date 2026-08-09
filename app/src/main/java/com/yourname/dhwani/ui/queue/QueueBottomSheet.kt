@@ -75,13 +75,14 @@ fun QueueBottomSheetContent(
         Text(
             text = "Playing Next",
             style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
         )
 
         if (currentQueue.isEmpty()) {
             DelayedVisibility(visible = true) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = "Queue is empty", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    com.yourname.dhwani.ui.components.NeonEmptyState(message = "Queue is empty")
                 }
             }
         } else {

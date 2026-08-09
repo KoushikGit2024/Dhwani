@@ -28,6 +28,12 @@ class SongActionViewModel @Inject constructor(
         }
     }
 
+    fun unregisterSong(songId: String) {
+        viewModelScope.launch {
+            songRepository.removeSongs(listOf(songId))
+        }
+    }
+
     fun toggleFavorite(songId: String) {
         viewModelScope.launch {
             analyticsRepository.toggleFavorite(songId)

@@ -117,6 +117,19 @@ fun SongOptionsBottomSheet(
 
                 item {
                     com.yourname.dhwani.ui.components.NeonActionListItem(
+                        headlineContent = { Text("Unregister from App") },
+                        supportingContent = { Text("Remove from database (will be re-scanned later)") },
+                        leadingContent = { Icon(Icons.Default.Delete, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            viewModel.unregisterSong(song.id)
+                            onDismissRequest()
+                            android.widget.Toast.makeText(context, "Song unregistered from app", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
+
+                item {
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Blacklist Song") },
                         supportingContent = { Text("Hide this song from the app entirely") },
                         leadingContent = { Icon(Icons.Default.Block, contentDescription = null) },
