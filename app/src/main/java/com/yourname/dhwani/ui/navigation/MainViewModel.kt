@@ -3,6 +3,7 @@ package com.yourname.dhwani.ui.navigation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yourname.dhwani.domain.playback.PlaybackRepository
+import com.yourname.dhwani.domain.playback.AudioVisualizerManager
 import com.yourname.dhwani.domain.repository.QueueRepository
 import com.yourname.dhwani.prefs.UserPreferences
 import androidx.datastore.core.DataStore
@@ -17,7 +18,9 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val playbackRepository: PlaybackRepository,
     private val queueRepository: QueueRepository,
-    private val dataStore: DataStore<UserPreferences>
+    private val dataStore: DataStore<UserPreferences>,
+    val audioVisualizerManager: AudioVisualizerManager,
+    val sleepTimerManager: com.yourname.dhwani.domain.playback.SleepTimerManager
 ) : ViewModel() {
     val avatarUri: StateFlow<String?> = dataStore.data
         .map { it.avatarUri }

@@ -90,7 +90,7 @@ fun ScanScreen(
                         ) {
                             if (isScanning && unlistedSongs.isEmpty()) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    CircularProgressIndicator()
+                                    com.yourname.dhwani.ui.components.NeonLoadingSpinner()
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text("Scanning device for new music...", style = MaterialTheme.typography.bodyMedium)
                                 }
@@ -117,7 +117,7 @@ fun ScanScreen(
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Checkbox(
+                                com.yourname.dhwani.ui.components.NeonCheckbox(
                                     checked = isSelected,
                                     onCheckedChange = { viewModel.toggleSelection(song.id) }
                                 )
@@ -145,7 +145,7 @@ fun ScanScreen(
                         if (isScanning && unlistedSongs.isNotEmpty()) {
                             item {
                                 Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator()
+                                    com.yourname.dhwani.ui.components.NeonLoadingSpinner()
                                 }
                             }
                         }
@@ -155,11 +155,35 @@ fun ScanScreen(
     }
 
     if (showConfirmDialog) {
-        AlertDialog(
+        com.yourname.dhwani.ui.components.NeonDialog(
             onDismissRequest = { showConfirmDialog = false },
-            title = { Text("Add Selected Songs") },
-            text = { Text("Are you sure you want to add ${selectedSongIds.size} songs to your Dhwani library?") },
-            confirmButton = {
+            title = "Add Selected Songs"
+        ) {
+            Text("Are you sure you want to add ${selectedSongIds.size} songs to your Dhwani library?")
+            Spacer(modifier = Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(
+                    onClick = {
+                        val count = selectedSongIds.size
+                        viewModel.blacklistSelectedSongs {
+                            showConfirmDialog = false
+                            android.widget.Toast.makeText(context, "Blacklisted $count songs", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    enabled = !isAdding
+                ) {
+                    Text("Blacklist", color = MaterialTheme.colorScheme.error)
+                }
+                TextButton(
+                    onClick = { showConfirmDialog = false },
+                    enabled = !isAdding
+                ) {
+                    Text("Cancel")
+                }
+                Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = {
                         val count = selectedSongIds.size
@@ -171,35 +195,13 @@ fun ScanScreen(
                     enabled = !isAdding
                 ) {
                     if (isAdding) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
+                        com.yourname.dhwani.ui.components.NeonLoadingSpinner(modifier = Modifier.size(24.dp))
                     } else {
                         Text("Add to Library")
                     }
                 }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(
-                        onClick = {
-                            val count = selectedSongIds.size
-                            viewModel.blacklistSelectedSongs {
-                                showConfirmDialog = false
-                                android.widget.Toast.makeText(context, "Blacklisted $count songs", android.widget.Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        enabled = !isAdding
-                    ) {
-                        Text("Blacklist", color = MaterialTheme.colorScheme.error)
-                    }
-                    TextButton(
-                        onClick = { showConfirmDialog = false },
-                        enabled = !isAdding
-                    ) {
-                        Text("Cancel")
-                    }
-                }
             }
-        )
+        }
     }
 }
 

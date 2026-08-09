@@ -25,6 +25,12 @@ class PlaybackService : MediaSessionService() {
     @Inject
     lateinit var analyticsRepository: AnalyticsRepository
 
+    @Inject
+    lateinit var audioVisualizerManager: com.yourname.dhwani.domain.playback.AudioVisualizerManager
+
+    @Inject
+    lateinit var sleepTimerManager: com.yourname.dhwani.domain.playback.SleepTimerManager
+
     private val serviceScope = CoroutineScope(Dispatchers.Main)
     
     // Analytics state
@@ -35,6 +41,12 @@ class PlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         Logger.d(Logger.Subsystem.PLAYBACK, "PlaybackService onCreate")
+        
+        sleepTimerManager.setTimerFinishedCallback {
+            if (::player.isInitialized) {
+                player.pause()
+            }
+        }
 
         val audioAttributes = AudioAttributes.Builder()
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -52,6 +64,9 @@ class PlaybackService : MediaSessionService() {
                 currentSongId = mediaItem?.mediaId
                 songStartTime = System.currentTimeMillis()
                 totalDurationPlayed = 0L
+                
+                // Attach visualizer to new audio session if needed
+                audioVisualizerManager.attach(player.audioSessionId)
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -140,6 +155,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         Logger.d(Logger.Subsystem.PLAYBACK, "PlaybackService onDestroy")
+        audioVisualizerManager.release()
         flushAnalytics(null)
         mediaSession?.run {
             player.release()

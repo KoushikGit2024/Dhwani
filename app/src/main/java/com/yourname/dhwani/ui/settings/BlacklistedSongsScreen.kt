@@ -41,7 +41,7 @@ fun BlacklistedSongsScreen(
     ) { innerPadding ->
         if (isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                com.yourname.dhwani.ui.components.NeonLoadingSpinner()
             }
         } else if (blacklistedSongs.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -61,7 +61,7 @@ fun BlacklistedSongsScreen(
                     items = blacklistedSongs,
                     key = { it.id }
                 ) { song ->
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text(song.title, maxLines = 1) },
                         supportingContent = { Text("${song.artist} • ${song.album}", maxLines = 1) },
                         leadingContent = {

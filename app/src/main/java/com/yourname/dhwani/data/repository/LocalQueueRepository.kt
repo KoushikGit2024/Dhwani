@@ -128,6 +128,22 @@ class LocalQueueRepository @Inject constructor(
         persistQueue()
     }
 
+    override fun addSongsToQueue(songs: List<Song>) {
+        if (songs.isEmpty()) return
+        val currentQueueList = _currentQueue.value.toMutableList()
+        val index = if (_currentSongIndex.value != -1) {
+            _currentSongIndex.value + 1 + userQueueCount
+        } else {
+            currentQueueList.size
+        }
+        val safeIndex = index.coerceIn(0, currentQueueList.size)
+        currentQueueList.addAll(safeIndex, songs)
+        _currentQueue.value = currentQueueList
+        userQueueCount += songs.size
+        _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.ItemsAdded(songs, safeIndex))
+        persistQueue()
+    }
+
     override fun removeFromQueue(index: Int) {
         val currentQueueList = _currentQueue.value.toMutableList()
         if (index in currentQueueList.indices) {

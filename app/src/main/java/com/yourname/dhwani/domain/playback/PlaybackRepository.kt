@@ -103,6 +103,12 @@ class PlaybackRepository(
                         val mediaItem = MediaItem.Builder().setMediaId(update.song.id).setUri(update.song.uri).build()
                         controller?.addMediaItem(update.index, mediaItem)
                     }
+                    is QueueUpdate.ItemsAdded -> {
+                        val mediaItems = update.songs.map { song ->
+                            MediaItem.Builder().setMediaId(song.id).setUri(song.uri).build()
+                        }
+                        controller?.addMediaItems(update.startIndex, mediaItems)
+                    }
                     is QueueUpdate.ItemRemoved -> controller?.removeMediaItem(update.index)
                     is QueueUpdate.ItemMoved -> controller?.moveMediaItem(update.from, update.to)
                     is QueueUpdate.UpdateUpcoming -> {

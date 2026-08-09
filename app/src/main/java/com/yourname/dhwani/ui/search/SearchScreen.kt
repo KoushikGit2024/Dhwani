@@ -69,13 +69,13 @@ fun SearchScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
+                    com.yourname.dhwani.ui.components.NeonTextField(
                         value = query,
                         onValueChange = { searchViewModel.onSearchQueryChanged(it) },
                         modifier = Modifier
                             .weight(1f)
                             .focusRequester(focusRequester),
-                        placeholder = { Text("What do you want to listen to?") },
+                        placeholder = "What do you want to listen to?",
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
@@ -84,14 +84,7 @@ fun SearchScreen(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(24.dp),
-                        singleLine = true,
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent
-                        )
+                        singleLine = true
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     IconButton(onClick = onOpenAccountMenu) {
@@ -218,7 +211,7 @@ fun SearchScreen(
                     is SearchUiState.Loading -> {
                         item {
                             Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator()
+                                com.yourname.dhwani.ui.components.NeonLoadingSpinner()
                             }
                         }
                     }

@@ -41,7 +41,7 @@ fun SongSelectionBottomSheet(
         }
     }
 
-    ModalBottomSheet(
+    com.yourname.dhwani.ui.components.NeonBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
@@ -76,13 +76,13 @@ fun SongSelectionBottomSheet(
                 }
             }
             
-            OutlinedTextField(
+            com.yourname.dhwani.ui.components.NeonTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text("Search songs...") },
+                placeholder = "Search songs...",
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
@@ -91,8 +91,7 @@ fun SongSelectionBottomSheet(
                         }
                     }
                 },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium
+                singleLine = true
             )
 
             LazyColumn(modifier = Modifier.weight(1f)) {
@@ -102,7 +101,7 @@ fun SongSelectionBottomSheet(
                 ) { index ->
                     val song = filteredSongs[index]
                     val isSelected = selectedSongs.contains(song)
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text(song.title) },
                         supportingContent = { Text("${song.artist} • ${song.album}") },
                         leadingContent = {
@@ -123,9 +122,7 @@ fun SongSelectionBottomSheet(
                                 selectedSongs.add(song)
                             }
                         },
-                        colors = ListItemDefaults.colors(
-                            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f) else MaterialTheme.colorScheme.surface
-                        )
+                        isActive = isSelected
                     )
                 }
             }

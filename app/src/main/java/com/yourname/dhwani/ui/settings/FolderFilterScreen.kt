@@ -40,7 +40,7 @@ fun FolderFilterScreen(
     ) { innerPadding ->
         if (folders.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                com.yourname.dhwani.ui.components.NeonLoadingSpinner()
             }
         } else {
             LazyColumn(
@@ -60,7 +60,7 @@ fun FolderFilterScreen(
                 items(folders) { folder ->
                     var expanded by remember { mutableStateOf(false) }
                     
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text(folder.name, fontWeight = FontWeight.SemiBold) },
                         supportingContent = { 
                             Text(

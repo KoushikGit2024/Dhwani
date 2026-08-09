@@ -61,6 +61,8 @@ fun SharedTransitionScope.MiniPlayer(
             onClick = onClick
         ) {
             Column {
+                val isPlaying = playbackState == PlaybackState.PLAYING || playbackState == PlaybackState.BUFFERING
+                
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -96,9 +98,6 @@ fun SharedTransitionScope.MiniPlayer(
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
-
-                    val isPlaying = playbackState == PlaybackState.PLAYING || playbackState == PlaybackState.BUFFERING
-                    
                     IconButton(onClick = onPlayPauseClick) {
                         Icon(
                             imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -116,13 +115,11 @@ fun SharedTransitionScope.MiniPlayer(
                     (currentPosition.toFloat() / currentSong.duration.toFloat()).coerceIn(0f, 1f)
                 } else 0f
                 
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(3.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                
+                NeonProgressBar(
+                    progress = progress,
+                    modifier = Modifier.padding(top = 8.dp),
+                    isActive = isPlaying
                 )
             }
         }

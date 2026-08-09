@@ -85,7 +85,7 @@ class AlbumDetailsViewModel @Inject constructor(
     fun addAlbumToQueue() {
         val currentQueue = _songs.value
         if (currentQueue.isNotEmpty()) {
-            currentQueue.forEach { queueRepository.addToQueue(it) }
+            queueRepository.addSongsToQueue(currentQueue)
         }
     }
 }

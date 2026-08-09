@@ -39,20 +39,25 @@ fun SongListTile(
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    NeonGlassCard(
         modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
             .semantics(mergeDescendants = true) {
                 contentDescription = "$title by $artist"
             }
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
-            )
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
+            ),
+        isActive = isPlaying,
+        cornerRadius = 20.dp,
+        padding = 12.dp
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
         ArtworkImage(
             data = artworkUri,
             modifier = Modifier.size(56.dp),
@@ -95,6 +100,7 @@ fun SongListTile(
                 contentDescription = "More options",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
         }
     }
 }

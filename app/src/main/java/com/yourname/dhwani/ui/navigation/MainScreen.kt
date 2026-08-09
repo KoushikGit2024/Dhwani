@@ -404,10 +404,10 @@ fun MainScreen(
             }
         }
         if (showAccountMenu) {
-            ModalBottomSheet(onDismissRequest = { showAccountMenu = false }) {
+            com.yourname.dhwani.ui.components.NeonBottomSheet(onDismissRequest = { showAccountMenu = false }) {
                 Column(modifier = Modifier.padding(bottom = 32.dp)) {
                     Text("Account & Settings", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Profile") },
                         leadingContent = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -415,7 +415,7 @@ fun MainScreen(
                             navController.navigate("profile")
                         }
                     )
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Analytics Dashboard") },
                         leadingContent = { Icon(Icons.Default.BarChart, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -423,7 +423,7 @@ fun MainScreen(
                             navController.navigate("analytics")
                         }
                     )
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Settings") },
                         leadingContent = { Icon(Icons.Default.Settings, contentDescription = null) },
                         modifier = Modifier.clickable {

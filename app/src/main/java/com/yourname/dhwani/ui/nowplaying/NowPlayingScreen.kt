@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material.icons.filled.Shuffle
@@ -81,6 +82,22 @@ fun SharedTransitionScope.NowPlayingScreen(
     val duration by viewModel.duration.collectAsStateWithLifecycle()
     val shuffleModeEnabled by viewModel.shuffleModeEnabled.collectAsStateWithLifecycle()
     val repeatMode by viewModel.repeatMode.collectAsStateWithLifecycle()
+    val fftData by viewModel.audioVisualizerManager.fftData.collectAsStateWithLifecycle()
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            viewModel.audioVisualizerManager.retry()
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            permissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+        }
+    }
 
     val currentSong = remember(currentSongIndex, currentQueue) {
         if (currentSongIndex in currentQueue.indices) currentQueue[currentSongIndex] else null
@@ -94,15 +111,37 @@ fun SharedTransitionScope.NowPlayingScreen(
     @OptIn(ExperimentalMaterial3Api::class)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
 
-    Box(
-        modifier = Modifier.fillMaxSize().systemBarsPadding()
-    ) {
-        com.yourname.dhwani.ui.components.AmbientBackground(
-            artworkUri = currentSong?.artworkUri
+    @OptIn(ExperimentalMaterial3Api::class)
+    var showSleepTimerSheet by rememberSaveable { mutableStateOf(false) }
+    @OptIn(ExperimentalMaterial3Api::class)
+    val sleepTimerSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+
+    val view = androidx.compose.ui.platform.LocalView.current
+    val hapticClick = { view.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK) }
+
+    val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
+    var dynamicColorScheme by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.material3.ColorScheme?>(null) }
+    
+    androidx.compose.runtime.LaunchedEffect(currentSong?.artworkUri, isSystemDark) {
+        dynamicColorScheme = com.yourname.dhwani.ui.theme.extractDynamicColorScheme(
+            context = context,
+            imageUri = currentSong?.artworkUri,
+            isDarkTheme = isSystemDark
         )
+    }
+
+    MaterialTheme(
+        colorScheme = dynamicColorScheme ?: MaterialTheme.colorScheme
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize().systemBarsPadding()
+        ) {
+            com.yourname.dhwani.ui.components.AmbientBackground(
+                artworkUri = currentSong?.artworkUri
+            )
         if (showQueueSheet) {
             @OptIn(ExperimentalMaterial3Api::class)
-            ModalBottomSheet(
+            com.yourname.dhwani.ui.components.NeonBottomSheet(
                 onDismissRequest = { showQueueSheet = false },
                 sheetState = sheetState
             ) {
@@ -112,6 +151,15 @@ fun SharedTransitionScope.NowPlayingScreen(
             }
         }
 
+            if (showSleepTimerSheet) {
+                @OptIn(ExperimentalMaterial3Api::class)
+                com.yourname.dhwani.ui.components.SleepTimerBottomSheet(
+                    onDismissRequest = { showSleepTimerSheet = false },
+                    sheetState = sleepTimerSheetState,
+                    onSetTimer = { mins -> viewModel.sleepTimerManager.startTimer(mins) }
+                )
+            }
+
         if (isLandscape) {
             NowPlayingLandscapeLayout(
                 currentSong = currentSong,
@@ -119,16 +167,18 @@ fun SharedTransitionScope.NowPlayingScreen(
                 currentPositionFlow = currentPositionFlow,
                 duration = duration,
                 onBackClick = onBackClick,
-                onPlayPauseClick = { viewModel.playPause() },
-                onNextClick = { viewModel.next() },
-                onPreviousClick = { viewModel.previous() },
+                onPlayPauseClick = { hapticClick(); viewModel.playPause() },
+                onNextClick = { hapticClick(); viewModel.next() },
+                onPreviousClick = { hapticClick(); viewModel.previous() },
                 onSeek = { viewModel.seekTo(it) },
-                onShuffleClick = { viewModel.toggleShuffle() },
-                onRepeatClick = { viewModel.toggleRepeat() },
+                onShuffleClick = { hapticClick(); viewModel.toggleShuffle() },
+                onRepeatClick = { hapticClick(); viewModel.toggleRepeat() },
                 shuffleModeEnabled = shuffleModeEnabled,
                 repeatMode = repeatMode,
-                onQueueClick = { showQueueSheet = true },
-                animatedVisibilityScope = animatedVisibilityScope
+                onQueueClick = { hapticClick(); showQueueSheet = true },
+                onSleepTimerClick = { hapticClick(); showSleepTimerSheet = true },
+                animatedVisibilityScope = animatedVisibilityScope,
+                fftData = fftData
             )
         } else {
             NowPlayingPortraitLayout(
@@ -137,19 +187,22 @@ fun SharedTransitionScope.NowPlayingScreen(
                 currentPositionFlow = currentPositionFlow,
                 duration = duration,
                 onBackClick = onBackClick,
-                onPlayPauseClick = { viewModel.playPause() },
-                onNextClick = { viewModel.next() },
-                onPreviousClick = { viewModel.previous() },
+                onPlayPauseClick = { hapticClick(); viewModel.playPause() },
+                onNextClick = { hapticClick(); viewModel.next() },
+                onPreviousClick = { hapticClick(); viewModel.previous() },
                 onSeek = { viewModel.seekTo(it) },
-                onShuffleClick = { viewModel.toggleShuffle() },
-                onRepeatClick = { viewModel.toggleRepeat() },
+                onShuffleClick = { hapticClick(); viewModel.toggleShuffle() },
+                onRepeatClick = { hapticClick(); viewModel.toggleRepeat() },
                 shuffleModeEnabled = shuffleModeEnabled,
                 repeatMode = repeatMode,
-                onQueueClick = { showQueueSheet = true },
-                animatedVisibilityScope = animatedVisibilityScope
+                onQueueClick = { hapticClick(); showQueueSheet = true },
+                onSleepTimerClick = { hapticClick(); showSleepTimerSheet = true },
+                animatedVisibilityScope = animatedVisibilityScope,
+                fftData = fftData
             )
         }
     }
+}
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
@@ -169,7 +222,9 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
     shuffleModeEnabled: Boolean,
     repeatMode: Int,
     onQueueClick: () -> Unit,
-    animatedVisibilityScope: AnimatedVisibilityScope
+    onSleepTimerClick: () -> Unit,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+    fftData: FloatArray
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -182,6 +237,9 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
                 }
             },
             actions = {
+                IconButton(onClick = onSleepTimerClick) {
+                    Icon(Icons.Default.Timer, contentDescription = "Sleep Timer", tint = MaterialTheme.colorScheme.onBackground)
+                }
                 IconButton(onClick = onQueueClick) {
                     Icon(Icons.Default.List, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)
                 }
@@ -215,7 +273,21 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (fftData.isNotEmpty()) {
+            com.yourname.dhwani.ui.components.NeonAudioVisualizer(
+                fftData = fftData,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp),
+                barColor = MaterialTheme.colorScheme.primary
+            )
+        } else {
+            Spacer(modifier = Modifier.height(100.dp))
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Middle: Metadata
         Column(
@@ -290,7 +362,9 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
     shuffleModeEnabled: Boolean,
     repeatMode: Int,
     onQueueClick: () -> Unit,
-    animatedVisibilityScope: AnimatedVisibilityScope
+    onSleepTimerClick: () -> Unit,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+    fftData: FloatArray
 ) {
     Row(modifier = Modifier.fillMaxSize()) {
         // Left: Artwork
@@ -330,8 +404,13 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
                 IconButton(onClick = onBackClick) {
                     Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                 }
-                IconButton(onClick = onQueueClick) {
-                    Icon(Icons.Default.List, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)
+                Row {
+                    IconButton(onClick = onSleepTimerClick) {
+                        Icon(Icons.Default.Timer, contentDescription = "Sleep Timer", tint = MaterialTheme.colorScheme.onBackground)
+                    }
+                    IconButton(onClick = onQueueClick) {
+                        Icon(Icons.Default.List, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)
+                    }
                 }
             }
 
@@ -418,24 +497,35 @@ private fun PlaybackControlsSection(
         // Use derived state for display progress to prevent jitter
         val displayProgress = if (isDragging) dragProgress else currentProgress
 
-        Slider(
-            value = displayProgress,
-            onValueChange = { 
-                isDragging = true
-                dragProgress = it 
-            },
-            onValueChangeFinished = {
-                isDragging = false
-                val newPosition = (dragProgress * safeDuration).toLong()
-                onSeek(newPosition)
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = SliderDefaults.colors(
-                thumbColor = MaterialTheme.colorScheme.primary,
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
+        Box(
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            val isPlaying = playbackState == PlaybackState.PLAYING || playbackState == PlaybackState.BUFFERING
+            com.yourname.dhwani.ui.components.NeonProgressBar(
+                progress = displayProgress,
+                isActive = isPlaying,
+                height = 4.dp
             )
-        )
+            Slider(
+                value = displayProgress,
+                onValueChange = { 
+                    isDragging = true
+                    dragProgress = it 
+                },
+                onValueChangeFinished = {
+                    isDragging = false
+                    val newPosition = (dragProgress * safeDuration).toLong()
+                    onSeek(newPosition)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.primary, // Keep the thumb visible
+                    activeTrackColor = Color.Transparent,           // Hide the standard track
+                    inactiveTrackColor = Color.Transparent
+                )
+            )
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),

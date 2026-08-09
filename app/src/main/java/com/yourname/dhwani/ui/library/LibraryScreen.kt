@@ -272,7 +272,7 @@ fun LibraryScreen(
         
         val contextMenuSong by viewModel.contextMenuSong.collectAsStateWithLifecycle()
         if (contextMenuSong != null) {
-            ModalBottomSheet(
+            com.yourname.dhwani.ui.components.NeonBottomSheet(
                 onDismissRequest = { viewModel.closeContextMenu() },
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ) {
@@ -285,7 +285,7 @@ fun LibraryScreen(
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     HorizontalDivider()
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Play Next") },
                         leadingContent = { Icon(Icons.Default.SkipNext, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -293,7 +293,7 @@ fun LibraryScreen(
                             viewModel.closeContextMenu()
                         }
                     )
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Add to Queue") },
                         leadingContent = { Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -301,7 +301,7 @@ fun LibraryScreen(
                             viewModel.closeContextMenu()
                         }
                     )
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Add to Playlist") },
                         leadingContent = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -312,7 +312,7 @@ fun LibraryScreen(
                             viewModel.closeContextMenu()
                         }
                     )
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Blacklist Song") },
                         leadingContent = { Icon(Icons.Default.Block, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -357,7 +357,7 @@ fun LibraryScreen(
 @Composable
 fun LibraryLoadingState() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        com.yourname.dhwani.ui.components.NeonLoadingSpinner()
     }
 }
 
@@ -368,7 +368,7 @@ fun SortBottomSheet(
     onSortSelected: (SortOrder) -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    com.yourname.dhwani.ui.components.NeonBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

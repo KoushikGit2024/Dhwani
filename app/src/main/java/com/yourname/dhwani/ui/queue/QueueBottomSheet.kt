@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -128,6 +129,10 @@ fun QueueBottomSheetContent(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .clip(RoundedCornerShape(12.dp))
+                                    .graphicsLayer {
+                                        val offset = try { dismissState.requireOffset() } catch (e: Exception) { 0f }
+                                        alpha = if (kotlin.math.abs(offset) > 1f) 1f else 0f
+                                    }
                                     .background(MaterialTheme.colorScheme.errorContainer)
                                     .padding(horizontal = 16.dp),
                                 contentAlignment = Alignment.CenterEnd
@@ -173,15 +178,14 @@ fun QueueItem(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
 ) {
-    val backgroundColor = if (isPlaying) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-    val contentColor = if (isPlaying) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-
-    Card(
+    val contentColor = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    com.yourname.dhwani.ui.components.NeonGlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = backgroundColor),
-        shape = RoundedCornerShape(12.dp)
+        isActive = isPlaying,
+        cornerRadius = 16.dp,
+        padding = 8.dp
     ) {
         Row(
             modifier = Modifier

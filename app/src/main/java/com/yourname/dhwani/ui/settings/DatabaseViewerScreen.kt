@@ -117,7 +117,7 @@ fun DatabaseViewerScreen(
         ) {
             if (tables.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    com.yourname.dhwani.ui.components.NeonLoadingSpinner()
                 }
             } else {
                 ScrollableTabRow(
@@ -144,15 +144,13 @@ fun DatabaseViewerScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
+                com.yourname.dhwani.ui.components.NeonTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search in ${tables.getOrNull(selectedTabIndex) ?: "table"}...") },
+                    placeholder = "Search in ${tables.getOrNull(selectedTabIndex) ?: "table"}...",
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
-                    singleLine = true,
-                    shape = RoundedCornerShape(24.dp),
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {

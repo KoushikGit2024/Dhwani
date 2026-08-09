@@ -25,7 +25,7 @@ fun PlaylistPickerBottomSheet(
 ) {
     val allPlaylists by viewModel.allPlaylists.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    ModalBottomSheet(
+    com.yourname.dhwani.ui.components.NeonBottomSheet(
         onDismissRequest = onDismissRequest
     ) {
         Column(
@@ -52,7 +52,7 @@ fun PlaylistPickerBottomSheet(
                         key = { index -> allPlaylists[index].id }
                     ) { index ->
                         val playlist = allPlaylists[index]
-                        ListItem(
+                        com.yourname.dhwani.ui.components.NeonActionListItem(
                             headlineContent = { Text(playlist.name) },
                             leadingContent = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
                             modifier = Modifier.clickable {

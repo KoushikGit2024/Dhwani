@@ -440,39 +440,40 @@ fun EditPlaylistDetailsDialog(
     var name by remember { mutableStateOf(initialName) }
     var description by remember { mutableStateOf(initialDescription) }
 
-    AlertDialog(
+    com.yourname.dhwani.ui.components.NeonDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit Details") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Name") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = { Text("Description") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 3
-                )
+        title = "Edit Details"
+    ) {
+        com.yourname.dhwani.ui.components.NeonTextField(
+            value = name,
+            onValueChange = { name = it },
+            placeholder = "Name",
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        com.yourname.dhwani.ui.components.NeonTextField(
+            value = description,
+            onValueChange = { description = it },
+            placeholder = "Description",
+            singleLine = false,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
             }
-        },
-        confirmButton = {
-            TextButton(
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
                 onClick = { onConfirm(name, description) },
                 enabled = name.isNotBlank()
             ) {
                 Text("Save")
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
         }
-    )
+    }
 }

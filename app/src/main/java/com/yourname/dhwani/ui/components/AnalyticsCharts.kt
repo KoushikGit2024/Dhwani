@@ -31,18 +31,9 @@ fun StatGlassCard(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-                    )
-                )
-            )
-            .padding(20.dp),
+    NeonGlassCard(
+        modifier = modifier,
+        isActive = false, // Charts are always "inactive" neon style (subtle glow)
         content = content
     )
 }

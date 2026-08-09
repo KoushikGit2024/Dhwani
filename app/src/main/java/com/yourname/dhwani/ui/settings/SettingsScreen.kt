@@ -101,7 +101,7 @@ fun SettingsScreen(
                 SettingsHeader("Appearance")
             }
             item {
-                ListItem(
+                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("Color Theme") },
                     supportingContent = { Text(appPalette.displayName()) },
                     leadingContent = { Icon(Icons.Filled.Palette, contentDescription = null) },
@@ -123,7 +123,7 @@ fun SettingsScreen(
                 }
             }
             item {
-                ListItem(
+                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("Dark Mode") },
                     supportingContent = { Text(appDarkMode.displayName()) },
                     leadingContent = { Icon(Icons.Filled.BrightnessMedium, contentDescription = null) },
@@ -150,7 +150,7 @@ fun SettingsScreen(
                 SettingsHeader("Audio")
             }
             item {
-                ListItem(
+                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("System Equalizer") },
                     supportingContent = { Text("Open device audio effects panel") },
                     leadingContent = { Icon(Icons.Filled.Equalizer, contentDescription = null) },
@@ -173,7 +173,7 @@ fun SettingsScreen(
                 SettingsHeader("Library")
             }
             item {
-                ListItem(
+                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("Library Folders") },
                     supportingContent = { Text("Include or exclude specific folders") },
                     leadingContent = { Icon(Icons.Default.Folder, contentDescription = null) },
@@ -181,7 +181,7 @@ fun SettingsScreen(
                 )
             }
             item {
-                ListItem(
+                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("App Permissions") },
                     supportingContent = { Text("Manage storage and audio permissions") },
                     leadingContent = { Icon(Icons.Filled.Settings, contentDescription = null) },
@@ -199,14 +199,17 @@ fun SettingsScreen(
                 SettingsHeader("Library Maintenance")
             }
             item {
-                ListItem(
+                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("Scan for Dead Links") },
                     supportingContent = { Text("Find and remove missing files from database") },
                     leadingContent = { Icon(Icons.Filled.Search, contentDescription = null) },
                     modifier = Modifier.clickable { viewModel.scanForMissingFiles() }
                 )
                 if (isScanning) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                    com.yourname.dhwani.ui.components.NeonProgressBar(
+                        isIndeterminate = true,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                    )
                 }
             }
 
@@ -215,7 +218,7 @@ fun SettingsScreen(
                 SettingsHeader("Danger Zone", color = MaterialTheme.colorScheme.error)
             }
             item {
-                ListItem(
+                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("Database Viewer & Export") },
                     supportingContent = { Text("View collections and export library") },
                     leadingContent = { Icon(Icons.Filled.Save, contentDescription = null) },
@@ -223,7 +226,7 @@ fun SettingsScreen(
                 )
             }
             item {
-                ListItem(
+                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("Flush Library", color = MaterialTheme.colorScheme.error) },
                     supportingContent = { Text("Delete all songs from Dhwani database") },
                     leadingContent = { Icon(Icons.Filled.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
@@ -239,41 +242,57 @@ fun SettingsScreen(
 
     // 2-Step Confirmation Dialog for Cleanup
     if (showMissingConfirmation1) {
-        AlertDialog(
+        com.yourname.dhwani.ui.components.NeonDialog(
             onDismissRequest = { 
                 showMissingConfirmation1 = false 
                 viewModel.clearMissingFilesList()
             },
-            title = { Text("Missing Files Found") },
-            text = { Text("Found ${missingSongs.size} missing songs. Do you want to proceed with removal?") },
-            confirmButton = {
-                Button(onClick = { 
-                    showMissingConfirmation1 = false
-                    showMissingConfirmation2 = true 
-                }) {
-                    Text("Proceed")
-                }
-            },
-            dismissButton = {
+            title = "Missing Files Found"
+        ) {
+            Text("Found ${missingSongs.size} missing songs. Do you want to proceed with removal?")
+            Spacer(modifier = Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
                 TextButton(onClick = { 
                     showMissingConfirmation1 = false 
                     viewModel.clearMissingFilesList()
                 }) {
                     Text("Cancel")
                 }
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(onClick = { 
+                    showMissingConfirmation1 = false
+                    showMissingConfirmation2 = true 
+                }) {
+                    Text("Proceed")
+                }
             }
-        )
+        }
     }
 
     if (showMissingConfirmation2) {
-        AlertDialog(
+        com.yourname.dhwani.ui.components.NeonDialog(
             onDismissRequest = { 
                 showMissingConfirmation2 = false 
                 viewModel.clearMissingFilesList()
             },
-            title = { Text("Final Confirmation") },
-            text = { Text("This will permanently remove ${missingSongs.size} entries from your Dhwani library (the actual files will not be affected). Are you absolutely sure?") },
-            confirmButton = {
+            title = "Final Confirmation"
+        ) {
+            Text("This will permanently remove ${missingSongs.size} entries from your Dhwani library (the actual files will not be affected). Are you absolutely sure?")
+            Spacer(modifier = Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = { 
+                    showMissingConfirmation2 = false 
+                    viewModel.clearMissingFilesList()
+                }) {
+                    Text("Cancel")
+                }
+                Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = {
                         viewModel.removeMissingFiles()
@@ -283,24 +302,25 @@ fun SettingsScreen(
                 ) {
                     Text("Remove")
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { 
-                    showMissingConfirmation2 = false 
-                    viewModel.clearMissingFilesList()
-                }) {
-                    Text("Cancel")
-                }
             }
-        )
+        }
     }
 
     if (showFlushDialog) {
-        AlertDialog(
+        com.yourname.dhwani.ui.components.NeonDialog(
             onDismissRequest = { showFlushDialog = false },
-            title = { Text("Flush Library?") },
-            text = { Text("This will wipe all indexed songs. Are you sure?") },
-            confirmButton = {
+            title = "Flush Library?"
+        ) {
+            Text("This will wipe all indexed songs. Are you sure?")
+            Spacer(modifier = Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = { showFlushDialog = false }) {
+                    Text("Cancel")
+                }
+                Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = {
                         viewModel.flushLibrary()
@@ -310,13 +330,8 @@ fun SettingsScreen(
                 ) {
                     Text("Flush")
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { showFlushDialog = false }) {
-                    Text("Cancel")
-                }
             }
-        )
+        }
     }
 }
 

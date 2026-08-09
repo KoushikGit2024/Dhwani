@@ -95,8 +95,8 @@ class PlaylistDetailsViewModel @Inject constructor(
 
     fun addToQueue() {
         val currentQueue = playlistSongs.value
-        currentQueue.forEach { song ->
-            queueRepository.addToQueue(song)
+        if (currentQueue.isNotEmpty()) {
+            queueRepository.addSongsToQueue(currentQueue)
         }
     }
 

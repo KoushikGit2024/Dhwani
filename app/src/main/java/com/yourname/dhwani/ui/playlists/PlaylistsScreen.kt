@@ -153,20 +153,15 @@ fun PlaylistsScreen(
             }
 
             // Search Bar
-            OutlinedTextField(
+            com.yourname.dhwani.ui.components.NeonTextField(
                 value = searchQuery,
                 onValueChange = { viewModel.updateSearchQuery(it) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text("Search playlists...") },
+                placeholder = "Search playlists...",
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                singleLine = true
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -251,13 +246,19 @@ fun PlaylistListItem(
     onDelete: () -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Row(
+    com.yourname.dhwani.ui.components.NeonGlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clickable { onClick() },
+        isActive = false,
+        cornerRadius = 16.dp,
+        padding = 12.dp
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
         // Artwork logic
         PlaylistArtworkImage(
             artworks = uiModel.artworkUris,
@@ -325,6 +326,7 @@ fun PlaylistListItem(
                     leadingIcon = { Icon(androidx.compose.material.icons.Icons.Filled.Delete, contentDescription = null) }
                 )
             }
+            }
         }
     }
 }
@@ -334,13 +336,19 @@ fun FavoritePlaylistListItem(
     playlist: PlaylistEntity,
     onClick: () -> Unit = {}
 ) {
-    Row(
+    com.yourname.dhwani.ui.components.NeonGlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clickable { onClick() },
+        isActive = true, // Favorites playlist is always active/glowing!
+        cornerRadius = 16.dp,
+        padding = 12.dp
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
         val colorInt = try { android.graphics.Color.parseColor(playlist.color) } catch (e: Exception) { android.graphics.Color.DKGRAY }
         
         Box(
@@ -382,6 +390,7 @@ fun FavoritePlaylistListItem(
                 overflow = TextOverflow.Ellipsis
             )
         }
+        }
     }
 }
 
@@ -395,47 +404,50 @@ fun CreatePlaylistDialog(
     var selectedSongs by remember { mutableStateOf<List<com.yourname.dhwani.domain.model.Song>>(emptyList()) }
     var showSongSelection by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    com.yourname.dhwani.ui.components.NeonDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Create New Playlist") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Playlist Name") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = { Text("Description (Optional)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedButton(
-                    onClick = { showSongSelection = true },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(if (selectedSongs.isEmpty()) "Add Songs" else "Add Songs (${selectedSongs.size} selected)")
-                }
+        title = "Create New Playlist"
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            com.yourname.dhwani.ui.components.NeonTextField(
+                value = name,
+                onValueChange = { name = it },
+                placeholder = "Playlist Name",
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            com.yourname.dhwani.ui.components.NeonTextField(
+                value = description,
+                onValueChange = { description = it },
+                placeholder = "Description (Optional)",
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedButton(
+                onClick = { showSongSelection = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (selectedSongs.isEmpty()) "Add Songs" else "Add Songs (${selectedSongs.size} selected)")
             }
-        },
-        confirmButton = {
+        }
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+            Spacer(modifier = Modifier.width(8.dp))
             Button(
                 onClick = { onCreate(name.trim(), description.trim(), selectedSongs.map { it.id }) },
                 enabled = name.isNotBlank()
             ) {
                 Text("Create")
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
         }
-    )
+    }
 
     if (showSongSelection) {
         com.yourname.dhwani.ui.components.SongSelectionBottomSheet(
@@ -474,14 +486,14 @@ fun SmartPlaylistCard(
         else -> Icons.Filled.AccountCircle
     }
 
-    Box(
+    com.yourname.dhwani.ui.components.NeonGlassCard(
         modifier = Modifier
             .width(140.dp)
             .height(140.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(gradient)
-            .clickable { onClick() }
-            .padding(16.dp)
+            .clickable { onClick() },
+        isActive = false, // Not actively playing, but has the glass look
+        cornerRadius = 16.dp,
+        padding = 16.dp
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -490,7 +502,7 @@ fun SmartPlaylistCard(
             Icon(
                 imageVector = iconVector,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
+                tint = baseColor, // Use the smart playlist color for the icon instead of white
                 modifier = Modifier.size(36.dp)
             )
             

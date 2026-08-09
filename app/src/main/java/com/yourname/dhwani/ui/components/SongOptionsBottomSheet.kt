@@ -28,7 +28,7 @@ fun SongOptionsBottomSheet(
     val isFavorite by viewModel.checkIsFavorite(song.id).collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    ModalBottomSheet(
+    com.yourname.dhwani.ui.components.NeonBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
@@ -67,7 +67,7 @@ fun SongOptionsBottomSheet(
             // Actions
             LazyColumn {
                 item {
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Play Next") },
                         leadingContent = { Icon(Icons.Default.PlaylistPlay, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -79,7 +79,7 @@ fun SongOptionsBottomSheet(
                 }
                 
                 item {
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Add to Queue") },
                         leadingContent = { Icon(Icons.Default.QueueMusic, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -91,7 +91,7 @@ fun SongOptionsBottomSheet(
                 }
 
                 item {
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Add to Playlist") },
                         leadingContent = { Icon(Icons.Default.PlaylistAdd, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -103,7 +103,7 @@ fun SongOptionsBottomSheet(
                 
                 if (currentPlaylistId != null && currentPlaylistId > 0) {
                     item {
-                        ListItem(
+                        com.yourname.dhwani.ui.components.NeonActionListItem(
                             headlineContent = { Text("Remove from this Playlist") },
                             leadingContent = { Icon(Icons.Default.RemoveCircleOutline, contentDescription = null) },
                             modifier = Modifier.clickable {
@@ -116,7 +116,7 @@ fun SongOptionsBottomSheet(
                 }
 
                 item {
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Blacklist Song") },
                         supportingContent = { Text("Hide this song from the app entirely") },
                         leadingContent = { Icon(Icons.Default.Block, contentDescription = null) },
@@ -129,7 +129,7 @@ fun SongOptionsBottomSheet(
                 }
 
                 item {
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { 
                             Text(if (isFavorite) "Remove from Favorites" else "Add to Favorites") 
                         },
@@ -150,7 +150,7 @@ fun SongOptionsBottomSheet(
                 }
 
                 item {
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Go to Album") },
                         leadingContent = { Icon(Icons.Default.Album, contentDescription = null) },
                         modifier = Modifier.clickable {
@@ -161,7 +161,7 @@ fun SongOptionsBottomSheet(
                 }
 
                 item {
-                    ListItem(
+                    com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Go to Artist") },
                         leadingContent = { Icon(Icons.Default.Person, contentDescription = null) },
                         modifier = Modifier.clickable {

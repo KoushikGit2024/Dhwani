@@ -94,19 +94,19 @@ fun EditProfileScreen(
                 .padding(horizontal = 24.dp)
         ) {
             Spacer(modifier = Modifier.height(16.dp))
-            OutlinedTextField(
+            com.yourname.dhwani.ui.components.NeonTextField(
                 value = editNameValue,
                 onValueChange = { editNameValue = it },
-                label = { Text("Username") },
+                placeholder = "Username",
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(16.dp))
-            OutlinedTextField(
+            com.yourname.dhwani.ui.components.NeonTextField(
                 value = editBioValue,
                 onValueChange = { editBioValue = it },
-                label = { Text("Bio") },
-                maxLines = 3,
+                placeholder = "Bio",
+                singleLine = false,
                 modifier = Modifier.fillMaxWidth()
             )
 
