@@ -128,6 +128,8 @@ fun MainScreen(
                             playbackState = playbackState,
                             currentPositionFlow = currentPositionFlow,
                             onPlayPauseClick = { viewModel.playPause() },
+                            onNextClick = { viewModel.next() },
+                            onPreviousClick = { viewModel.previous() },
                             onClick = { navController.navigate("now_playing") },
                             animatedVisibilityScope = this
                         )

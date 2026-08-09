@@ -30,7 +30,7 @@ fun NeonDialog(
     ) {
         NeonGlassCard(
             modifier = modifier.fillMaxWidth(),
-            isActive = true, // Dialogs demand attention, so they glow
+            isActive = false, // Turned off to reduce lag
             cornerRadius = 24.dp,
             padding = 0.dp // Custom padding inside
         ) {

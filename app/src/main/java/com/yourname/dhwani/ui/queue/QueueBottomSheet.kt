@@ -75,7 +75,7 @@ fun QueueBottomSheetContent(
         Text(
             text = "Playing Next",
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
         )
 
         if (currentQueue.isEmpty()) {

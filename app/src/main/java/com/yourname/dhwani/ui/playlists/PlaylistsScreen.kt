@@ -341,7 +341,7 @@ fun FavoritePlaylistListItem(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clickable { onClick() },
-        isActive = true, // Favorites playlist is always active/glowing!
+        isActive = false, // Turned off to reduce lag
         cornerRadius = 16.dp,
         padding = 12.dp
     ) {
@@ -365,7 +365,7 @@ fun FavoritePlaylistListItem(
             Icon(
                 imageVector = Icons.Filled.Favorite,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
+                tint = Color.White,
                 modifier = Modifier.size(32.dp)
             )
         }
@@ -510,7 +510,7 @@ fun SmartPlaylistCard(
                 text = playlist.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )

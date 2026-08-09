@@ -28,7 +28,7 @@ fun NeonBottomSheet(
     ) {
         NeonGlassCard(
             modifier = Modifier,
-            isActive = true, // Bottom sheets glow
+            isActive = false, // Turned off to reduce lag
             cornerRadius = 32.dp, // Very round top corners
             padding = 0.dp
         ) {

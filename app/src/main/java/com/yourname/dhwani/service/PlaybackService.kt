@@ -69,6 +69,10 @@ class PlaybackService : MediaSessionService() {
                 audioVisualizerManager.attach(player.audioSessionId)
             }
 
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                audioVisualizerManager.attach(audioSessionId)
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (isPlaying) {
                     songStartTime = System.currentTimeMillis()

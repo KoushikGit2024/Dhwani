@@ -2,6 +2,7 @@ package com.yourname.dhwani.ui.nowplaying
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -52,8 +54,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -115,6 +121,8 @@ fun SharedTransitionScope.NowPlayingScreen(
     var showSleepTimerSheet by rememberSaveable { mutableStateOf(false) }
     @OptIn(ExperimentalMaterial3Api::class)
     val sleepTimerSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    
+    val timeLeftMillis by viewModel.sleepTimerManager.timeLeftMillis.collectAsStateWithLifecycle()
 
     val view = androidx.compose.ui.platform.LocalView.current
     val hapticClick = { view.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK) }
@@ -177,6 +185,7 @@ fun SharedTransitionScope.NowPlayingScreen(
                 repeatMode = repeatMode,
                 onQueueClick = { hapticClick(); showQueueSheet = true },
                 onSleepTimerClick = { hapticClick(); showSleepTimerSheet = true },
+                timeLeftMillis = timeLeftMillis,
                 animatedVisibilityScope = animatedVisibilityScope,
                 fftData = fftData
             )
@@ -197,6 +206,7 @@ fun SharedTransitionScope.NowPlayingScreen(
                 repeatMode = repeatMode,
                 onQueueClick = { hapticClick(); showQueueSheet = true },
                 onSleepTimerClick = { hapticClick(); showSleepTimerSheet = true },
+                timeLeftMillis = timeLeftMillis,
                 animatedVisibilityScope = animatedVisibilityScope,
                 fftData = fftData
             )
@@ -223,6 +233,7 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
     repeatMode: Int,
     onQueueClick: () -> Unit,
     onSleepTimerClick: () -> Unit,
+    timeLeftMillis: Long?,
     animatedVisibilityScope: AnimatedVisibilityScope,
     fftData: FloatArray
 ) {
@@ -237,8 +248,25 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
                 }
             },
             actions = {
-                IconButton(onClick = onSleepTimerClick) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onSleepTimerClick() }
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                ) {
                     Icon(Icons.Default.Timer, contentDescription = "Sleep Timer", tint = MaterialTheme.colorScheme.onBackground)
+                    if (timeLeftMillis != null) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        val minutes = (timeLeftMillis / 1000) / 60
+                        val seconds = (timeLeftMillis / 1000) % 60
+                        Text(
+                            text = String.format("%02d:%02d", minutes, seconds),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
                 IconButton(onClick = onQueueClick) {
                     Icon(Icons.Default.List, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)
@@ -363,6 +391,7 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
     repeatMode: Int,
     onQueueClick: () -> Unit,
     onSleepTimerClick: () -> Unit,
+    timeLeftMillis: Long?,
     animatedVisibilityScope: AnimatedVisibilityScope,
     fftData: FloatArray
 ) {
@@ -405,8 +434,25 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
                     Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                 }
                 Row {
-                    IconButton(onClick = onSleepTimerClick) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable { onSleepTimerClick() }
+                            .padding(horizontal = 8.dp, vertical = 8.dp)
+                    ) {
                         Icon(Icons.Default.Timer, contentDescription = "Sleep Timer", tint = MaterialTheme.colorScheme.onBackground)
+                        if (timeLeftMillis != null) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            val minutes = (timeLeftMillis / 1000) / 60
+                            val seconds = (timeLeftMillis / 1000) % 60
+                            Text(
+                                text = String.format("%02d:%02d", minutes, seconds),
+                                color = MaterialTheme.colorScheme.onBackground,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                     IconButton(onClick = onQueueClick) {
                         Icon(Icons.Default.List, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)

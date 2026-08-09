@@ -402,7 +402,7 @@ fun HomeMediaItemCard(
             }
             SquareMediaCard(
                 title = item.playlist.name,
-                subtitle = "Smart Playlist",
+                subtitle = item.playlist.description.ifEmpty { "Smart Playlist" },
                 artworkUris = emptyList(),
                 icon = icon,
                 iconTint = Color.White,
