@@ -78,16 +78,13 @@ fun AnalyticsScreen(
                 .fillMaxSize()
                 .background(brush = gradientBrush)
         ) {
-            LazyColumn(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(32.dp),
-                contentPadding = PaddingValues(bottom = 32.dp)
+                    .padding(horizontal = 16.dp)
             ) {
-                item {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(bottom = 32.dp)) {
                     TimeRangeSelector(
                         selectedRange = uiState.selectedTimeRange,
                         onRangeSelected = { viewModel.setTimeRange(it) }
@@ -99,9 +96,24 @@ fun AnalyticsScreen(
                         onOffsetChange = { viewModel.setTimeOffset(it) }
                     )
                 }
-            }
 
-            item {
+                androidx.compose.animation.Crossfade(targetState = uiState.isLoading, label = "analytics_crossfade") { loading ->
+                    if (loading) {
+                        Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                com.yourname.dhwani.ui.components.NeonSquareMediaSkeleton(count = 2, modifier = Modifier.weight(1f))
+                            }
+                            Box(modifier = Modifier.fillMaxWidth().height(250.dp), contentAlignment = Alignment.Center) {
+                                com.yourname.dhwani.ui.components.NeonLoadingSpinner()
+                            }
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(32.dp),
+                            contentPadding = PaddingValues(bottom = 32.dp)
+                        ) {
+                            item {
                 SummaryCards(
                     totalTimeMs = uiState.totalTimeListenedMs,
                     totalSongs = uiState.totalSongsPlayed
@@ -163,7 +175,10 @@ fun AnalyticsScreen(
                 SectionHeader("Most Skipped Albums", "Albums you tend to pass on")
                 AlbumStatList(albums = uiState.mostSkippedAlbums, showSkips = true)
             }
-        }
+                        }
+                    }
+                }
+            }
         }
     }
 }

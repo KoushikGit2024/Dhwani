@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -19,9 +20,28 @@ class MainViewModel @Inject constructor(
     private val playbackRepository: PlaybackRepository,
     private val queueRepository: QueueRepository,
     private val dataStore: DataStore<UserPreferences>,
+    private val settingsRepository: com.yourname.dhwani.domain.repository.SettingsRepository,
     val audioVisualizerManager: AudioVisualizerManager,
     val sleepTimerManager: com.yourname.dhwani.domain.playback.SleepTimerManager
 ) : ViewModel() {
+    companion object {
+        const val CURRENT_TOUR_VERSION = 2
+    }
+
+    val shouldShowTour: StateFlow<Boolean> = settingsRepository.lastTourVersionCode
+        .map { it < CURRENT_TOUR_VERSION }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            initialValue = false
+        )
+
+    fun completeTour() {
+        viewModelScope.launch {
+            settingsRepository.setLastTourVersionCode(CURRENT_TOUR_VERSION)
+        }
+    }
+
     val avatarUri: StateFlow<String?> = dataStore.data
         .map { it.avatarUri }
         .stateIn(

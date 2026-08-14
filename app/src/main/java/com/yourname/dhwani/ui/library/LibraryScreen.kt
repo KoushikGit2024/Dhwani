@@ -172,20 +172,31 @@ fun LibraryScreen(
                 .padding(innerPadding)
         ) {
             val refreshState = pagedSongs.loadState.refresh
+            
+            val uiState = when {
+                refreshState is LoadState.Loading -> 0
+                refreshState is LoadState.Error -> 1
+                refreshState is LoadState.NotLoading && pagedSongs.itemCount == 0 -> 2
+                else -> 3
+            }
 
-            when {
-                refreshState is LoadState.Loading -> {
-                    LibraryLoadingState()
-                }
-                refreshState is LoadState.Error -> {
-                    LibraryErrorState(onRetry = { pagedSongs.retry() })
-                }
-                refreshState is LoadState.NotLoading && pagedSongs.itemCount == 0 -> {
-                    DelayedVisibility(visible = true) {
-                        LibraryEmptyState()
+            androidx.compose.animation.Crossfade(targetState = uiState, label = "library_crossfade") { state ->
+                when (state) {
+                    0 -> {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            Spacer(Modifier.height(56.dp))
+                            com.yourname.dhwani.ui.components.NeonListSkeleton(count = 8)
+                        }
                     }
-                }
-                else -> {
+                    1 -> {
+                        LibraryErrorState(onRetry = { pagedSongs.retry() })
+                    }
+                    2 -> {
+                        DelayedVisibility(visible = true) {
+                            LibraryEmptyState()
+                        }
+                    }
+                    3 -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(bottom = 120.dp) // Space for taller mini player
@@ -264,6 +275,7 @@ fun LibraryScreen(
                                         .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f) else Color.Transparent)
                                 )
                             }
+                        }
                         }
                     }
                 }

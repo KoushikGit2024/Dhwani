@@ -26,6 +26,7 @@ import com.yourname.dhwani.domain.model.Playlist
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
 
 sealed class HomeMediaItem {
     data class SongItem(val song: Song) : HomeMediaItem()
@@ -138,8 +139,14 @@ class HomeViewModel @Inject constructor(
     val currentQueue = queueRepository.currentQueue
     val currentSongIndex = queueRepository.currentSongIndex
 
-    val isLoading = combine(recentlyAdded, topTracks, customPlaylists) { _, _, _ ->
-        false
+    val isLoading = combine(
+        recentlyAdded, topTracks, customPlaylists,
+        kotlinx.coroutines.flow.flow<Boolean> {
+            kotlinx.coroutines.delay(250) // Artificial delay to prevent flash
+            emit(true)
+        }.onStart { emit(false) }
+    ) { _, _, _, delayFinished ->
+        !delayFinished
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

@@ -295,14 +295,16 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
             val configuration = LocalConfiguration.current
             val artworkSize = (configuration.screenWidthDp * 0.65).dp
             
-            ArtworkImage(
-                data = currentSong?.artworkUri,
-                modifier = Modifier.size(artworkSize).sharedElement(
-                    state = rememberSharedContentState(key = "album_art_${currentSong?.id}"),
-                    animatedVisibilityScope = animatedVisibilityScope
-                ),
-                shape = RoundedCornerShape(24.dp)
-            )
+            androidx.compose.animation.Crossfade(targetState = currentSong, label = "artwork_crossfade") { song ->
+                ArtworkImage(
+                    data = song?.artworkUri,
+                    modifier = Modifier.size(artworkSize).sharedElement(
+                        state = rememberSharedContentState(key = "album_art_${song?.id}"),
+                        animatedVisibilityScope = animatedVisibilityScope
+                    ),
+                    shape = RoundedCornerShape(24.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -328,32 +330,36 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
                 .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = currentSong?.title ?: "Unknown Title",
-                style = MaterialTheme.typography.headlineLarge, // Dominant but not theatrical
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = currentSong?.artist ?: "Unknown Artist",
-                style = MaterialTheme.typography.titleMedium, // Secondary
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            // Album if available
-            val album = currentSong?.album
-            if (!album.isNullOrBlank() && album != currentSong?.title) {
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = album,
-                    style = MaterialTheme.typography.bodyMedium, // Tertiary
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+            androidx.compose.animation.Crossfade(targetState = currentSong, label = "metadata_crossfade") { song ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = song?.title ?: "Unknown Title",
+                        style = MaterialTheme.typography.headlineLarge, // Dominant but not theatrical
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = song?.artist ?: "Unknown Artist",
+                        style = MaterialTheme.typography.titleMedium, // Secondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    // Album if available
+                    val album = song?.album
+                    if (!album.isNullOrBlank() && album != song?.title) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = album,
+                            style = MaterialTheme.typography.bodyMedium, // Tertiary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
         }
 

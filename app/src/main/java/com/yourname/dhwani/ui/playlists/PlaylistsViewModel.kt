@@ -6,6 +6,8 @@ import com.yourname.dhwani.domain.model.Playlist
 import com.yourname.dhwani.domain.repository.PlaylistRepository
 import com.yourname.dhwani.domain.repository.SongRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -65,16 +67,15 @@ class PlaylistsViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private val _isLoading = MutableStateFlow(true)
-    val isLoading = _isLoading.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            playlists.collect {
-                _isLoading.value = false
-            }
-        }
-    }
+    val isLoading = combine(
+        playlists,
+        flow<Boolean> {
+            kotlinx.coroutines.delay(250) // Artificial delay to prevent flash
+            emit(true)
+        }.onStart { emit(false) }
+    ) { _, delayFinished ->
+        !delayFinished
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     fun updateSearchQuery(query: String) {
         _searchQuery.value = query

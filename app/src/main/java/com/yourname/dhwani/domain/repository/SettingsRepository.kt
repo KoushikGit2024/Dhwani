@@ -32,7 +32,9 @@ enum class AppDarkMode {
 interface SettingsRepository {
     val appPalette: Flow<AppPalette>
     val appDarkMode: Flow<AppDarkMode>
+    val lastTourVersionCode: Flow<Int>
 
     suspend fun setAppPalette(palette: AppPalette)
     suspend fun setAppDarkMode(mode: AppDarkMode)
+    suspend fun setLastTourVersionCode(versionCode: Int)
 }

@@ -61,6 +61,12 @@ class ProfileViewModel @Inject constructor(
             initialValue = System.currentTimeMillis()
         )
 
+    val isLoading: StateFlow<Boolean> = flow {
+        emit(true)
+        kotlinx.coroutines.delay(250) // Artificial delay to prevent flash
+        emit(false)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
     val totalListeningTime: StateFlow<Long> = analyticsRepository.getTotalListeningTime()
         .map { it ?: 0L }
         .stateIn(

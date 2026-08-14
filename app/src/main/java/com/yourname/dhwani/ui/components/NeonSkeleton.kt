@@ -29,6 +29,7 @@ fun NeonListSkeleton(
         label = "shimmer_translation"
     ).value
 
+
     Column(modifier = modifier) {
         repeat(count) {
             NeonGlassCard(
@@ -91,6 +92,7 @@ fun NeonQuickAccessSkeleton(
     modifier: Modifier = Modifier,
     count: Int = 6 // Standard is 6 tiles (3 rows of 2)
 ) {
+
     val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer_transition")
     val translation = transition.animateFloat(
         initialValue = 0f,
@@ -177,7 +179,8 @@ fun NeonQuickAccessSkeleton(
 @Composable
 fun NeonSquareMediaSkeleton(
     modifier: Modifier = Modifier,
-    count: Int = 5
+    count: Int = 5,
+    size: androidx.compose.ui.unit.Dp = 120.dp
 ) {
     val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer_transition")
     val translation = transition.animateFloat(
@@ -192,19 +195,18 @@ fun NeonSquareMediaSkeleton(
         ),
         label = "shimmer_translation"
     ).value
-
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         repeat(count) {
             Column(
-                modifier = Modifier.width(120.dp),
+                modifier = Modifier.width(size),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(
                     modifier = Modifier
-                        .size(120.dp)
+                        .size(size)
                         .shimmerEffect(translation = translation, shape = RoundedCornerShape(12.dp))
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -223,5 +225,37 @@ fun NeonSquareMediaSkeleton(
                 )
             }
         }
+    }
+}
+
+@Composable
+fun HomeScreenSkeleton() {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Spacer(modifier = Modifier.height(16.dp))
+        // Quick access
+        NeonQuickAccessSkeleton(count = 3)
+        Spacer(modifier = Modifier.height(32.dp))
+        // Carousel 1
+        Surface(modifier = Modifier.height(24.dp).width(140.dp).padding(bottom = 8.dp), color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.3f), shape = RoundedCornerShape(4.dp)) {}
+        NeonSquareMediaSkeleton(count = 3, size = 140.dp)
+        Spacer(modifier = Modifier.height(32.dp))
+        // Carousel 2
+        Surface(modifier = Modifier.height(24.dp).width(160.dp).padding(bottom = 8.dp), color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.3f), shape = RoundedCornerShape(4.dp)) {}
+        NeonSquareMediaSkeleton(count = 3, size = 140.dp)
+    }
+}
+
+@Composable
+fun PlaylistsScreenSkeleton() {
+    Column(modifier = Modifier.fillMaxSize()) {
+        androidx.compose.material3.Text("Smart Mixes", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        NeonSquareMediaSkeleton(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            count = 3,
+            size = 140.dp
+        )
+        Spacer(Modifier.height(24.dp))
+        NeonListSkeleton(count = 5)
     }
 }

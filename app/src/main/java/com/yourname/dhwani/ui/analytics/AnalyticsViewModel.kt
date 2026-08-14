@@ -41,6 +41,7 @@ data class ArtistStat(
 )
 
 data class AnalyticsUiState(
+    val isLoading: Boolean = true,
     val selectedTimeRange: TimeRange = TimeRange.WEEKLY,
     val timeOffset: Int = 0, // 0 is current period, 1 is previous period, etc.
     val chartData: List<Pair<String, Long>> = emptyList(), // Label to DurationMs (Time-filtered)
@@ -87,6 +88,7 @@ class AnalyticsViewModel @Inject constructor(
     }
 
     private suspend fun loadDataForRange(range: TimeRange, offset: Int) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        _uiState.value = _uiState.value.copy(isLoading = true)
         val calendar = Calendar.getInstance()
         
         // End timestamp calculation
@@ -161,19 +163,23 @@ class AnalyticsViewModel @Inject constructor(
         val timeOfDayDist = buildTimeOfDayDistribution(events)
         
         // 5. Update UI State
-        _uiState.value = AnalyticsUiState(
-            selectedTimeRange = range,
-            timeOffset = offset,
-            chartData = chartData,
-            timeOfDayDistribution = timeOfDayDist,
-            topTracks = trackStats.sortedByDescending { it.playCount }.take(10),
-            mostSkippedTracks = trackStats.filter { it.skipCount > 0 }.sortedByDescending { it.skipCount }.take(5),
-            topAlbums = allAlbumStats.sortedByDescending { it.playCount }.take(10),
-            topArtists = allArtistStats.sortedByDescending { it.listeningTimeMs }.take(5), // Top 5 for pie chart
-            mostSkippedAlbums = allAlbumStats.filter { it.skipCount > 0 }.sortedByDescending { it.skipCount }.take(5),
-            totalTimeListenedMs = trackStats.sumOf { it.listeningTimeMs },
-            totalSongsPlayed = trackStats.count { it.playCount > 0 }
-        )
+        
+        kotlinx.coroutines.delay(250) // Artificial delay to prevent flash
+
+        _uiState.value = _uiState.value.copy(
+                isLoading = false,
+                selectedTimeRange = range,
+                timeOffset = offset,
+                chartData = chartData,
+                timeOfDayDistribution = timeOfDayDist,
+                topTracks = trackStats.sortedByDescending { it.playCount }.take(10),
+                mostSkippedTracks = trackStats.filter { it.skipCount > 0 }.sortedByDescending { it.skipCount }.take(5),
+                topAlbums = allAlbumStats.sortedByDescending { it.playCount }.take(10),
+                topArtists = allArtistStats.sortedByDescending { it.listeningTimeMs }.take(5), // Top 5 for pie chart
+                mostSkippedAlbums = allAlbumStats.filter { it.skipCount > 0 }.sortedByDescending { it.skipCount }.take(5),
+                totalTimeListenedMs = trackStats.sumOf { it.listeningTimeMs },
+                totalSongsPlayed = trackStats.count { it.playCount > 0 }
+            )
     }
 
     private fun buildTimeOfDayDistribution(events: List<PlaybackEventEntity>): Map<String, Long> {

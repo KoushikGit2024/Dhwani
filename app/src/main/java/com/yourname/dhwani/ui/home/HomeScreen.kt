@@ -39,6 +39,8 @@ import com.yourname.dhwani.ui.components.ArtworkImage
 import com.yourname.dhwani.ui.components.shimmerEffect
 import com.yourname.dhwani.domain.model.Song
 import java.util.Calendar
+import com.yourname.dhwani.ui.components.tour.TourStep
+import com.yourname.dhwani.ui.components.tour.tourTarget
 import androidx.compose.ui.res.stringResource
 import com.yourname.dhwani.R
 import com.yourname.dhwani.ui.components.NeonQuickAccessSkeleton
@@ -91,7 +93,10 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onOpenAccountMenu) {
+                    IconButton(
+                        onClick = onOpenAccountMenu,
+                        modifier = Modifier.tourTarget(TourStep.SETTINGS_ICON)
+                    ) {
                         if (avatarUri != null) {
                                 com.yourname.dhwani.ui.components.ArtworkImage(
                                     data = avatarUri,
@@ -116,41 +121,34 @@ fun HomeScreen(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            if (isLoading) {
-                item {
-                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        NeonQuickAccessSkeleton()
-                        Spacer(modifier = Modifier.height(32.dp))
-                        Box(modifier = Modifier.width(150.dp).height(24.dp).clip(RoundedCornerShape(4.dp)).shimmerEffect())
-                        Spacer(modifier = Modifier.height(16.dp))
-                        NeonSquareMediaSkeleton(count = 3)
-                    }
+        val isEmpty = quickAccessItems.isEmpty() && mixedRecommendations.isEmpty() && topTracks.isEmpty() && recentlyAdded.isEmpty() && viewModel.smartPlaylists.isEmpty() && customPlaylists.isEmpty()
+        
+        val uiState = when {
+            isLoading -> 0
+            isEmpty -> 1
+            else -> 2
+        }
+
+        androidx.compose.animation.Crossfade(
+            targetState = uiState, 
+            label = "home_crossfade",
+            modifier = Modifier.fillMaxSize().padding(innerPadding)
+        ) { state ->
+            when (state) {
+                0 -> {
+                    com.yourname.dhwani.ui.components.HomeScreenSkeleton()
                 }
-            } else if (
-                quickAccessItems.isEmpty() && 
-                mixedRecommendations.isEmpty() && 
-                topTracks.isEmpty() && 
-                recentlyAdded.isEmpty() && 
-                viewModel.smartPlaylists.isEmpty() && 
-                customPlaylists.isEmpty()
-            ) {
-                item {
-                    Box(modifier = Modifier.fillParentMaxSize()) {
-                        NeonEmptyState(
-                            message = "No music found on your device",
-                            modifier = Modifier.align(Alignment.Center)
+                1 -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        com.yourname.dhwani.ui.components.NeonEmptyState(
+                            message = "No music found on your device"
                         )
                     }
                 }
-            } else {
-                // 1. Filter Chips
-                item {
+                2 -> {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        // 1. Filter Chips
+                        item {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -305,6 +303,8 @@ fun HomeScreen(
                     }
                 }
             }
+                    }
+                }
             }
         }
     }

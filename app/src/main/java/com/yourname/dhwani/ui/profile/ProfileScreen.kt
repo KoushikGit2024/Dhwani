@@ -62,6 +62,7 @@ fun ProfileScreen(
     val listeningProfile by viewModel.listeningProfile.collectAsStateWithLifecycle()
     val monthlyPlaybackHistory by viewModel.monthlyPlaybackHistory.collectAsStateWithLifecycle()
     val timeRange by viewModel.timeRange.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
 
     var showFullImage by remember { mutableStateOf(false) }
 
@@ -153,32 +154,45 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Stats Grid
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    val hours = TimeUnit.MILLISECONDS.toHours(totalListeningTime)
-                    val mins = TimeUnit.MILLISECONDS.toMinutes(totalListeningTime) % 60
-                    
-                    StatCard(
-                        modifier = Modifier.weight(1f),
-                        title = "Listening Time",
-                        value = "${hours}h ${mins}m",
-                        icon = Icons.Default.AccessTime,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        onColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    
-                    StatCard(
-                        modifier = Modifier.weight(1f),
-                        title = "Total Plays",
-                        value = totalPlays.toString(),
-                        icon = Icons.Default.PlayArrow,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        onColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
+                androidx.compose.animation.Crossfade(targetState = isLoading, label = "profile_stats") { loading ->
+                    if (loading) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            com.yourname.dhwani.ui.components.NeonSquareMediaSkeleton(count = 2, modifier = Modifier.weight(1f))
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            val hours = TimeUnit.MILLISECONDS.toHours(totalListeningTime)
+                            val mins = TimeUnit.MILLISECONDS.toMinutes(totalListeningTime) % 60
+                            
+                            StatCard(
+                                modifier = Modifier.weight(1f),
+                                title = "Listening Time",
+                                value = "${hours}h ${mins}m",
+                                icon = Icons.Default.AccessTime,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                onColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            
+                            StatCard(
+                                modifier = Modifier.weight(1f),
+                                title = "Total Plays",
+                                value = totalPlays.toString(),
+                                icon = Icons.Default.PlayArrow,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                onColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -216,11 +230,19 @@ fun ProfileScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
                 ) {
-                    com.yourname.dhwani.ui.components.AnimatedBarChart(
-                        data = weeklyListeningData,
-                        barColor = MaterialTheme.colorScheme.primary,
-                        gradientEndColor = MaterialTheme.colorScheme.tertiary
-                    )
+                    androidx.compose.animation.Crossfade(targetState = isLoading, label = "profile_chart") { loading ->
+                        if (loading) {
+                            Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                                com.yourname.dhwani.ui.components.NeonLoadingSpinner()
+                            }
+                        } else {
+                            com.yourname.dhwani.ui.components.AnimatedBarChart(
+                                data = weeklyListeningData,
+                                barColor = MaterialTheme.colorScheme.primary,
+                                gradientEndColor = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))

@@ -58,6 +58,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.CompositionLocalProvider
+import com.yourname.dhwani.ui.components.tour.AppTourOverlay
+import com.yourname.dhwani.ui.components.tour.LocalTourState
+import com.yourname.dhwani.ui.components.tour.TourState
+import com.yourname.dhwani.ui.components.tour.TourStep
+import com.yourname.dhwani.ui.components.tour.tourTarget
 import androidx.compose.material3.ListItem
 import androidx.compose.runtime.setValue
 import com.yourname.dhwani.ui.nowplaying.NowPlayingScreen
@@ -104,6 +110,15 @@ fun MainScreen(
     val currentRoute = navBackStackEntry?.destination?.route
 
     var currentTab by rememberSaveable { mutableStateOf(Screen.Home.route) }
+    
+    val tourState = remember { TourState() }
+    val shouldShowTour by viewModel.shouldShowTour.collectAsStateWithLifecycle()
+    
+    LaunchedEffect(shouldShowTour) {
+        if (shouldShowTour) {
+            tourState.startTour()
+        }
+    }
 
     LaunchedEffect(currentRoute) {
         if (currentRoute != null && bottomNavItems.any { it.route == currentRoute }) {
@@ -111,8 +126,9 @@ fun MainScreen(
         }
     }
 
-    SharedTransitionLayout {
-        Box(modifier = Modifier.fillMaxSize()) {
+    CompositionLocalProvider(LocalTourState provides tourState) {
+        SharedTransitionLayout {
+            Box(modifier = Modifier.fillMaxSize()) {
             com.yourname.dhwani.ui.components.AmbientBackground(
                 artworkUri = currentSong?.artworkUri
             )
@@ -146,7 +162,15 @@ fun MainScreen(
                         
                         bottomNavItems.forEach { screen ->
                             val selected = currentTab == screen.route
+                            
+                            val tourModifier = when (screen.route) {
+                                Screen.Add.route -> Modifier.tourTarget(TourStep.LIBRARY_TAB)
+                                Screen.Playlists.route -> Modifier.tourTarget(TourStep.PLAYLISTS_TAB)
+                                else -> Modifier
+                            }
+                            
                             NavigationBarItem(
+                                modifier = tourModifier,
                                 icon = { Icon(screen.icon, contentDescription = screen.title) },
                                 label = { Text(screen.title) },
                                 selected = selected,
@@ -406,6 +430,12 @@ fun MainScreen(
                         }
                     )
                 }
+                }
+                
+                AppTourOverlay(
+                    tourState = tourState,
+                    onTourFinished = { viewModel.completeTour() }
+                )
             }
         }
         if (showAccountMenu) {
@@ -443,9 +473,10 @@ fun MainScreen(
                         }
                     )
                 }
-                }
-            }
         }
     }
+    
+    }
+}
 }
 }

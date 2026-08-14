@@ -21,6 +21,7 @@ class LocalSettingsRepository @Inject constructor(
 
     private val PALETTE_KEY = stringPreferencesKey("app_palette")
     private val DARK_MODE_KEY = stringPreferencesKey("app_dark_mode")
+    private val TOUR_VERSION_CODE_KEY = androidx.datastore.preferences.core.intPreferencesKey("tour_version_code")
 
     override val appPalette: Flow<AppPalette> = context.dataStore.data.map { preferences ->
         runCatching {
@@ -43,6 +44,16 @@ class LocalSettingsRepository @Inject constructor(
     override suspend fun setAppDarkMode(mode: AppDarkMode) {
         context.dataStore.edit { preferences ->
             preferences[DARK_MODE_KEY] = mode.name
+        }
+    }
+
+    override val lastTourVersionCode: Flow<Int> = context.dataStore.data.map { preferences ->
+        preferences[TOUR_VERSION_CODE_KEY] ?: -1
+    }
+
+    override suspend fun setLastTourVersionCode(versionCode: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[TOUR_VERSION_CODE_KEY] = versionCode
         }
     }
 }

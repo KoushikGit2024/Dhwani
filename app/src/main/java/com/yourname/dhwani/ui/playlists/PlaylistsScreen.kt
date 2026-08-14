@@ -168,19 +168,25 @@ fun PlaylistsScreen(
 
             val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
 
-            if (isLoading) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    com.yourname.dhwani.ui.components.NeonSquareMediaSkeleton(count = 2)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    com.yourname.dhwani.ui.components.NeonSquareMediaSkeleton(count = 2)
-                }
-            } else if (playlists.isEmpty() && smartPlaylists.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    com.yourname.dhwani.ui.components.NeonEmptyState(message = "No playlists found")
-                }
-            } else {
-            // Playlists List
-            LazyColumn(
+            val uiState = when {
+                isLoading -> 0
+                playlists.isEmpty() && smartPlaylists.isEmpty() -> 1
+                else -> 2
+            }
+
+            androidx.compose.animation.Crossfade(targetState = uiState, label = "playlists_crossfade") { state ->
+                when (state) {
+                    0 -> {
+                        com.yourname.dhwani.ui.components.PlaylistsScreenSkeleton()
+                    }
+                    1 -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            com.yourname.dhwani.ui.components.NeonEmptyState(message = "No playlists found")
+                        }
+                    }
+                    2 -> {
+                        // Playlists List
+                        LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 88.dp) // Space for MiniPlayer
             ) {
@@ -246,6 +252,8 @@ fun PlaylistsScreen(
                     )
                 }
             }
+                    }
+                }
             }
         }
     }
