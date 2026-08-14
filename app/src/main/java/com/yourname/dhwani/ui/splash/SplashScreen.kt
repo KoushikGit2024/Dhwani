@@ -42,11 +42,14 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.yourname.dhwani.R
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.pow
@@ -340,8 +343,9 @@ fun SplashScreen(
             // App name beneath the animation, styled to match the theme
             Text(
                 text = "Dhwani",
-                style = MaterialTheme.typography.headlineMedium.copy(
+                style = MaterialTheme.typography.displayMedium.copy(
                     fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily(Font(R.font.samarkan)),
                     letterSpacing = 4.sp,
                     brush = Brush.horizontalGradient(
                         listOf(primary, secondary)

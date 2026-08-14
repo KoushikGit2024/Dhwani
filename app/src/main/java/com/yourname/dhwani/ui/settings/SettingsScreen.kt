@@ -70,7 +70,13 @@ fun SettingsScreen(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text("Settings", fontWeight = FontWeight.Bold) },
+                title = { 
+                    Text(
+                        "Settings", 
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = com.yourname.dhwani.ui.theme.PoppinsFontFamily
+                    ) 
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = androidx.compose.ui.graphics.Color.Transparent
                 )

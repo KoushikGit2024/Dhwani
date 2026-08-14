@@ -134,18 +134,13 @@ fun SharedTransitionScope.NowPlayingScreen(
     val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
     var dynamicColorScheme by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.material3.ColorScheme?>(null) }
     
-    @OptIn(FlowPreview::class)
-    androidx.compose.runtime.LaunchedEffect(isSystemDark) {
-        androidx.compose.runtime.snapshotFlow { currentSong?.artworkUri }
-            .debounce(150)
-            .distinctUntilChanged()
-            .collectLatest { uri ->
-                dynamicColorScheme = com.yourname.dhwani.ui.theme.extractDynamicColorScheme(
-                    context = context,
-                    imageUri = uri,
-                    isDarkTheme = isSystemDark
-                )
-            }
+    LaunchedEffect(currentSong?.artworkUri, isSystemDark) {
+        kotlinx.coroutines.delay(150)
+        dynamicColorScheme = com.yourname.dhwani.ui.theme.extractDynamicColorScheme(
+            context = context,
+            imageUri = currentSong?.artworkUri,
+            isDarkTheme = isSystemDark
+        )
     }
 
     MaterialTheme(
@@ -343,6 +338,7 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
                     Text(
                         text = song?.artist ?: "Unknown Artist",
                         style = MaterialTheme.typography.titleMedium, // Secondary
+                        fontFamily = com.yourname.dhwani.ui.theme.RozhaOneFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -481,6 +477,7 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
                 Text(
                     text = currentSong?.artist ?: "Unknown Artist",
                     style = MaterialTheme.typography.titleMedium,
+                    fontFamily = com.yourname.dhwani.ui.theme.RozhaOneFontFamily,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -588,11 +585,13 @@ private fun PlaybackControlsSection(
             Text(
                 text = formatDuration(displayTimeMs),
                 style = MaterialTheme.typography.labelSmall,
+                fontFamily = com.yourname.dhwani.ui.theme.ShareTechMonoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = formatDuration(safeRemainingTimeMs),
                 style = MaterialTheme.typography.labelSmall,
+                fontFamily = com.yourname.dhwani.ui.theme.ShareTechMonoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

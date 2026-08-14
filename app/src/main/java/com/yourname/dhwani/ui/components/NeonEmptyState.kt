@@ -110,8 +110,9 @@ fun NeonEmptyState(
         
         Text(
             text = message,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+            fontFamily = com.yourname.dhwani.ui.theme.TillanaFontFamily,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
             textAlign = TextAlign.Center
         )
     }

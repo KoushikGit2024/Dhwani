@@ -110,6 +110,7 @@ fun AppTourOverlay(
                         Text(
                             text = currentStepEnum.title,
                             style = MaterialTheme.typography.titleLarge,
+                            fontFamily = com.yourname.dhwani.ui.theme.TillanaFontFamily,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -117,6 +118,7 @@ fun AppTourOverlay(
                         Text(
                             text = currentStepEnum.description,
                             style = MaterialTheme.typography.bodyMedium,
+                            fontFamily = com.yourname.dhwani.ui.theme.TillanaFontFamily,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         

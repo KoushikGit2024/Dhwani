@@ -42,6 +42,8 @@ import java.util.Calendar
 import com.yourname.dhwani.ui.components.tour.TourStep
 import com.yourname.dhwani.ui.components.tour.tourTarget
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import com.yourname.dhwani.R
 import com.yourname.dhwani.ui.components.NeonQuickAccessSkeleton
 import com.yourname.dhwani.ui.components.NeonSquareMediaSkeleton
@@ -73,20 +75,24 @@ fun HomeScreen(
                 title = { 
                     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
                     val greeting = when (hour) {
-                        in 0..11 -> "Good Morning"
+                        in 0..4 -> "Good Night"
+                        in 5..11 -> "Good Morning"
                         in 12..16 -> "Good Afternoon"
-                        else -> "Good Evening"
+                        in 17..20 -> "Good Evening"
+                        else -> "Good Night"
                     }
                     Column {
                         Text(
                             text = stringResource(id = R.string.app_name),
                             style = MaterialTheme.typography.headlineMedium,
+                            fontFamily = FontFamily(Font(R.font.samarkan)),
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
                             text = greeting,
                             style = MaterialTheme.typography.titleMedium,
+                            fontFamily = com.yourname.dhwani.ui.theme.PoppinsFontFamily,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
