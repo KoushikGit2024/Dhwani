@@ -95,9 +95,9 @@ class SmartPlaylistProvider @Inject constructor(
         }
 
         return analyticsFlow.map { analyticsList ->
-            analyticsList.mapNotNull { analytics ->
-                songRepository.getSongById(analytics.mediaStoreId)
-            }
+            val ids = analyticsList.map { it.mediaStoreId }
+            val songMap = songRepository.getSongsByIds(ids).associateBy { it.id }
+            analyticsList.mapNotNull { songMap[it.mediaStoreId] }
         }
     }
 }

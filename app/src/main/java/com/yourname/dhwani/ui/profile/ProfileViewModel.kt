@@ -33,7 +33,7 @@ class ProfileViewModel @Inject constructor(
         .map { it.username }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = "User"
         )
 
@@ -41,7 +41,7 @@ class ProfileViewModel @Inject constructor(
         .map { it.avatarUri }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = null
         )
 
@@ -49,7 +49,7 @@ class ProfileViewModel @Inject constructor(
         .map { it.bio }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = "I love listening to music on Dhwani!"
         )
 
@@ -57,7 +57,7 @@ class ProfileViewModel @Inject constructor(
         .map { it.joinedDate }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = System.currentTimeMillis()
         )
 
@@ -65,7 +65,7 @@ class ProfileViewModel @Inject constructor(
         .map { it ?: 0L }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = 0L
         )
 
@@ -73,22 +73,19 @@ class ProfileViewModel @Inject constructor(
         .map { it ?: 0 }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = 0
         )
 
     val topTracks: StateFlow<List<Song>> = analyticsRepository.getTopTracks(5)
         .map { topEntities ->
-            // In a real robust app, we should fetch songs by ID from SongRepository or MediaStore directly
-            // For now, since SongRepository holds a flow of all songs, we'll just grab the snapshot
-            val allSongs = songRepository.getAllSongs()
-            topEntities.mapNotNull { entity ->
-                allSongs.find { it.id == entity.mediaStoreId }
-            }
+            val ids = topEntities.map { it.mediaStoreId }
+            val songMap = songRepository.getSongsByIds(ids).associateBy { it.id }
+            topEntities.mapNotNull { songMap[it.mediaStoreId] }
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
@@ -109,7 +106,7 @@ class ProfileViewModel @Inject constructor(
             "Monthly" -> listOf("5 months ago" to 1200f, "4 months ago" to 1500f, "3 months ago" to 900f, "2 months ago" to 2100f, "1 month ago" to 1800f, "This month" to 2400f)
             else -> listOf("3 years ago" to 5000f, "2 years ago" to 8000f, "1 year ago" to 7500f, "This year" to 12000f)
         }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Represents [Completed Plays, Skipped Tracks]
     val playSkipRatio: StateFlow<List<Float>> = _timeRange.map { range ->
@@ -119,7 +116,7 @@ class ProfileViewModel @Inject constructor(
             "Monthly" -> listOf(65f, 35f)
             else -> listOf(90f, 10f)
         }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Mock Data for Radar Chart
     val listeningProfile: StateFlow<List<Pair<String, Float>>> = _timeRange.map { range ->
@@ -129,7 +126,7 @@ class ProfileViewModel @Inject constructor(
             "Monthly" -> listOf("Acoustic" to 40f, "Energy" to 95f, "Danceability" to 90f, "Vocal" to 60f, "Chill" to 30f)
             else -> listOf("Acoustic" to 80f, "Energy" to 75f, "Danceability" to 65f, "Vocal" to 85f, "Chill" to 55f)
         }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Mock Data for Line Chart (Playback history over time)
     val monthlyPlaybackHistory: StateFlow<List<Float>> = _timeRange.map { range ->
@@ -139,7 +136,7 @@ class ProfileViewModel @Inject constructor(
             "Monthly" -> listOf(50f, 40f, 60f, 80f, 120f, 90f)
             else -> listOf(100f, 300f, 200f, 400f, 600f, 500f, 800f, 700f)
         }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
 
     fun setUsername(name: String) {

@@ -3,7 +3,15 @@ package com.yourname.dhwani.data.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "song_analytics")
+import androidx.room.Index
+
+@Entity(
+    tableName = "song_analytics",
+    indices = [
+        Index(value = ["playCount"]),
+        Index(value = ["lastPlayed"])
+    ]
+)
 data class SongAnalyticsEntity(
     @PrimaryKey val mediaStoreId: String,
     val playCount: Int = 0,

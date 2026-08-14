@@ -55,8 +55,8 @@ class LocalQueueRepository @Inject constructor(
             try {
                 val prefs = dataStore.data.first()
                 if (prefs.queueIds.isNotEmpty()) {
-                    val allSongs = songRepository.getAllSongs()
-                    val songMap = allSongs.associateBy { it.id }
+                    val songs = songRepository.getSongsByIds(prefs.queueIds)
+                    val songMap = songs.associateBy { it.id }
                     
                     val restoredQueue = prefs.queueIds.mapNotNull { songMap[it] }
                     

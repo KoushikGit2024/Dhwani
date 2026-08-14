@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -77,6 +78,9 @@ fun NeonGlassCard(
         Brush.linearGradient(colors = listOf(surface, surfaceVariant))
     }
 
+    var cachedBrush by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Brush?>(null) }
+    var cachedSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
+
     Box(
         modifier = modifier
             .clip(shape)
@@ -92,13 +96,17 @@ fun NeonGlassCard(
                 val currentIntensity = intensity * (if (isActive) pulse else 1f)
                 
                 if (currentIntensity > 0.01f) {
-                    val brush = Brush.sweepGradient(
-                        0.0f to primary,
-                        0.3f to secondary,
-                        0.6f to tertiary,
-                        1.0f to primary,
-                        center = androidx.compose.ui.geometry.Offset(w/2f, h/2f)
-                    )
+                    if (cachedBrush == null || cachedSize != size) {
+                        cachedSize = size
+                        cachedBrush = Brush.sweepGradient(
+                            0.0f to primary,
+                            0.3f to secondary,
+                            0.6f to tertiary,
+                            1.0f to primary,
+                            center = androidx.compose.ui.geometry.Offset(w/2f, h/2f)
+                        )
+                    }
+                    val brush = cachedBrush!!
                     
                     // Outer bloom
                     drawRoundRect(

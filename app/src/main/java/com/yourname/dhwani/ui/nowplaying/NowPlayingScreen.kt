@@ -58,6 +58,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.FlowPreview
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -130,12 +134,18 @@ fun SharedTransitionScope.NowPlayingScreen(
     val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
     var dynamicColorScheme by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.material3.ColorScheme?>(null) }
     
-    androidx.compose.runtime.LaunchedEffect(currentSong?.artworkUri, isSystemDark) {
-        dynamicColorScheme = com.yourname.dhwani.ui.theme.extractDynamicColorScheme(
-            context = context,
-            imageUri = currentSong?.artworkUri,
-            isDarkTheme = isSystemDark
-        )
+    @OptIn(FlowPreview::class)
+    androidx.compose.runtime.LaunchedEffect(isSystemDark) {
+        androidx.compose.runtime.snapshotFlow { currentSong?.artworkUri }
+            .debounce(150)
+            .distinctUntilChanged()
+            .collectLatest { uri ->
+                dynamicColorScheme = com.yourname.dhwani.ui.theme.extractDynamicColorScheme(
+                    context = context,
+                    imageUri = uri,
+                    isDarkTheme = isSystemDark
+                )
+            }
     }
 
     MaterialTheme(

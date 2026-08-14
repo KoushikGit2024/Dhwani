@@ -34,6 +34,12 @@ class LocalSongRepository @Inject constructor(
     private val blacklistedSongDao: BlacklistedSongDao
 ) : SongRepository {
 
+    // Cached MediaStore snapshot for the current scan session.
+    // Invalidated via invalidateDeviceSongsCache() (called from ScanViewModel.init / rescan).
+    @Volatile private var cachedDeviceSongs: List<Song>? = null
+
+    fun invalidateDeviceSongsCache() { cachedDeviceSongs = null }
+
     override fun getPagedSongs(sortOrder: com.yourname.dhwani.domain.model.SortOrder): Flow<PagingData<Song>> {
         return Pager(
             config = PagingConfig(
@@ -115,6 +121,27 @@ class LocalSongRepository @Inject constructor(
         songDao.getAllSongs().map { it.toSong() }
     }
 
+    override suspend fun getAllSongsSorted(sortOrder: com.yourname.dhwani.domain.model.SortOrder): List<Song> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val entities = when (sortOrder) {
+            com.yourname.dhwani.domain.model.SortOrder.TITLE_ASC,
+            com.yourname.dhwani.domain.model.SortOrder.TITLE_DESC -> songDao.getAllSongsByTitle()
+            com.yourname.dhwani.domain.model.SortOrder.ARTIST -> songDao.getAllSongsByArtist()
+            com.yourname.dhwani.domain.model.SortOrder.ALBUM -> songDao.getAllSongsByAlbum()
+            com.yourname.dhwani.domain.model.SortOrder.DATE_ADDED -> songDao.getAllSongsByDateAdded()
+            else -> songDao.getAllSongs()
+        }
+        val songs = entities.map { it.toSong() }
+        // Handle DESC variants in-memory (cheap once we have the list)
+        return@withContext when (sortOrder) {
+            com.yourname.dhwani.domain.model.SortOrder.TITLE_DESC -> songs.reversed()
+            else -> songs
+        }
+    }
+
+    override suspend fun getAllShuffled(limit: Int): List<Song> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        songDao.getAllShuffled(limit).map { it.toSong() }
+    }
+
     suspend fun exportDatabaseAsJson(): String {
         val allSongs = songDao.getAllSongs()
         val gson = com.google.gson.GsonBuilder().setPrettyPrinting().create()
@@ -147,7 +174,7 @@ class LocalSongRepository @Inject constructor(
         val whitelistedFolders = folderConfigs.filter { it.status == FolderStatus.WHITELIST }.map { it.path }
         val blacklistedFolders = folderConfigs.filter { it.status == FolderStatus.BLACKLIST }.map { it.path }
 
-        val allDeviceSongs = dataSource.getSongs() // This might need pagination later if there are >10k songs, but for now we filter in memory.
+        val allDeviceSongs = cachedDeviceSongs ?: dataSource.getSongs().also { cachedDeviceSongs = it }
         
         return allDeviceSongs
             .filter { it.id !in listedIds }

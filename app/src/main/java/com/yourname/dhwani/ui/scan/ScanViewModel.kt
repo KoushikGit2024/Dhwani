@@ -32,11 +32,13 @@ class ScanViewModel @Inject constructor(
     private var hasMore = true
 
     init {
+        localSongRepository.invalidateDeviceSongsCache()
         loadMoreUnlistedSongs()
     }
 
     fun rescan() {
         if (_isScanning.value) return
+        localSongRepository.invalidateDeviceSongsCache()
         _unlistedSongs.value = emptyList()
         _selectedSongIds.value = emptySet()
         currentOffset = 0

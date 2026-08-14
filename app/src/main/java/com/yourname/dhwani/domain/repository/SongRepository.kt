@@ -18,6 +18,8 @@ interface SongRepository {
     suspend fun getSongsByIds(ids: List<String>): List<Song>
     suspend fun getRandomSongs(excludeId: String, limit: Int): List<Song>
     suspend fun getAllSongs(): List<Song>
+    suspend fun getAllSongsSorted(sortOrder: com.yourname.dhwani.domain.model.SortOrder): List<Song>
+    suspend fun getAllShuffled(limit: Int = 500): List<Song>
     suspend fun refreshSongs()
     suspend fun clearAllSongs()
     suspend fun removeSongs(songIds: List<String>)

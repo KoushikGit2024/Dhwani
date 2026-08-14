@@ -11,6 +11,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -72,13 +75,12 @@ class SongActionViewModel @Inject constructor(
         }
     }
 
-    fun checkIsFavorite(songId: String): StateFlow<Boolean> {
-        val flow = MutableStateFlow(false)
-        viewModelScope.launch {
-            analyticsRepository.getAnalyticsForSong(songId).collect { analytics ->
-                flow.value = analytics?.isFavorite ?: false
-            }
+    private val favoriteFlowCache = mutableMapOf<String, StateFlow<Boolean>>()
+
+    fun checkIsFavorite(songId: String): StateFlow<Boolean> =
+        favoriteFlowCache.getOrPut(songId) {
+            analyticsRepository.getAnalyticsForSong(songId)
+                .map { it?.isFavorite ?: false }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
         }
-        return flow.asStateFlow()
-    }
 }

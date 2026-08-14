@@ -69,6 +69,7 @@ fun AlbumDetailsScreen(
             val request = ImageRequest.Builder(context)
                 .data(artworkUri)
                 .allowHardware(false)
+                .size(100, 100)
                 .build()
             
             val result = context.imageLoader.execute(request)

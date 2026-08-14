@@ -34,7 +34,7 @@ import com.yourname.dhwani.data.local.entity.SongFtsEntity
         BlacklistedSongEntity::class,
         SongFtsEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 @TypeConverters(FolderStatusConverter::class)
@@ -73,6 +73,14 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_songs_artist` ON `songs` (`artist`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_songs_folderPath` ON `songs` (`folderPath`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_songs_albumId` ON `songs` (`albumId`)")
+            }
+        }
+
+        val MIGRATION_9_10 = object : androidx.room.migration.Migration(9, 10) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_song_analytics_playCount` ON `song_analytics` (`playCount`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_song_analytics_lastPlayed` ON `song_analytics` (`lastPlayed`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_playback_events_timestamp` ON `playback_events` (`timestamp`)")
             }
         }
     }

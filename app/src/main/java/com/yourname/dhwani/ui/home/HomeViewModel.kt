@@ -55,27 +55,31 @@ class HomeViewModel @Inject constructor(
     val recentlyAdded: StateFlow<List<Song>> = songRepository.getRecentlyAddedSongs(20)
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
     val topTracks: StateFlow<List<Song>> = analyticsRepository.getTopTracks(10)
-        .map { entities -> 
-            entities.mapNotNull { songRepository.getSongById(it.mediaStoreId) }
+        .map { entities ->
+            val ids = entities.map { it.mediaStoreId }
+            val songMap = songRepository.getSongsByIds(ids).associateBy { it.id }
+            entities.mapNotNull { songMap[it.mediaStoreId] }
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
     val recentlyPlayed: StateFlow<List<Song>> = analyticsRepository.getRecentlyPlayed(10)
         .map { entities ->
-            entities.mapNotNull { songRepository.getSongById(it.mediaStoreId) }
+            val ids = entities.map { it.mediaStoreId }
+            val songMap = songRepository.getSongsByIds(ids).associateBy { it.id }
+            entities.mapNotNull { songMap[it.mediaStoreId] }
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
@@ -98,7 +102,7 @@ class HomeViewModel @Inject constructor(
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
@@ -121,7 +125,7 @@ class HomeViewModel @Inject constructor(
             shuffledItems.add(0, HomeMediaItem.SmartPlaylistItem(it))
         }
         shuffledItems
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val mixedRecommendations: StateFlow<List<HomeMediaItem>> = combine(topTracks, recentlyAdded, customPlaylists) { top, recent, custom ->
         val items = mutableListOf<HomeMediaItem>()
@@ -129,7 +133,7 @@ class HomeViewModel @Inject constructor(
         custom.take(3).forEach { items.add(HomeMediaItem.CustomPlaylistItem(it)) }
         recent.take(3).forEach { items.add(HomeMediaItem.SongItem(it)) }
         items.shuffled()
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val currentQueue = queueRepository.currentQueue
     val currentSongIndex = queueRepository.currentSongIndex
@@ -138,24 +142,17 @@ class HomeViewModel @Inject constructor(
         false
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.Lazily,
+        started = SharingStarted.WhileSubscribed(5000),
         initialValue = true
     )
 
     fun playSong(song: Song) {
         viewModelScope.launch {
             try {
-                // If it's played from Home, we treat it as a single song and auto-generate a queue
-                val allSongs = songRepository.getAllSongs()
-                val suggestions = allSongs.shuffled().take(10).toMutableList()
-                
-                // Ensure the clicked song is the first one
-                suggestions.removeAll { it.id == song.id }
+                val suggestions = songRepository.getRandomSongs(song.id, 9).toMutableList()
                 suggestions.add(0, song)
-                
                 queueRepository.setQueue(suggestions, 0)
             } catch (e: Exception) {
-                // Fallback to single song
                 queueRepository.setQueue(listOf(song), 0)
             }
         }
@@ -164,11 +161,8 @@ class HomeViewModel @Inject constructor(
     fun shuffleAll() {
         viewModelScope.launch {
             try {
-                val allSongs = songRepository.getAllSongs()
-                if (allSongs.isNotEmpty()) {
-                    val shuffled = allSongs.shuffled()
-                    queueRepository.setQueue(shuffled, 0)
-                }
+                val shuffled = songRepository.getAllShuffled()
+                if (shuffled.isNotEmpty()) queueRepository.setQueue(shuffled, 0)
             } catch (e: Exception) {
                 // Ignore
             }

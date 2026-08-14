@@ -100,6 +100,21 @@ interface SongDao {
 
     @Query("SELECT * FROM songs ORDER BY title ASC")
     suspend fun getAllSongs(): List<SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY title ASC")
+    suspend fun getAllSongsByTitle(): List<SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY artist ASC, title ASC")
+    suspend fun getAllSongsByArtist(): List<SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY album ASC, trackNumber ASC")
+    suspend fun getAllSongsByAlbum(): List<SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY dateAdded DESC")
+    suspend fun getAllSongsByDateAdded(): List<SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY RANDOM() LIMIT :limit")
+    suspend fun getAllShuffled(limit: Int = 500): List<SongEntity>
     
     @Query("SELECT id FROM songs")
     suspend fun getAllSongIds(): List<String>

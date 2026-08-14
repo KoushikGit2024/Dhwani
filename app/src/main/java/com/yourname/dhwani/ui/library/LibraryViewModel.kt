@@ -43,14 +43,14 @@ class LibraryViewModel @Inject constructor(
     val recentlyAdded: StateFlow<List<Song>> = songRepository.getRecentlyAddedSongs(10)
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
         
     val allPlaylists = playlistRepository.getAllPlaylists()
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
         
@@ -67,18 +67,15 @@ class LibraryViewModel @Inject constructor(
     val currentQueueTitle = queueRepository.currentQueueTitle
     val currentPlayingSongId = kotlinx.coroutines.flow.combine(queueRepository.currentQueue, queueRepository.currentSongIndex) { queue, index ->
         if (index in queue.indices) queue[index].id else null
-    }.stateIn(viewModelScope, SharingStarted.Lazily, null)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
         
     fun playSong(song: Song) {
         viewModelScope.launch {
             try {
-                // For a proper contextual queue, we fetch the surrounding context.
-                // In LibraryScreen, the context is the entire library.
-                val contextQueue = songRepository.getAllSongs()
+                val contextQueue = songRepository.getAllSongsSorted(_sortOrder.value)
                 val startIndex = contextQueue.indexOfFirst { it.id == song.id }.takeIf { it >= 0 } ?: 0
                 queueRepository.setQueue(contextQueue, startIndex, "library")
             } catch (e: Exception) {
-                // Fallback to single song if context fails to load
                 queueRepository.setQueue(listOf(song), 0, "library")
             }
         }
@@ -87,10 +84,8 @@ class LibraryViewModel @Inject constructor(
     fun shuffleAll() {
         viewModelScope.launch {
             try {
-                val contextQueue = songRepository.getAllSongs().shuffled()
-                if (contextQueue.isNotEmpty()) {
-                    queueRepository.setQueue(contextQueue, 0, "library")
-                }
+                val shuffled = songRepository.getAllShuffled()
+                if (shuffled.isNotEmpty()) queueRepository.setQueue(shuffled, 0, "library")
             } catch (e: Exception) {
                 // Ignore
             }

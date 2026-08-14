@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
@@ -73,17 +75,19 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             _uiMessage.emit("Scanning library for dead links...")
             val allDbSongs = localSongRepository.getAllSongs()
-            val missing = mutableListOf<com.yourname.dhwani.domain.model.Song>()
-            
-            for (song in allDbSongs) {
-                // Check if file still exists using content resolver
-                val uri = Uri.parse(song.uri)
-                try {
-                    context.contentResolver.openInputStream(uri)?.close()
-                } catch (e: Exception) {
-                    missing.add(song)
-                }
-            }
+            val missing = allDbSongs.chunked(50).flatMap { chunk ->
+                chunk.map { song ->
+                    async {
+                        val exists = try {
+                            context.contentResolver.openInputStream(Uri.parse(song.uri))?.close()
+                            true
+                        } catch (e: Exception) {
+                            false
+                        }
+                        if (!exists) song else null
+                    }
+                }.awaitAll()
+            }.filterNotNull()
             
             _missingSongs.value = missing
             _isScanning.value = false
