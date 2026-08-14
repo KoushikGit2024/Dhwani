@@ -45,27 +45,23 @@ class PlaylistsViewModel @Inject constructor(
     }
 
     // Generate PlaylistUiModel with artworks and song count
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val playlists: StateFlow<List<PlaylistUiModel>> = playlistRepository.getAllPlaylists()
-        .combine(_searchQuery) { entities, query ->
-            if (query.isBlank()) entities else entities.filter { it.name.contains(query, ignoreCase = true) }
-        }
-        .map { filteredEntities ->
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                filteredEntities.map { entity ->
-                    val mediaStoreIds = playlistRepository.getPlaylistSongsSync(entity.id)
-                    val uris = mediaStoreIds.take(4).mapNotNull { id ->
-                        songRepository.getSongById(id)?.artworkUri
-                    }
-                    val playlist = Playlist(
-                        id = entity.id.toString(),
-                        name = entity.name,
-                        songCount = mediaStoreIds.size,
-                        isPinned = entity.isPinned
-                    )
-                    PlaylistUiModel(playlist, uris)
-                }
+    val playlists: StateFlow<List<PlaylistUiModel>> = playlistRepository.getAllPlaylistsWithArtwork()
+        .map { rows ->
+            val grouped = rows.groupBy { it.playlistId }
+            grouped.map { (_, items) ->
+                val first = items.first()
+                val uris = items.mapNotNull { it.artworkUri }.distinct().take(4)
+                val playlist = Playlist(
+                    id = first.playlistId.toString(),
+                    name = first.name,
+                    songCount = first.totalSongs,
+                    isPinned = first.isPinned
+                )
+                PlaylistUiModel(playlist, uris)
             }
+        }
+        .combine(_searchQuery) { models, query ->
+            if (query.isBlank()) models else models.filter { it.playlist.name.contains(query, ignoreCase = true) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

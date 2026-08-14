@@ -115,4 +115,10 @@ interface SongDao {
         deleteAllSongsInternal()
         deleteAllSongsFts()
     }
+
+    @Query("SELECT * FROM songs WHERE id IN (:ids)")
+    suspend fun getSongsByIds(ids: List<String>): List<SongEntity>
+
+    @Query("SELECT * FROM songs WHERE id != :excludeId ORDER BY RANDOM() LIMIT :limit")
+    suspend fun getRandomSongs(excludeId: String, limit: Int): List<SongEntity>
 }

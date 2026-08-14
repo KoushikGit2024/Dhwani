@@ -10,6 +10,17 @@ import com.yourname.dhwani.data.local.entity.PlaylistEntity
 import com.yourname.dhwani.data.local.entity.PlaylistSongCrossRef
 import kotlinx.coroutines.flow.Flow
 
+data class PlaylistWithArtworkRow(
+    val playlistId: Long,
+    val name: String,
+    val description: String?,
+    val isPinned: Boolean,
+    val createdAt: Long,
+    val artworkUri: String?,
+    val position: Int?,
+    val totalSongs: Int
+)
+
 @Dao
 interface PlaylistDao {
 
@@ -72,4 +83,15 @@ interface PlaylistDao {
         """
     )
     suspend fun updateSongPosition(playlistId: Long, mediaStoreId: String, newIndex: Int)
+
+    @Query("""
+        SELECT p.id AS playlistId, p.name, p.description, p.isPinned, p.createdAt,
+               s.artworkUri, ps.position,
+               (SELECT COUNT(*) FROM playlist_songs WHERE playlistId = p.id) as totalSongs
+        FROM playlists p
+        LEFT JOIN playlist_songs ps ON ps.playlistId = p.id AND ps.position < 4
+        LEFT JOIN songs s ON s.id = ps.mediaStoreId
+        ORDER BY p.createdAt DESC, ps.position ASC
+    """)
+    fun getAllPlaylistsWithArtwork(): Flow<List<PlaylistWithArtworkRow>>
 }

@@ -8,9 +8,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
+import com.yourname.dhwani.data.local.dao.PlaylistWithArtworkRow
+
 class LocalPlaylistRepository @Inject constructor(
     private val playlistDao: PlaylistDao
 ) : PlaylistRepository {
+
+    override fun getAllPlaylistsWithArtwork(): Flow<List<PlaylistWithArtworkRow>> {
+        return playlistDao.getAllPlaylistsWithArtwork()
+    }
 
     override fun getAllPlaylists(): Flow<List<PlaylistEntity>> {
         return playlistDao.getAllPlaylists()

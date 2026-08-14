@@ -103,6 +103,14 @@ class LocalSongRepository @Inject constructor(
         return songDao.getSongById(id)?.toSong()
     }
 
+    override suspend fun getSongsByIds(ids: List<String>): List<Song> {
+        return songDao.getSongsByIds(ids).map { it.toSong() }
+    }
+
+    override suspend fun getRandomSongs(excludeId: String, limit: Int): List<Song> {
+        return songDao.getRandomSongs(excludeId, limit).map { it.toSong() }
+    }
+
     override suspend fun getAllSongs(): List<Song> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         songDao.getAllSongs().map { it.toSong() }
     }

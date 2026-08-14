@@ -2,8 +2,17 @@ package com.yourname.dhwani.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.Index
 
-@Entity(tableName = "songs")
+@Entity(
+    tableName = "songs",
+    indices = [
+        Index("album"),
+        Index("artist"),
+        Index("folderPath"),
+        Index("albumId")
+    ]
+)
 data class SongEntity(
     @PrimaryKey val id: String, // Maps to MediaStore _ID
     val title: String,

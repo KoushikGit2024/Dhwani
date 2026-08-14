@@ -167,12 +167,12 @@ class LibraryViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val mediaStoreIds = playlistRepository.getPlaylistSongs(playlistId).first()
-                val songs = mutableListOf<com.yourname.dhwani.domain.model.Song>()
-                for (id in mediaStoreIds) {
-                    songRepository.getSongById(id)?.let { songs.add(it) }
-                }
-                if (songs.isNotEmpty()) {
-                    queueRepository.setQueue(songs, 0, "library_playlist_${playlistId}")
+                if (mediaStoreIds.isNotEmpty()) {
+                    val songMap = songRepository.getSongsByIds(mediaStoreIds).associateBy { it.id }
+                    val songs = mediaStoreIds.mapNotNull { songMap[it] }
+                    if (songs.isNotEmpty()) {
+                        queueRepository.setQueue(songs, 0, "library_playlist_${playlistId}")
+                    }
                 }
             } catch (e: Exception) {
                 // Ignore

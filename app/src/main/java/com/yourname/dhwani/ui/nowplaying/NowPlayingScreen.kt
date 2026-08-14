@@ -285,20 +285,14 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
             val configuration = LocalConfiguration.current
             val artworkSize = (configuration.screenWidthDp * 0.65).dp
             
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                shadowElevation = 16.dp,
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                ArtworkImage(
-                    data = currentSong?.artworkUri,
-                    modifier = Modifier.size(artworkSize).sharedElement(
-                        state = rememberSharedContentState(key = "album_art_${currentSong?.id}"),
-                        animatedVisibilityScope = animatedVisibilityScope
-                    ),
-                    shape = RoundedCornerShape(24.dp)
-                )
-            }
+            ArtworkImage(
+                data = currentSong?.artworkUri,
+                modifier = Modifier.size(artworkSize).sharedElement(
+                    state = rememberSharedContentState(key = "album_art_${currentSong?.id}"),
+                    animatedVisibilityScope = animatedVisibilityScope
+                ),
+                shape = RoundedCornerShape(24.dp)
+            )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -406,20 +400,14 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
             val configuration = LocalConfiguration.current
             val artworkSize = (configuration.screenHeightDp * 0.7).dp
             
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                shadowElevation = 16.dp,
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                ArtworkImage(
-                    data = currentSong?.artworkUri,
-                    modifier = Modifier.size(artworkSize).sharedElement(
-                        state = rememberSharedContentState(key = "album_art_${currentSong?.id}"),
-                        animatedVisibilityScope = animatedVisibilityScope
-                    ),
-                    shape = RoundedCornerShape(24.dp)
-                )
-            }
+            ArtworkImage(
+                data = currentSong?.artworkUri,
+                modifier = Modifier.size(artworkSize).sharedElement(
+                    state = rememberSharedContentState(key = "album_art_${currentSong?.id}"),
+                    animatedVisibilityScope = animatedVisibilityScope
+                ),
+                shape = RoundedCornerShape(24.dp)
+            )
         }
         
         // Right: Metadata and Controls

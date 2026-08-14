@@ -39,7 +39,12 @@ object AppModule {
     @Singleton
     fun provideDatabase(app: Application): AppDatabase =
         Room.databaseBuilder(app, AppDatabase::class.java, "dhwani.db")
-            .addMigrations(AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8)
+            .addMigrations(
+                AppDatabase.MIGRATION_5_6, 
+                AppDatabase.MIGRATION_6_7, 
+                AppDatabase.MIGRATION_7_8, 
+                AppDatabase.MIGRATION_8_9
+            )
             .fallbackToDestructiveMigration()
             .build()
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026-08-14] - Performance Audit & Optimizations
+### Fixed & Changed
+- **Database Layer**: Eliminated N+1 queries by joining Playlist and Song tables. Swapped O(N) full table scans with `WHERE id IN (...)` for queue generation.
+- **Queue Transition Optimization**: Added `ORDER BY RANDOM() LIMIT 5` for endless playback suggestions.
+- **Render Overdraw**: Stripped nested `Surface` components with heavy `shadowElevation` from `NowPlayingScreen`.
+- **CPU Offloading**: Hoisted `Palette.from().generate()` to `Dispatchers.Default` to prevent main thread blocking during artwork load.
+- **I/O Debouncing**: `LocalQueueRepository` now debounces its DataStore persistence writes by 500ms to eliminate storage thrashing on fast skips.
+- **Animations**: Consolidated `shimmerEffect` instances in `NeonSkeleton.kt` to share a single `rememberInfiniteTransition()`, drastically reducing Compose overhead on lists.
+
+
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased] - Milestone 4 (Polish & Optimization)

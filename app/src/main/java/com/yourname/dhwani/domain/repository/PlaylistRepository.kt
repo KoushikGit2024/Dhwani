@@ -1,9 +1,11 @@
 package com.yourname.dhwani.domain.repository
 
 import com.yourname.dhwani.data.local.entity.PlaylistEntity
+import com.yourname.dhwani.data.local.dao.PlaylistWithArtworkRow
 import kotlinx.coroutines.flow.Flow
 
 interface PlaylistRepository {
+    fun getAllPlaylistsWithArtwork(): Flow<List<PlaylistWithArtworkRow>>
     fun getAllPlaylists(): Flow<List<PlaylistEntity>>
     fun searchPlaylists(query: String): Flow<List<PlaylistEntity>>
     suspend fun getPlaylistById(playlistId: Long): PlaylistEntity?

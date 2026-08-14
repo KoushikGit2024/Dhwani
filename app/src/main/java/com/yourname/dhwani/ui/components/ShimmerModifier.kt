@@ -12,7 +12,8 @@ import androidx.compose.ui.graphics.RectangleShape
 
 fun Modifier.shimmerEffect(
     shape: Shape = RectangleShape,
-    showShimmer: Boolean = true
+    showShimmer: Boolean = true,
+    translation: Float? = null
 ): Modifier = composed {
     if (!showShimmer) return@composed this
 
@@ -23,25 +24,29 @@ fun Modifier.shimmerEffect(
         baseColor.copy(alpha = 0.1f),
     )
 
-    val transition = rememberInfiniteTransition(label = "shimmer_transition")
-    val translateAnimation = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = 1000,
-                easing = FastOutSlowInEasing
+    val translateAnimation = if (translation != null) {
+        translation
+    } else {
+        val transition = rememberInfiniteTransition(label = "shimmer_transition")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1000f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(
+                    durationMillis = 1000,
+                    easing = FastOutSlowInEasing
+                ),
+                repeatMode = RepeatMode.Restart
             ),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "shimmer_translation"
-    )
+            label = "shimmer_translation"
+        ).value
+    }
 
     background(
         brush = Brush.linearGradient(
             colors = shimmerColors,
             start = Offset.Zero,
-            end = Offset(x = translateAnimation.value, y = translateAnimation.value)
+            end = Offset(x = translateAnimation, y = translateAnimation)
         ),
         shape = shape
     )

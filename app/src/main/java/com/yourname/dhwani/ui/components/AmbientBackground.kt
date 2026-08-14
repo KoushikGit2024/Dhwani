@@ -73,20 +73,22 @@ fun AmbientBackground(
                             false
                         )
                         
-                        val palette = Palette.from(scaledBitmap).generate()
-                        
-                        val dominant = palette.dominantSwatch?.rgb
-                        val muted = palette.darkMutedSwatch?.rgb ?: palette.mutedSwatch?.rgb
-                        val vibrant = palette.darkVibrantSwatch?.rgb ?: palette.vibrantSwatch?.rgb
-                        
-                        val top = vibrant ?: dominant ?: fallbackAccent.toArgb()
-                        val bottom = muted ?: dominant ?: fallbackColor.toArgb()
+                        withContext(Dispatchers.Default) {
+                            val palette = Palette.from(scaledBitmap).generate()
+                            
+                            val dominant = palette.dominantSwatch?.rgb
+                            val muted = palette.darkMutedSwatch?.rgb ?: palette.mutedSwatch?.rgb
+                            val vibrant = palette.darkVibrantSwatch?.rgb ?: palette.vibrantSwatch?.rgb
+                            
+                            val top = vibrant ?: dominant ?: fallbackAccent.toArgb()
+                            val bottom = muted ?: dominant ?: fallbackColor.toArgb()
 
-                        val rawTopColor = Color(top)
-                        val rawBottomColor = Color(bottom)
-                        
-                        targetTopColor = rawTopColor.copy(alpha = 0.85f)
-                        targetBottomColor = rawBottomColor.copy(alpha = 0.5f)
+                            val rawTopColor = Color(top)
+                            val rawBottomColor = Color(bottom)
+                            
+                            targetTopColor = rawTopColor.copy(alpha = 0.85f)
+                            targetBottomColor = rawBottomColor.copy(alpha = 0.5f)
+                        }
                     }
                 }
             } catch (e: Exception) {

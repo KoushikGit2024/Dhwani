@@ -1,5 +1,6 @@
 package com.yourname.dhwani.ui.components
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,20 @@ fun NeonListSkeleton(
     modifier: Modifier = Modifier,
     count: Int = 5
 ) {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer_transition")
+    val translation = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(
+                durationMillis = 1000,
+                easing = androidx.compose.animation.core.FastOutSlowInEasing
+            ),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "shimmer_translation"
+    ).value
+
     Column(modifier = modifier) {
         repeat(count) {
             NeonGlassCard(
@@ -32,7 +47,7 @@ fun NeonListSkeleton(
                     Box(
                         modifier = Modifier
                             .size(56.dp)
-                            .shimmerEffect(shape = RoundedCornerShape(16.dp))
+                            .shimmerEffect(translation = translation, shape = RoundedCornerShape(16.dp))
                     )
                     
                     Spacer(modifier = Modifier.width(16.dp))
@@ -46,14 +61,14 @@ fun NeonListSkeleton(
                             modifier = Modifier
                                 .fillMaxWidth(0.7f)
                                 .height(16.dp)
-                                .shimmerEffect(shape = RoundedCornerShape(4.dp))
+                                .shimmerEffect(translation = translation, shape = RoundedCornerShape(4.dp))
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(0.4f)
                                 .height(12.dp)
-                                .shimmerEffect(shape = RoundedCornerShape(4.dp))
+                                .shimmerEffect(translation = translation, shape = RoundedCornerShape(4.dp))
                         )
                     }
                     
@@ -63,7 +78,7 @@ fun NeonListSkeleton(
                     Box(
                         modifier = Modifier
                             .size(24.dp)
-                            .shimmerEffect(shape = RoundedCornerShape(12.dp))
+                            .shimmerEffect(translation = translation, shape = RoundedCornerShape(12.dp))
                     )
                 }
             }
@@ -76,6 +91,20 @@ fun NeonQuickAccessSkeleton(
     modifier: Modifier = Modifier,
     count: Int = 6 // Standard is 6 tiles (3 rows of 2)
 ) {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer_transition")
+    val translation = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(
+                durationMillis = 1000,
+                easing = androidx.compose.animation.core.FastOutSlowInEasing
+            ),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "shimmer_translation"
+    ).value
+
     val rowCount = (count + 1) / 2
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         for (i in 0 until rowCount) {
@@ -100,7 +129,7 @@ fun NeonQuickAccessSkeleton(
                         Box(
                             modifier = Modifier
                                 .size(56.dp)
-                                .shimmerEffect(shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp))
+                                .shimmerEffect(translation = translation, shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp))
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Box(
@@ -108,7 +137,7 @@ fun NeonQuickAccessSkeleton(
                                 .weight(1f)
                                 .height(14.dp)
                                 .padding(end = 16.dp)
-                                .shimmerEffect(shape = RoundedCornerShape(4.dp))
+                                .shimmerEffect(translation = translation, shape = RoundedCornerShape(4.dp))
                         )
                     }
                 }
@@ -128,7 +157,7 @@ fun NeonQuickAccessSkeleton(
                         Box(
                             modifier = Modifier
                                 .size(56.dp)
-                                .shimmerEffect(shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp))
+                                .shimmerEffect(translation = translation, shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp))
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Box(
@@ -136,7 +165,7 @@ fun NeonQuickAccessSkeleton(
                                 .weight(1f)
                                 .height(14.dp)
                                 .padding(end = 16.dp)
-                                .shimmerEffect(shape = RoundedCornerShape(4.dp))
+                                .shimmerEffect(translation = translation, shape = RoundedCornerShape(4.dp))
                         )
                     }
                 }
@@ -150,6 +179,20 @@ fun NeonSquareMediaSkeleton(
     modifier: Modifier = Modifier,
     count: Int = 5
 ) {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer_transition")
+    val translation = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(
+                durationMillis = 1000,
+                easing = androidx.compose.animation.core.FastOutSlowInEasing
+            ),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "shimmer_translation"
+    ).value
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -162,21 +205,21 @@ fun NeonSquareMediaSkeleton(
                 Box(
                     modifier = Modifier
                         .size(120.dp)
-                        .shimmerEffect(shape = RoundedCornerShape(12.dp))
+                        .shimmerEffect(translation = translation, shape = RoundedCornerShape(12.dp))
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.8f)
                         .height(14.dp)
-                        .shimmerEffect(shape = RoundedCornerShape(4.dp))
+                        .shimmerEffect(translation = translation, shape = RoundedCornerShape(4.dp))
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.5f)
                         .height(10.dp)
-                        .shimmerEffect(shape = RoundedCornerShape(4.dp))
+                        .shimmerEffect(translation = translation, shape = RoundedCornerShape(4.dp))
                 )
             }
         }

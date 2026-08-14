@@ -36,18 +36,18 @@ class FolderFilterViewModel @Inject constructor(
 
     private fun loadFolders() {
         viewModelScope.launch {
-            val allSongs = mediaStoreDataSource.getSongs()
-            val allPaths = allSongs.map { it.folderPath }.filter { it.isNotBlank() }.distinct()
-            
-            folderConfigDao.getAllFolderConfigs().collect { configs ->
+            kotlinx.coroutines.flow.combine(
+                songRepository.getAllFolders(),
+                folderConfigDao.getAllFolderConfigs()
+            ) { allPaths, configs ->
                 val configMap = configs.associateBy { it.path }
                 
-                val items = allPaths.map { path ->
+                allPaths.filter { it.isNotBlank() }.map { path ->
                     val name = path.substringAfterLast("/")
                     val status = configMap[path]?.status ?: FolderStatus.DEFAULT
                     FolderItem(path, name, status)
                 }.sortedBy { it.name }
-                
+            }.collect { items ->
                 _folders.value = items
             }
         }

@@ -71,17 +71,16 @@ fun NeonGlassCard(
 
     val shape = RoundedCornerShape(cornerRadius)
 
+    val surface = MaterialTheme.colorScheme.surface
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant
+    val backgroundBrush = androidx.compose.runtime.remember(surface, surfaceVariant) {
+        Brush.linearGradient(colors = listOf(surface, surfaceVariant))
+    }
+
     Box(
         modifier = modifier
             .clip(shape)
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.surface,
-                        MaterialTheme.colorScheme.surfaceVariant
-                    )
-                )
-            )
+            .background(brush = backgroundBrush)
             .drawWithContent {
                 drawContent()
                 

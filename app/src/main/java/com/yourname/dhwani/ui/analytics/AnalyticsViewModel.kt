@@ -86,7 +86,7 @@ class AnalyticsViewModel @Inject constructor(
         _timeOffset.value = maxOf(0, offset)
     }
 
-    private suspend fun loadDataForRange(range: TimeRange, offset: Int) {
+    private suspend fun loadDataForRange(range: TimeRange, offset: Int) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
         val calendar = Calendar.getInstance()
         
         // End timestamp calculation
@@ -113,8 +113,9 @@ class AnalyticsViewModel @Inject constructor(
         val localSongs = songRepository.getAllSongs() // Assuming this returns List<Song>
         
         // 2. Map Songs to Analytics (All-Time Stats)
+        val localSongsMap = localSongs.associateBy { it.id }
         val trackStats = allAnalytics.mapNotNull { entity ->
-            val song = localSongs.find { it.id == entity.mediaStoreId }
+            val song = localSongsMap[entity.mediaStoreId]
             if (song != null) {
                 TrackStat(
                     song = song,

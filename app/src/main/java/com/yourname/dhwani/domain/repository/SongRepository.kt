@@ -15,6 +15,8 @@ interface SongRepository {
     fun getSongsByFolder(folderPath: String): Flow<List<Song>>
     fun searchSongs(query: String): Flow<List<Song>>
     suspend fun getSongById(id: String): Song?
+    suspend fun getSongsByIds(ids: List<String>): List<Song>
+    suspend fun getRandomSongs(excludeId: String, limit: Int): List<Song>
     suspend fun getAllSongs(): List<Song>
     suspend fun refreshSongs()
     suspend fun clearAllSongs()

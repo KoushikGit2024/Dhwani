@@ -74,8 +74,12 @@ class LocalQueueRepository @Inject constructor(
         }
     }
 
+    private var persistJob: kotlinx.coroutines.Job? = null
+
     private fun persistQueue() {
-        scope.launch(Dispatchers.IO) {
+        persistJob?.cancel()
+        persistJob = scope.launch(Dispatchers.IO) {
+            kotlinx.coroutines.delay(500)
             val ids = _currentQueue.value.map { it.id }
             val index = _currentSongIndex.value
             val title = _currentQueueTitle.value
@@ -213,18 +217,14 @@ class LocalQueueRepository @Inject constructor(
         if (index >= currentQueueList.size - 1) {
             scope.launch {
                 try {
-                    val allSongs = songRepository.getAllSongs()
-                    if (allSongs.isNotEmpty()) {
-                        // Pick 5 random songs that are not the current song (Keep infinite queue size manageable)
-                        val currentSongId = currentQueueList.getOrNull(index)?.id
-                        val suggestions = allSongs.filter { it.id != currentSongId }.shuffled().take(5)
-                        if (suggestions.isNotEmpty()) {
-                            val newQueue = currentQueueList + suggestions
-                            _currentQueue.value = newQueue
-                            // Use UpdateUpcoming instead of NewQueue to safely append without interrupting active playback
-                            _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.UpdateUpcoming(suggestions, currentQueueList.size))
-                            persistQueue()
-                        }
+                    val currentSongId = currentQueueList.getOrNull(index)?.id ?: ""
+                    val suggestions = songRepository.getRandomSongs(currentSongId, 5)
+                    if (suggestions.isNotEmpty()) {
+                        val newQueue = currentQueueList + suggestions
+                        _currentQueue.value = newQueue
+                        // Use UpdateUpcoming instead of NewQueue to safely append without interrupting active playback
+                        _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.UpdateUpcoming(suggestions, currentQueueList.size))
+                        persistQueue()
                     }
                 } catch (e: Exception) {
                     // Ignore auto-suggest failure
