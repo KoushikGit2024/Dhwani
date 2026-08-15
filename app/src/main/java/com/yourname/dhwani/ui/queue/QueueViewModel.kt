@@ -18,14 +18,14 @@ class QueueViewModel @Inject constructor(
     val currentQueue: StateFlow<List<Song>> = queueRepository.currentQueue
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
     val currentSongIndex: StateFlow<Int> = queueRepository.currentSongIndex
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = -1
         )
 

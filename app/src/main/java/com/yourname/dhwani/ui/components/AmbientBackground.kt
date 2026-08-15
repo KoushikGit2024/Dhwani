@@ -116,7 +116,7 @@ fun AmbientBackground(
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(12000, easing = LinearEasing),
+            animation = tween(120000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "clock"
@@ -135,12 +135,12 @@ fun AmbientBackground(
         listOf(
             WaveSpec(
                 color = animatedTopColor, secondaryColor = animatedBottomColor,
-                baseAmplitude = 0.25f, frequency = 0.8f, speed = 0.3f,
+                baseAmplitude = 0.25f, frequency = 0.8f, speed = 3f,
                 phaseOffset = 0f, centerY = 0.6f, strokeWeight = 0.8f
             ),
             WaveSpec(
                 color = animatedBottomColor, secondaryColor = animatedTopColor,
-                baseAmplitude = 0.35f, frequency = 0.6f, speed = -0.2f,
+                baseAmplitude = 0.35f, frequency = 0.6f, speed = -2f,
                 phaseOffset = PI.toFloat() / 2f, centerY = 0.4f, strokeWeight = 1.0f
             )
         )

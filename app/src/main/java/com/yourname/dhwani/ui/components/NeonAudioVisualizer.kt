@@ -24,8 +24,10 @@ fun NeonAudioVisualizer(
     barColor: Color = MaterialTheme.colorScheme.primary,
     barCount: Int = 32
 ) {
+    // Persistent array for exponential smoothing (prevents Compose animation lag)
+    val smoothedBuckets = androidx.compose.runtime.remember { FloatArray(barCount) }
+
     // Process FFT data into buckets
-    val buckets = FloatArray(barCount)
     if (fftData.isNotEmpty()) {
         val bucketSize = fftData.size / barCount
         for (i in 0 until barCount) {
@@ -37,19 +39,11 @@ fun NeonAudioVisualizer(
                 sum += fftData[j]
             }
             // Normalize sum somewhat (empirically tuned, maximum theoretical value could be high but normally stays low)
-            buckets[i] = (sum / (bucketSize * 10f)).coerceIn(0f, 1f)
+            val targetHeight = (sum / (bucketSize * 10f)).coerceIn(0f, 1f)
+            
+            // Manual lerp (exponential moving average) for silky smooth transitions without Compose animation overhead
+            smoothedBuckets[i] = smoothedBuckets[i] * 0.65f + targetHeight * 0.35f
         }
-    }
-
-    // Animate each bucket for smooth transitions
-    val animatedBuckets = FloatArray(barCount)
-    for (i in 0 until barCount) {
-        val animatedHeight by animateFloatAsState(
-            targetValue = buckets[i],
-            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-            label = "visualizer_bar_$i"
-        )
-        animatedBuckets[i] = animatedHeight
     }
 
     Canvas(modifier = modifier.fillMaxWidth().height(100.dp)) {
@@ -59,7 +53,7 @@ fun NeonAudioVisualizer(
         val spacing = (width - (barWidth * barCount)) / (barCount - 1)
 
         for (i in 0 until barCount) {
-            val rawHeight = animatedBuckets[i]
+            val rawHeight = smoothedBuckets[i]
             // Scale to canvas height. Add a minimum height of 4dp so bars are always visible
             val barHeight = (rawHeight * height).coerceAtLeast(4.dp.toPx())
             

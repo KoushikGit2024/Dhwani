@@ -38,8 +38,8 @@ val ShareTechMonoFontFamily = FontFamily(
 )
 
 // Set Poppins as the default global font family for a premium look across all sectors
-private val AppFontFamily = PoppinsFontFamily
-private val HeaderFontFamily = RozhaOneFontFamily
+val AppFontFamily = PoppinsFontFamily
+val HeaderFontFamily = RozhaOneFontFamily
 
 val Typography = Typography(
     // Display — 45sp — used sparingly for hero numbers/icons

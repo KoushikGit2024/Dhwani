@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.AccessTime
@@ -42,13 +42,17 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import com.yourname.dhwani.domain.model.Song
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
-    viewModel: ProfileViewModel = hiltViewModel()
+    onNavigateToAlbum: (String) -> Unit = {},
+    onNavigateToArtist: (String) -> Unit = {},
+    viewModel: ProfileViewModel = hiltViewModel(),
+    libraryViewModel: com.yourname.dhwani.ui.library.LibraryViewModel = hiltViewModel()
 ) {
     val username by viewModel.username.collectAsStateWithLifecycle()
     val avatarUri by viewModel.avatarUri.collectAsStateWithLifecycle()
@@ -65,6 +69,9 @@ fun ProfileScreen(
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
 
     var showFullImage by remember { mutableStateOf(false) }
+    var songForOptions by remember { mutableStateOf<Song?>(null) }
+    var showPlaylistPicker by remember { mutableStateOf(false) }
+    var songsToAddToPlaylist by remember { mutableStateOf<List<Song>>(emptyList()) }
 
     Scaffold(
         topBar = {
@@ -72,7 +79,7 @@ fun ProfileScreen(
                 title = { Text("Your Profile") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -171,13 +178,24 @@ fun ProfileScreen(
                                 .padding(horizontal = 24.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            val hours = TimeUnit.MILLISECONDS.toHours(totalListeningTime)
-                            val mins = TimeUnit.MILLISECONDS.toMinutes(totalListeningTime) % 60
+                            val formattedTime = remember(totalListeningTime) {
+                                val days = TimeUnit.MILLISECONDS.toDays(totalListeningTime)
+                                val hrs = TimeUnit.MILLISECONDS.toHours(totalListeningTime) % 24
+                                val mins = TimeUnit.MILLISECONDS.toMinutes(totalListeningTime) % 60
+                                
+                                when {
+                                    days > 0 -> "${days}d ${hrs}h"
+                                    hrs > 0 -> "${hrs}h ${mins}m"
+                                    mins > 0 -> "${mins}m"
+                                    totalListeningTime > 0 -> "< 1m"
+                                    else -> "0m"
+                                }
+                            }
                             
                             StatCard(
                                 modifier = Modifier.weight(1f),
                                 title = "Listening Time",
-                                value = "${hours}h ${mins}m",
+                                value = formattedTime,
                                 icon = Icons.Default.AccessTime,
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 onColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -203,7 +221,7 @@ fun ProfileScreen(
                     contentPadding = PaddingValues(horizontal = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val ranges = listOf("Current", "Weekly", "Monthly", "All Time")
+                    val ranges = listOf("Last 7 Days", "Last 4 Weeks", "Last 6 Months", "Lifetime")
                     items(ranges) { range ->
                         FilterChip(
                             selected = timeRange == range,
@@ -389,7 +407,7 @@ fun ProfileScreen(
                 SongResultItem(
                     song = song,
                     onClick = { viewModel.playSong(song) },
-                    onMoreClick = { /* Handle more options if needed */ }
+                    onMoreClick = { songForOptions = song }
                 )
             }
         }
@@ -450,6 +468,33 @@ fun ProfileScreen(
                 }
             }
         }
+    }
+
+    if (showPlaylistPicker) {
+        com.yourname.dhwani.ui.components.PlaylistPickerBottomSheet(
+            onDismissRequest = { 
+                showPlaylistPicker = false
+                songsToAddToPlaylist = emptyList()
+            },
+            onPlaylistSelected = { playlist ->
+                libraryViewModel.addSongsToPlaylist(playlist.id, songsToAddToPlaylist)
+                showPlaylistPicker = false
+                songsToAddToPlaylist = emptyList()
+            }
+        )
+    }
+
+    songForOptions?.let { song ->
+        com.yourname.dhwani.ui.components.SongOptionsBottomSheet(
+            song = song,
+            onDismissRequest = { songForOptions = null },
+            onNavigateToAlbum = onNavigateToAlbum,
+            onNavigateToArtist = onNavigateToArtist,
+            onShowPlaylistPicker = {
+                songsToAddToPlaylist = listOf(it)
+                showPlaylistPicker = true
+            }
+        )
     }
 }
 

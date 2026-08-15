@@ -33,13 +33,13 @@ class SettingsViewModel @Inject constructor(
 
     val appPalette = settingsRepository.appPalette.stateIn(
         viewModelScope,
-        SharingStarted.Lazily,
+        SharingStarted.WhileSubscribed(5000),
         AppPalette.INDIGO_INK
     )
 
     val appDarkMode = settingsRepository.appDarkMode.stateIn(
         viewModelScope,
-        SharingStarted.Lazily,
+        SharingStarted.WhileSubscribed(5000),
         AppDarkMode.SYSTEM
     )
 

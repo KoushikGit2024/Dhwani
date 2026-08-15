@@ -34,7 +34,8 @@ import kotlin.math.PI
 @Composable
 fun NeonEmptyState(
     message: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
@@ -46,7 +47,7 @@ fun NeonEmptyState(
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(6000, easing = LinearEasing),
+            animation = tween(30000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "clock"
@@ -66,12 +67,12 @@ fun NeonEmptyState(
         listOf(
             WaveSpec(
                 color = primary, secondaryColor = tertiary,
-                baseAmplitude = 0.4f, frequency = 1.5f, speed = 0.6f,
+                baseAmplitude = 0.4f, frequency = 1.5f, speed = 3f,
                 phaseOffset = 0f, centerY = 0.5f, strokeWeight = 0.6f
             ),
             WaveSpec(
                 color = tertiary, secondaryColor = primary,
-                baseAmplitude = 0.3f, frequency = 1.2f, speed = -0.4f,
+                baseAmplitude = 0.3f, frequency = 1.2f, speed = -2f,
                 phaseOffset = PI.toFloat() / 2f, centerY = 0.5f, strokeWeight = 0.8f
             )
         )
@@ -115,5 +116,10 @@ fun NeonEmptyState(
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
             textAlign = TextAlign.Center
         )
+        
+        if (action != null) {
+            Spacer(modifier = Modifier.height(24.dp))
+            action()
+        }
     }
 }

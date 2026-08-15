@@ -44,13 +44,13 @@ class PlaylistDetailsViewModel @Inject constructor(
             SortOrder.NAME -> songs.sortedBy { it.title.lowercase() }
             SortOrder.ARTIST -> songs.sortedBy { it.artist.lowercase() }
         }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val isPlaying = playbackRepository.isPlaying
     val currentQueueTitle = queueRepository.currentQueueTitle
     val currentPlayingSongId = kotlinx.coroutines.flow.combine(queueRepository.currentQueue, queueRepository.currentSongIndex) { queue, index ->
         if (index in queue.indices) queue[index].id else null
-    }.stateIn(viewModelScope, SharingStarted.Lazily, null)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun togglePlayPause() {
         playbackRepository.playPause()

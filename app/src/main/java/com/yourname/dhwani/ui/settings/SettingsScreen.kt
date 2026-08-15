@@ -21,6 +21,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yourname.dhwani.domain.repository.AppDarkMode
 import com.yourname.dhwani.domain.repository.AppPalette
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,6 +45,8 @@ fun SettingsScreen(
 
     val context = LocalContext.current
     
+    var showFullImage by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         viewModel.uiMessage.collect { message ->
             android.widget.Toast.makeText(context.applicationContext, message, android.widget.Toast.LENGTH_SHORT).show()
@@ -45,7 +55,8 @@ fun SettingsScreen(
 
     var showPaletteMenu by remember { mutableStateOf(false) }
     var showDarkModeMenu by remember { mutableStateOf(false) }
-    var showFlushDialog by remember { mutableStateOf(false) }
+    var showFlushDialog1 by remember { mutableStateOf(false) }
+    var showFlushDialog2 by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -207,6 +218,14 @@ fun SettingsScreen(
             }
             item {
                 com.yourname.dhwani.ui.components.NeonActionListItem(
+                    headlineContent = { Text("Database Viewer & Export") },
+                    supportingContent = { Text("View collections and export library") },
+                    leadingContent = { Icon(Icons.Filled.Save, contentDescription = null) },
+                    modifier = Modifier.clickable { onNavigateToDatabaseViewer() }
+                )
+            }
+            item {
+                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("Scan for Dead Links") },
                     supportingContent = { Text("Find and remove missing files from database") },
                     leadingContent = { Icon(Icons.Filled.Search, contentDescription = null) },
@@ -220,24 +239,137 @@ fun SettingsScreen(
                 }
             }
 
+            // About Section
+            item {
+                SettingsHeader("About")
+            }
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                com.yourname.dhwani.ui.components.NeonGlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        coil.compose.AsyncImage(
+                            model = "https://ik.imagekit.io/z41edgv2n/ImgSquare.jpg",
+                            contentDescription = "Developer Profile",
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(CircleShape)
+                                .clickable { showFullImage = true }
+                                .border(
+                                    2.dp, 
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), 
+                                    CircleShape
+                                ),
+                            contentScale = ContentScale.Crop,
+                            fallback = rememberVectorPainter(Icons.Filled.Person),
+                            error = rememberVectorPainter(Icons.Filled.Person),
+                            placeholder = rememberVectorPainter(Icons.Filled.Person)
+                        )
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        Text(
+                            text = "Designed and developed by",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "Koushik",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontFamily = com.yourname.dhwani.ui.theme.HeaderFontFamily
+                        )
+                        
+                        Spacer(modifier = Modifier.height(12.dp))
+                        
+                        Text(
+                            text = "Dhwani is a beautifully handcrafted, minimalist local music player designed for elegance and focus. No ads, no streaming, just your music.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
+                    }
+                }
+            }
+            item {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    androidx.compose.material3.FilledTonalButton(
+                        onClick = {
+                            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/KoushikGit2024"))
+                            context.startActivity(intent)
+                        },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
+                        Icon(
+                            painter = androidx.compose.ui.res.painterResource(id = com.yourname.dhwani.R.drawable.ic_github),
+                            contentDescription = "GitHub",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("GitHub", style = MaterialTheme.typography.labelMedium)
+                    }
+                    androidx.compose.material3.FilledTonalButton(
+                        onClick = {
+                            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://linkedin.com/in/koushik-kar-409489329"))
+                            context.startActivity(intent)
+                        },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
+                        Icon(
+                            painter = androidx.compose.ui.res.painterResource(id = com.yourname.dhwani.R.drawable.ic_linkedin),
+                            contentDescription = "LinkedIn",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("LinkedIn", style = MaterialTheme.typography.labelMedium)
+                    }
+                    androidx.compose.material3.FilledTonalButton(
+                        onClick = {
+                            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://instagram.com/chidanand013"))
+                            context.startActivity(intent)
+                        },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
+                        Icon(
+                            painter = androidx.compose.ui.res.painterResource(id = com.yourname.dhwani.R.drawable.ic_instagram),
+                            contentDescription = "Instagram",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Instagram", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+
             // Danger Zone
             item {
                 SettingsHeader("Danger Zone", color = MaterialTheme.colorScheme.error)
             }
             item {
                 com.yourname.dhwani.ui.components.NeonActionListItem(
-                    headlineContent = { Text("Database Viewer & Export") },
-                    supportingContent = { Text("View collections and export library") },
-                    leadingContent = { Icon(Icons.Filled.Save, contentDescription = null) },
-                    modifier = Modifier.clickable { onNavigateToDatabaseViewer() }
-                )
-            }
-            item {
-                com.yourname.dhwani.ui.components.NeonActionListItem(
                     headlineContent = { Text("Flush Library", color = MaterialTheme.colorScheme.error) },
                     supportingContent = { Text("Delete all songs from Dhwani database") },
                     leadingContent = { Icon(Icons.Filled.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                    modifier = Modifier.clickable { showFlushDialog = true }
+                    modifier = Modifier.clickable { showFlushDialog1 = true }
                 )
             }
             
@@ -313,9 +445,9 @@ fun SettingsScreen(
         }
     }
 
-    if (showFlushDialog) {
+    if (showFlushDialog1) {
         com.yourname.dhwani.ui.components.NeonDialog(
-            onDismissRequest = { showFlushDialog = false },
+            onDismissRequest = { showFlushDialog1 = false },
             title = "Flush Library?"
         ) {
             Text("This will wipe all indexed songs. Are you sure?")
@@ -324,18 +456,92 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = { showFlushDialog = false }) {
+                TextButton(onClick = { showFlushDialog1 = false }) {
+                    Text("Cancel")
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        showFlushDialog1 = false
+                        showFlushDialog2 = true
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Flush")
+                }
+            }
+        }
+    }
+
+    if (showFlushDialog2) {
+        com.yourname.dhwani.ui.components.NeonDialog(
+            onDismissRequest = { showFlushDialog2 = false },
+            title = "Final Confirmation"
+        ) {
+            Text("Just to be absolutely certain... wipe your entire library database? This action is irreversible.", color = MaterialTheme.colorScheme.error)
+            Spacer(modifier = Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = { showFlushDialog2 = false }) {
                     Text("Cancel")
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = {
                         viewModel.flushLibrary()
-                        showFlushDialog = false
+                        showFlushDialog2 = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Flush")
+                    Text("Yes, Delete Everything")
+                }
+            }
+        }
+    }
+
+    if (showFullImage) {
+        Dialog(
+            onDismissRequest = { showFullImage = false },
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null
+                    ) { showFullImage = false },
+                contentAlignment = Alignment.Center
+            ) {
+                coil.compose.AsyncImage(
+                    model = "https://ik.imagekit.io/z41edgv2n/ImgSquare.jpg",
+                    contentDescription = "Full Developer Profile",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                            indication = null
+                        ) { /* prevent closing when clicking on image itself */ },
+                    contentScale = ContentScale.Fit,
+                    fallback = rememberVectorPainter(Icons.Filled.Person),
+                    error = rememberVectorPainter(Icons.Filled.Person),
+                    placeholder = rememberVectorPainter(Icons.Filled.Person)
+                )
+                IconButton(
+                    onClick = { showFullImage = false },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .systemBarsPadding()
+                        .padding(16.dp)
+                        .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                ) {
+                    Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
                 }
             }
         }

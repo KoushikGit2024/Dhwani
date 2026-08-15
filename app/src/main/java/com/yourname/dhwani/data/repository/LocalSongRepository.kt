@@ -123,19 +123,14 @@ class LocalSongRepository @Inject constructor(
 
     override suspend fun getAllSongsSorted(sortOrder: com.yourname.dhwani.domain.model.SortOrder): List<Song> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val entities = when (sortOrder) {
-            com.yourname.dhwani.domain.model.SortOrder.TITLE_ASC,
-            com.yourname.dhwani.domain.model.SortOrder.TITLE_DESC -> songDao.getAllSongsByTitle()
+            com.yourname.dhwani.domain.model.SortOrder.TITLE_ASC -> songDao.getAllSongsByTitleAsc()
+            com.yourname.dhwani.domain.model.SortOrder.TITLE_DESC -> songDao.getAllSongsByTitleDesc()
             com.yourname.dhwani.domain.model.SortOrder.ARTIST -> songDao.getAllSongsByArtist()
             com.yourname.dhwani.domain.model.SortOrder.ALBUM -> songDao.getAllSongsByAlbum()
             com.yourname.dhwani.domain.model.SortOrder.DATE_ADDED -> songDao.getAllSongsByDateAdded()
             else -> songDao.getAllSongs()
         }
-        val songs = entities.map { it.toSong() }
-        // Handle DESC variants in-memory (cheap once we have the list)
-        return@withContext when (sortOrder) {
-            com.yourname.dhwani.domain.model.SortOrder.TITLE_DESC -> songs.reversed()
-            else -> songs
-        }
+        return@withContext entities.map { it.toSong() }
     }
 
     override suspend fun getAllShuffled(limit: Int): List<Song> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -174,11 +169,16 @@ class LocalSongRepository @Inject constructor(
         val whitelistedFolders = folderConfigs.filter { it.status == FolderStatus.WHITELIST }.map { it.path }
         val blacklistedFolders = folderConfigs.filter { it.status == FolderStatus.BLACKLIST }.map { it.path }
 
-        val allDeviceSongs = cachedDeviceSongs ?: dataSource.getSongs().also { cachedDeviceSongs = it }
+        // Only fetch if necessary or if cache is invalidated
+        if (cachedDeviceSongs == null) {
+            cachedDeviceSongs = dataSource.getSongs()
+        }
+        val allDeviceSongs = cachedDeviceSongs ?: emptyList()
         
+        // Optimize filtering order: fast ID checks first, then folder checks
         return allDeviceSongs
-            .filter { it.id !in listedIds }
-            .filter { it.id !in blacklistedIds }
+            .asSequence()
+            .filter { it.id !in listedIds && it.id !in blacklistedIds }
             .filter { song ->
                 if (blacklistedFolders.any { song.folderPath.startsWith(it) }) return@filter false
                 if (whitelistedFolders.isNotEmpty() && !whitelistedFolders.any { song.folderPath.startsWith(it) }) return@filter false
@@ -186,6 +186,7 @@ class LocalSongRepository @Inject constructor(
             }
             .drop(offset)
             .take(limit)
+            .toList()
     }
 
     private fun SongEntity.toSong() = Song(

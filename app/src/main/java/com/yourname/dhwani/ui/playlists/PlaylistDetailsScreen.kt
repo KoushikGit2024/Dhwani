@@ -13,9 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yourname.dhwani.ui.components.SongListTile
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -26,8 +29,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Sort
-import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
@@ -72,6 +75,8 @@ fun PlaylistDetailsScreen(
     var showSortMenu by remember { mutableStateOf(false) }
     var showSongSelectionPicker by remember { mutableStateOf(false) }
     var showEditDetailsDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog1 by remember { mutableStateOf(false) }
+    var showDeleteDialog2 by remember { mutableStateOf(false) }
     var songForOptions by remember { mutableStateOf<Song?>(null) }
     var songsToAddToPlaylist by remember { mutableStateOf<List<Song>>(emptyList()) }
     val surfaceColor = MaterialTheme.colorScheme.background
@@ -190,10 +195,13 @@ fun PlaylistDetailsScreen(
                                 Spacer(modifier = Modifier.width(16.dp))
 
                                 Column(
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(max = 140.dp)
+                                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
                                 ) {
                                     Text(
-                                        text = if (currentPlaylist.isSmartPlaylist) "Smart Mix" else "Public Playlist",
+                                        text = if (currentPlaylist.isSmartPlaylist) "Smart Mix" else "User Playlist",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                                     )
@@ -211,20 +219,21 @@ fun PlaylistDetailsScreen(
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                                     )
+                                    if (currentPlaylist.description.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(12.dp))
+                                        androidx.compose.foundation.text.selection.SelectionContainer {
+                                            Text(
+                                                text = currentPlaylist.description,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                                                lineHeight = 20.sp
+                                            )
+                                        }
+                                    }
                                 }
                             }
 
-                            if (currentPlaylist.description.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(12.dp))
-                                Text(
-                                    text = currentPlaylist.description,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 16.dp)
-                                )
-                            }
 
-                            Spacer(modifier = Modifier.height(24.dp))
 
                             // Action Buttons
                             Row(
@@ -257,7 +266,7 @@ fun PlaylistDetailsScreen(
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Box {
                                     IconButton(onClick = { showSortMenu = true }) {
-                                        Icon(Icons.Filled.Sort, contentDescription = "Sort")
+                                        Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort")
                                     }
                                     DropdownMenu(
                                         expanded = showSortMenu,
@@ -313,7 +322,7 @@ fun PlaylistDetailsScreen(
                                                 viewModel.addToQueue()
                                                 showOptionsMenu = false
                                             },
-                                            leadingIcon = { Icon(Icons.Filled.QueueMusic, contentDescription = null) }
+                                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null) }
                                         )
                                         if (playlistId >= 0) {
                                             DropdownMenuItem(
@@ -327,7 +336,7 @@ fun PlaylistDetailsScreen(
                                             DropdownMenuItem(
                                                 text = { Text("Delete Playlist") },
                                                 onClick = { 
-                                                    viewModel.deletePlaylist(onComplete = onBackClick)
+                                                    showDeleteDialog1 = true
                                                     showOptionsMenu = false
                                                 },
                                                 leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) }
@@ -340,26 +349,20 @@ fun PlaylistDetailsScreen(
                     }
                 }
                 
+
+                
                 if (songs.isEmpty() && playlistId >= 0) {
                     item {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(Icons.Filled.QueueMusic, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text("This playlist is empty", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text("Add some songs to get started", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Spacer(modifier = Modifier.height(24.dp))
-                            Button(onClick = { showSongSelectionPicker = true }) {
-                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Add Songs")
+                        com.yourname.dhwani.ui.components.NeonEmptyState(
+                            message = "This playlist is empty\n\nAdd some songs to get started",
+                            action = {
+                                Button(onClick = { showSongSelectionPicker = true }) {
+                                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Add Songs")
+                                }
                             }
-                        }
+                        )
                     }
                 } else {
                     items(
@@ -433,6 +436,48 @@ fun PlaylistDetailsScreen(
                 }
             )
         }
+
+        if (showDeleteDialog1) {
+            com.yourname.dhwani.ui.components.NeonDialog(
+                onDismissRequest = { showDeleteDialog1 = false },
+                title = "Delete Playlist?"
+            ) {
+                Text("Are you sure you want to delete this playlist? This cannot be undone.")
+                Spacer(modifier = Modifier.height(24.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { showDeleteDialog1 = false }) { Text("Cancel") }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(
+                        onClick = {
+                            showDeleteDialog1 = false
+                            showDeleteDialog2 = true
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) { Text("Delete") }
+                }
+            }
+        }
+        
+        if (showDeleteDialog2) {
+            com.yourname.dhwani.ui.components.NeonDialog(
+                onDismissRequest = { showDeleteDialog2 = false },
+                title = "Final Confirmation"
+            ) {
+                Text("Just to be absolutely certain... proceed with deletion?", color = MaterialTheme.colorScheme.error)
+                Spacer(modifier = Modifier.height(24.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { showDeleteDialog2 = false }) { Text("Cancel") }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(
+                        onClick = {
+                            showDeleteDialog2 = false
+                            viewModel.deletePlaylist(onComplete = onBackClick)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) { Text("Yes, Delete Forever") }
+                }
+            }
+        }
     }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -481,5 +526,5 @@ fun EditPlaylistDetailsDialog(
                 Text("Save")
             }
         }
+        }
     }
-}

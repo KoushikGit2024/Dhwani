@@ -49,7 +49,7 @@ class HomeViewModel @Inject constructor(
         .map { it.avatarUri }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = null
         )
 

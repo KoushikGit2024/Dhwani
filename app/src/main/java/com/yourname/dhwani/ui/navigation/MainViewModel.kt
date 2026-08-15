@@ -32,7 +32,7 @@ class MainViewModel @Inject constructor(
         .map { it < CURRENT_TOUR_VERSION }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = false
         )
 
@@ -46,7 +46,7 @@ class MainViewModel @Inject constructor(
         .map { it.avatarUri }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = null
         )
 

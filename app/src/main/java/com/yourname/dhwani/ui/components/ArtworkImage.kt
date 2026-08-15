@@ -41,14 +41,18 @@ fun ArtworkImage(
             val request = remember(data) {
                 ImageRequest.Builder(context)
                     .data(data)
-                    .crossfade(true)
+                    .size(800) // Constrain memory usage for huge embedded covers
+                    .crossfade(false) // Disabled to prevent lag during fast scrolling
                     .build()
             }
             AsyncImage(
                 model = request,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize()
+                modifier = Modifier.matchParentSize(),
+                placeholder = painterResource(id = R.drawable.default_artwork),
+                error = painterResource(id = R.drawable.default_artwork),
+                fallback = painterResource(id = R.drawable.default_artwork)
             )
         } else {
             // Placeholder icon (Custom Dhwani Logo)

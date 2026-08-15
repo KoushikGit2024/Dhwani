@@ -18,6 +18,9 @@ import android.content.Context
 import android.net.Uri
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Calendar
+import java.text.SimpleDateFormat
+import java.util.Locale
 import com.yourname.dhwani.domain.repository.QueueRepository
 
 @HiltViewModel
@@ -98,28 +101,72 @@ class ProfileViewModel @Inject constructor(
     // --- Mock Data for Charts ---
     // In a production environment, this would query the local database for playback events.
     
-    private val _timeRange = MutableStateFlow("Current")
+    private val _timeRange = MutableStateFlow("Last 7 Days")
     val timeRange: StateFlow<String> = _timeRange.asStateFlow()
     
     fun setTimeRange(range: String) {
         _timeRange.value = range
     }
 
-    val weeklyListeningData: StateFlow<List<Pair<String, Float>>> = _timeRange.map { range ->
-        when(range) {
-            "Current" -> listOf("6 days ago" to 45f, "5 days ago" to 80f, "4 days ago" to 30f, "3 days ago" to 120f, "2 days ago" to 95f, "1 day ago" to 150f, "Today" to 60f)
-            "Weekly" -> listOf("3 weeks ago" to 300f, "2 weeks ago" to 450f, "1 week ago" to 200f, "This week" to 600f)
-            "Monthly" -> listOf("5 months ago" to 1200f, "4 months ago" to 1500f, "3 months ago" to 900f, "2 months ago" to 2100f, "1 month ago" to 1800f, "This month" to 2400f)
-            else -> listOf("3 years ago" to 5000f, "2 years ago" to 8000f, "1 year ago" to 7500f, "This year" to 12000f)
+    private fun getDynamicLabels(range: String): List<Pair<String, Float>> {
+        val calendar = Calendar.getInstance()
+        return when(range) {
+            "Last 7 Days" -> {
+                val format = SimpleDateFormat("EEE", Locale.getDefault())
+                val data = mutableListOf<Pair<String, Float>>()
+                val mockValues = listOf(45f, 80f, 30f, 120f, 95f, 150f, 60f)
+                calendar.add(Calendar.DAY_OF_YEAR, -6)
+                for (i in 0..6) {
+                    val label = if (i == 6) "Today" else format.format(calendar.time)
+                    data.add(label to mockValues[i])
+                    calendar.add(Calendar.DAY_OF_YEAR, 1)
+                }
+                data
+            }
+            "Last 4 Weeks" -> {
+                val data = mutableListOf<Pair<String, Float>>()
+                val mockValues = listOf(300f, 450f, 200f, 600f)
+                for (i in 3 downTo 0) {
+                    val label = if (i == 0) "This Wk" else "${i}w ago"
+                    data.add(label to mockValues[3 - i])
+                }
+                data
+            }
+            "Last 6 Months" -> {
+                val format = SimpleDateFormat("MMM", Locale.getDefault())
+                val data = mutableListOf<Pair<String, Float>>()
+                val mockValues = listOf(1200f, 1500f, 900f, 2100f, 1800f, 2400f)
+                calendar.add(Calendar.MONTH, -5)
+                for (i in 0..5) {
+                    data.add(format.format(calendar.time) to mockValues[i])
+                    calendar.add(Calendar.MONTH, 1)
+                }
+                data
+            }
+            else -> {
+                val format = SimpleDateFormat("yyyy", Locale.getDefault())
+                val data = mutableListOf<Pair<String, Float>>()
+                val mockValues = listOf(5000f, 8000f, 7500f, 12000f)
+                calendar.add(Calendar.YEAR, -3)
+                for (i in 0..3) {
+                    data.add(format.format(calendar.time) to mockValues[i])
+                    calendar.add(Calendar.YEAR, 1)
+                }
+                data
+            }
         }
+    }
+
+    val weeklyListeningData: StateFlow<List<Pair<String, Float>>> = _timeRange.map { range ->
+        getDynamicLabels(range)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Represents [Completed Plays, Skipped Tracks]
     val playSkipRatio: StateFlow<List<Float>> = _timeRange.map { range ->
         when(range) {
-            "Current" -> listOf(75f, 25f)
-            "Weekly" -> listOf(80f, 20f)
-            "Monthly" -> listOf(65f, 35f)
+            "Last 7 Days" -> listOf(75f, 25f)
+            "Last 4 Weeks" -> listOf(80f, 20f)
+            "Last 6 Months" -> listOf(65f, 35f)
             else -> listOf(90f, 10f)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -127,9 +174,9 @@ class ProfileViewModel @Inject constructor(
     // Mock Data for Radar Chart
     val listeningProfile: StateFlow<List<Pair<String, Float>>> = _timeRange.map { range ->
         when(range) {
-            "Current" -> listOf("Acoustic" to 60f, "Energy" to 85f, "Danceability" to 70f, "Vocal" to 90f, "Chill" to 40f)
-            "Weekly" -> listOf("Acoustic" to 70f, "Energy" to 60f, "Danceability" to 80f, "Vocal" to 50f, "Chill" to 90f)
-            "Monthly" -> listOf("Acoustic" to 40f, "Energy" to 95f, "Danceability" to 90f, "Vocal" to 60f, "Chill" to 30f)
+            "Last 7 Days" -> listOf("Acoustic" to 60f, "Energy" to 85f, "Danceability" to 70f, "Vocal" to 90f, "Chill" to 40f)
+            "Last 4 Weeks" -> listOf("Acoustic" to 70f, "Energy" to 60f, "Danceability" to 80f, "Vocal" to 50f, "Chill" to 90f)
+            "Last 6 Months" -> listOf("Acoustic" to 40f, "Energy" to 95f, "Danceability" to 90f, "Vocal" to 60f, "Chill" to 30f)
             else -> listOf("Acoustic" to 80f, "Energy" to 75f, "Danceability" to 65f, "Vocal" to 85f, "Chill" to 55f)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -137,9 +184,9 @@ class ProfileViewModel @Inject constructor(
     // Mock Data for Line Chart (Playback history over time)
     val monthlyPlaybackHistory: StateFlow<List<Float>> = _timeRange.map { range ->
         when(range) {
-            "Current" -> listOf(10f, 25f, 15f, 40f, 35f, 60f, 50f)
-            "Weekly" -> listOf(10f, 25f, 15f, 40f, 35f, 60f, 50f, 80f, 75f, 100f)
-            "Monthly" -> listOf(50f, 40f, 60f, 80f, 120f, 90f)
+            "Last 7 Days" -> listOf(10f, 25f, 15f, 40f, 35f, 60f, 50f)
+            "Last 4 Weeks" -> listOf(10f, 25f, 15f, 40f, 35f, 60f, 50f, 80f, 75f, 100f)
+            "Last 6 Months" -> listOf(50f, 40f, 60f, 80f, 120f, 90f)
             else -> listOf(100f, 300f, 200f, 400f, 600f, 500f, 800f, 700f)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

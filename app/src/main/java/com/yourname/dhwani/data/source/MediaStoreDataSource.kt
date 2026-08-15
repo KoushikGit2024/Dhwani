@@ -90,8 +90,8 @@ class MediaStoreDataSource @Inject constructor(
                     val folderPath = dataPath.substringBeforeLast("/", "")
 
                     val contentUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
-                    val artworkUri = Uri.parse("content://media/external/audio/albumart")
-                    val albumArtUri = ContentUris.withAppendedId(artworkUri, albumId)
+                    
+                    val artworkUri = contentUri.toString()
 
                     songs.add(
                         Song(
@@ -109,7 +109,7 @@ class MediaStoreDataSource @Inject constructor(
                             size = size,
                             mimeType = mimeType,
                             uri = contentUri.toString(),
-                            artworkUri = albumArtUri.toString(),
+                            artworkUri = artworkUri,
                             folderPath = folderPath
                         )
                     )

@@ -83,6 +83,25 @@ fun PlaylistsScreen(
         )
     }
 
+    var playlistToDelete by remember { mutableStateOf<Long?>(null) }
+    if (playlistToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { playlistToDelete = null },
+            title = { Text("Delete Playlist") },
+            text = { Text("Are you sure you want to delete this playlist? This action cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = { 
+                    viewModel.deletePlaylist(playlistToDelete!!)
+                    playlistToDelete = null
+                    android.widget.Toast.makeText(context.applicationContext, "Playlist deleted", android.widget.Toast.LENGTH_SHORT).show()
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { playlistToDelete = null }) { Text("Cancel") }
+            }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -90,6 +109,7 @@ fun PlaylistsScreen(
                     Text(
                         text = "Your Playlists",
                         style = MaterialTheme.typography.headlineMedium,
+                        fontFamily = com.yourname.dhwani.ui.theme.HeaderFontFamily,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -232,12 +252,12 @@ fun PlaylistsScreen(
                 items(playlists, key = { it.playlist.id }) { uiModel ->
                     val playlistId = uiModel.playlist.id.toLongOrNull() ?: -1L
                     PlaylistListItem(
+                        modifier = Modifier.animateItem(),
                         uiModel = uiModel, 
                         onClick = { onNavigateToPlaylist(playlistId) },
                         onPlayAll = { libraryViewModel.playPlaylist(playlistId) },
                         onDelete = { 
-                            viewModel.deletePlaylist(playlistId)
-                            android.widget.Toast.makeText(context.applicationContext, "Playlist deleted", android.widget.Toast.LENGTH_SHORT).show()
+                            playlistToDelete = playlistId
                         },
                         onEdit = { 
                             showEditDialogFor = PlaylistEntity(
@@ -262,6 +282,7 @@ fun PlaylistsScreen(
 @Composable
 fun PlaylistListItem(
     uiModel: PlaylistUiModel,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
     onPlayAll: () -> Unit = {},
     onEdit: () -> Unit = {},
@@ -269,7 +290,7 @@ fun PlaylistListItem(
 ) {
     var expanded by remember { mutableStateOf(false) }
     com.yourname.dhwani.ui.components.NeonGlassCard(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clickable { onClick() },
@@ -511,7 +532,8 @@ fun SmartPlaylistCard(
     com.yourname.dhwani.ui.components.NeonGlassCard(
         modifier = Modifier
             .width(140.dp)
-            .height(140.dp)
+            .heightIn(min = 140.dp)
+            .wrapContentHeight()
             .clickable { onClick() },
         isActive = false, // Not actively playing, but has the glass look
         cornerRadius = 16.dp,

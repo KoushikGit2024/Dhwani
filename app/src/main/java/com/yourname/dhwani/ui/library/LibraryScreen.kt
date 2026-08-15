@@ -43,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ModalBottomSheet
@@ -136,6 +137,7 @@ fun LibraryScreen(
                             Text(
                                 text = "Library",
                                 style = MaterialTheme.typography.headlineLarge,
+                                fontFamily = com.yourname.dhwani.ui.theme.HeaderFontFamily,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -193,7 +195,9 @@ fun LibraryScreen(
                     }
                     2 -> {
                         DelayedVisibility(visible = true) {
-                            LibraryEmptyState()
+                            com.yourname.dhwani.ui.components.NeonEmptyState(
+                                message = "Your library is empty\n\nAdd some music to your device"
+                            )
                         }
                     }
                     3 -> {
@@ -438,13 +442,4 @@ fun LibraryErrorState(onRetry: () -> Unit) {
     }
 }
 
-@Composable
-fun LibraryEmptyState() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(
-            text = "Your library is empty",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
+

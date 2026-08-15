@@ -1,6 +1,7 @@
 package com.yourname.dhwani.ui.navigation
 
 import androidx.compose.foundation.layout.Box
+import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -232,7 +233,9 @@ fun MainScreen(
                 composable("profile") {
                     com.yourname.dhwani.ui.profile.ProfileScreen(
                         onBackClick = { navController.navigateUp() },
-                        onEditClick = { navController.navigate("edit_profile") }
+                        onEditClick = { navController.navigate("edit_profile") },
+                        onNavigateToAlbum = { id -> navController.navigate("album_details/$id") },
+                        onNavigateToArtist = { name -> navController.navigate("artist_details/${Uri.encode(name)}") }
                     )
                 }
                 composable("edit_profile") {

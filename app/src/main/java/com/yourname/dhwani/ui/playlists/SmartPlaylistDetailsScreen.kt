@@ -165,18 +165,9 @@ fun SmartPlaylistDetailsScreen(
             ) {
                 if (songs.isEmpty()) {
                     item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "Not enough data yet to build this playlist.",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        com.yourname.dhwani.ui.components.NeonEmptyState(
+                            message = "Not enough data yet to build this playlist."
+                        )
                     }
                 } else {
                     items(songs, key = { it.id }) { song ->

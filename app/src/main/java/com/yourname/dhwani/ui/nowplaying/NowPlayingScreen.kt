@@ -19,13 +19,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -249,7 +249,7 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
             title = {},
             navigationIcon = {
                 IconButton(onClick = onBackClick) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                 }
             },
             actions = {
@@ -274,7 +274,7 @@ private fun SharedTransitionScope.NowPlayingPortraitLayout(
                     }
                 }
                 IconButton(onClick = onQueueClick) {
-                    Icon(Icons.Default.List, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)
+                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -402,24 +402,48 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
     fftData: FloatArray
 ) {
     Row(modifier = Modifier.fillMaxSize()) {
-        // Left: Artwork
+        // Left: Artwork and Visualizer
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxSize(),
-            contentAlignment = Alignment.Center
+                .fillMaxSize()
         ) {
-            val configuration = LocalConfiguration.current
-            val artworkSize = (configuration.screenHeightDp * 0.7).dp
-            
-            ArtworkImage(
-                data = currentSong?.artworkUri,
-                modifier = Modifier.size(artworkSize).sharedElement(
-                    state = rememberSharedContentState(key = "album_art_${currentSong?.id}"),
-                    animatedVisibilityScope = animatedVisibilityScope
-                ),
-                shape = RoundedCornerShape(24.dp)
-            )
+            IconButton(
+                onClick = onBackClick,
+                modifier = Modifier.padding(16.dp).align(Alignment.TopStart)
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
+            }
+
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                val configuration = LocalConfiguration.current
+                val artworkSize = (configuration.screenHeightDp * 0.55).dp
+                
+                ArtworkImage(
+                    data = currentSong?.artworkUri,
+                    modifier = Modifier.size(artworkSize).sharedElement(
+                        state = rememberSharedContentState(key = "album_art_${currentSong?.id}"),
+                        animatedVisibilityScope = animatedVisibilityScope
+                    ),
+                    shape = RoundedCornerShape(24.dp)
+                )
+
+                if (fftData.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    com.yourname.dhwani.ui.components.NeonAudioVisualizer(
+                        fftData = fftData,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .padding(horizontal = 32.dp),
+                        barColor = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
         }
         
         // Right: Metadata and Controls
@@ -429,10 +453,7 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
                 .fillMaxSize()
                 .padding(vertical = 16.dp, horizontal = 24.dp)
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                IconButton(onClick = onBackClick) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
-                }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Row {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -455,7 +476,7 @@ private fun SharedTransitionScope.NowPlayingLandscapeLayout(
                         }
                     }
                     IconButton(onClick = onQueueClick) {
-                        Icon(Icons.Default.List, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)
+                        Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Queue", tint = MaterialTheme.colorScheme.onBackground)
                     }
                 }
             }

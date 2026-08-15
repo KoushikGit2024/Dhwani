@@ -49,7 +49,7 @@ class SearchViewModel @Inject constructor(
     val searchFilter = _searchFilter.asStateFlow()
 
     val recentSearches = searchHistoryDao.getRecentSearches(10)
-        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val searchUiState: StateFlow<SearchUiState> = combine(_searchQuery, _searchFilter) { query, filter ->
         query to filter
@@ -101,7 +101,7 @@ class SearchViewModel @Inject constructor(
                 }
             }
         }
-        .stateIn(viewModelScope, SharingStarted.Lazily, SearchUiState.Idle)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchUiState.Idle)
 
     fun onSearchQueryChanged(query: String) {
         _searchQuery.value = query

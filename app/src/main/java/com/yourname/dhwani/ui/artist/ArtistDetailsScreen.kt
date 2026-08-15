@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.palette.graphics.Palette
 import coil.imageLoader
@@ -216,7 +216,7 @@ fun ArtistDetailsScreen(
                                             viewModel.addArtistToQueue()
                                             showOptionsMenu = false
                                         },
-                                        leadingIcon = { Icon(Icons.Filled.QueueMusic, contentDescription = null) }
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null) }
                                     )
                                     DropdownMenuItem(
                                         text = { Text("Save as Playlist") },
@@ -224,7 +224,7 @@ fun ArtistDetailsScreen(
                                             showCreatePlaylistDialog = true
                                             showOptionsMenu = false
                                         },
-                                        leadingIcon = { Icon(Icons.Filled.QueueMusic, contentDescription = null) } // You can change icon later if needed
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null) } // You can change icon later if needed
                                     )
                                 }
                             }

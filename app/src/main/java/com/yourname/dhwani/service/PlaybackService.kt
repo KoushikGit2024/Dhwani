@@ -32,7 +32,7 @@ class PlaybackService : MediaSessionService() {
     @Inject
     lateinit var sleepTimerManager: com.yourname.dhwani.domain.playback.SleepTimerManager
 
-    private val serviceScope = CoroutineScope(Dispatchers.Main)
+    private val serviceScope = CoroutineScope(Dispatchers.IO)
     
     // Analytics state
     private var currentSongId: String? = null
@@ -62,7 +62,7 @@ class PlaybackService : MediaSessionService() {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 flushAnalytics(reason)
                 currentSongId = mediaItem?.mediaId
-                songStartTime = System.currentTimeMillis()
+                songStartTime = android.os.SystemClock.elapsedRealtime()
                 totalDurationPlayed = 0L
                 
                 // Attach visualizer to new audio session if needed
@@ -75,10 +75,10 @@ class PlaybackService : MediaSessionService() {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (isPlaying) {
-                    songStartTime = System.currentTimeMillis()
+                    songStartTime = android.os.SystemClock.elapsedRealtime()
                 } else {
                     if (songStartTime > 0) {
-                        totalDurationPlayed += (System.currentTimeMillis() - songStartTime)
+                        totalDurationPlayed += (android.os.SystemClock.elapsedRealtime() - songStartTime)
                         songStartTime = 0L
                     }
                 }
@@ -108,8 +108,8 @@ class PlaybackService : MediaSessionService() {
         
         // If currently playing, add the latest chunk
         if (player.isPlaying && songStartTime > 0) {
-            totalDurationPlayed += (System.currentTimeMillis() - songStartTime)
-            songStartTime = System.currentTimeMillis()
+            totalDurationPlayed += (android.os.SystemClock.elapsedRealtime() - songStartTime)
+            songStartTime = android.os.SystemClock.elapsedRealtime()
         }
 
         val durationPlayed = totalDurationPlayed

@@ -45,7 +45,7 @@ class ArtistDetailsViewModel @Inject constructor(
     val currentQueueTitle = queueRepository.currentQueueTitle
     val currentPlayingSongId = kotlinx.coroutines.flow.combine(queueRepository.currentQueue, queueRepository.currentSongIndex) { queue, index ->
         if (index in queue.indices) queue[index].id else null
-    }.stateIn(viewModelScope, SharingStarted.Lazily, null)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun togglePlayPause() {
         playbackRepository.playPause()

@@ -14,7 +14,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -219,7 +219,7 @@ fun AlbumDetailsScreen(
                                             viewModel.addAlbumToQueue()
                                             showOptionsMenu = false
                                         },
-                                        leadingIcon = { Icon(Icons.Filled.QueueMusic, contentDescription = null) }
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null) }
                                     )
                                     DropdownMenuItem(
                                         text = { Text("Save as Playlist") },
@@ -227,7 +227,7 @@ fun AlbumDetailsScreen(
                                             showCreatePlaylistDialog = true
                                             showOptionsMenu = false
                                         },
-                                        leadingIcon = { Icon(Icons.Filled.QueueMusic, contentDescription = null) }
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null) }
                                     )
                                 }
                             }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +28,47 @@ fun SongOptionsBottomSheet(
 ) {
     val isFavorite by viewModel.checkIsFavorite(song.id).collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
+
+    var showUnregisterDialog by remember { mutableStateOf(false) }
+    var showBlacklistDialog by remember { mutableStateOf(false) }
+
+    if (showUnregisterDialog) {
+        AlertDialog(
+            onDismissRequest = { showUnregisterDialog = false },
+            title = { Text("Unregister Song") },
+            text = { Text("Are you sure you want to unregister '${song.title}'? It will be removed from the app until the next media scan.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.unregisterSong(song.id)
+                    showUnregisterDialog = false
+                    onDismissRequest()
+                    android.widget.Toast.makeText(context.applicationContext, "Song unregistered from app", android.widget.Toast.LENGTH_SHORT).show()
+                }) { Text("Unregister", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showUnregisterDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showBlacklistDialog) {
+        AlertDialog(
+            onDismissRequest = { showBlacklistDialog = false },
+            title = { Text("Blacklist Song") },
+            text = { Text("Are you sure you want to blacklist '${song.title}'? It will be completely hidden from the app.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.blacklistSong(song.id)
+                    showBlacklistDialog = false
+                    onDismissRequest()
+                    android.widget.Toast.makeText(context.applicationContext, "Song blacklisted", android.widget.Toast.LENGTH_SHORT).show()
+                }) { Text("Blacklist", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBlacklistDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
 
     com.yourname.dhwani.ui.components.NeonBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -69,7 +111,7 @@ fun SongOptionsBottomSheet(
                 item {
                     com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Play Next") },
-                        leadingContent = { Icon(Icons.Default.PlaylistPlay, contentDescription = null) },
+                        leadingContent = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null) },
                         modifier = Modifier.clickable {
                             viewModel.playNext(song)
                             onDismissRequest()
@@ -81,7 +123,7 @@ fun SongOptionsBottomSheet(
                 item {
                     com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Add to Queue") },
-                        leadingContent = { Icon(Icons.Default.QueueMusic, contentDescription = null) },
+                        leadingContent = { Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null) },
                         modifier = Modifier.clickable {
                             viewModel.addToQueue(song)
                             onDismissRequest()
@@ -93,7 +135,7 @@ fun SongOptionsBottomSheet(
                 item {
                     com.yourname.dhwani.ui.components.NeonActionListItem(
                         headlineContent = { Text("Add to Playlist") },
-                        leadingContent = { Icon(Icons.Default.PlaylistAdd, contentDescription = null) },
+                        leadingContent = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
                         modifier = Modifier.clickable {
                             onDismissRequest()
                             onShowPlaylistPicker(song)
@@ -121,9 +163,7 @@ fun SongOptionsBottomSheet(
                         supportingContent = { Text("Remove from database (will be re-scanned later)") },
                         leadingContent = { Icon(Icons.Default.Delete, contentDescription = null) },
                         modifier = Modifier.clickable {
-                            viewModel.unregisterSong(song.id)
-                            onDismissRequest()
-                            android.widget.Toast.makeText(context.applicationContext, "Song unregistered from app", android.widget.Toast.LENGTH_SHORT).show()
+                            showUnregisterDialog = true
                         }
                     )
                 }
@@ -134,9 +174,7 @@ fun SongOptionsBottomSheet(
                         supportingContent = { Text("Hide this song from the app entirely") },
                         leadingContent = { Icon(Icons.Default.Block, contentDescription = null) },
                         modifier = Modifier.clickable {
-                            viewModel.blacklistSong(song.id)
-                            onDismissRequest()
-                            android.widget.Toast.makeText(context.applicationContext, "Song blacklisted", android.widget.Toast.LENGTH_SHORT).show()
+                            showBlacklistDialog = true
                         }
                     )
                 }

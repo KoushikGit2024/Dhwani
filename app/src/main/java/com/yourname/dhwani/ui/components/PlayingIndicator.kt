@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.drawWithCache
 
 @Composable
 fun PlayingIndicator(
@@ -52,39 +53,43 @@ fun PlayingIndicator(
         label = "bar3"
     )
 
-    Canvas(modifier = modifier.size(16.dp)) {
-        val width = size.width
-        val height = size.height
-        val barWidth = width / 4f
-        val gap = barWidth / 2f
+    androidx.compose.foundation.layout.Spacer(
+        modifier = modifier
+            .size(16.dp)
+            .drawWithCache {
+                val barWidth = size.width / 4f
+                val gap = barWidth / 2f
+                val cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                
+                onDrawBehind {
+                    val currentHeight = size.height
+                    // Bar 1
+                    val h1 = currentHeight * bar1Height
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset(0f, currentHeight - h1),
+                        size = Size(barWidth, h1),
+                        cornerRadius = cornerRadius
+                    )
 
-        val cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                    // Bar 2
+                    val h2 = currentHeight * bar2Height
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset(barWidth + gap, currentHeight - h2),
+                        size = Size(barWidth, h2),
+                        cornerRadius = cornerRadius
+                    )
 
-        // Bar 1
-        val h1 = height * bar1Height
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(0f, height - h1),
-            size = Size(barWidth, h1),
-            cornerRadius = cornerRadius
-        )
-
-        // Bar 2
-        val h2 = height * bar2Height
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(barWidth + gap, height - h2),
-            size = Size(barWidth, h2),
-            cornerRadius = cornerRadius
-        )
-
-        // Bar 3
-        val h3 = height * bar3Height
-        drawRoundRect(
-            color = color,
-            topLeft = Offset((barWidth * 2) + (gap * 2), height - h3),
-            size = Size(barWidth, h3),
-            cornerRadius = cornerRadius
-        )
-    }
+                    // Bar 3
+                    val h3 = currentHeight * bar3Height
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset((barWidth * 2) + (gap * 2), currentHeight - h3),
+                        size = Size(barWidth, h3),
+                        cornerRadius = cornerRadius
+                    )
+                }
+            }
+    )
 }

@@ -235,10 +235,27 @@ fun TimeOffsetNavigator(
         }
         
         Text(
-            text = when {
-                timeOffset == 0 -> "Current ${timeRange.name.lowercase().replaceFirstChar { it.uppercase() }}"
-                timeOffset == 1 -> "Previous ${timeRange.name.lowercase().replaceFirstChar { it.uppercase() }}"
-                else -> "$timeOffset ${timeRange.name.lowercase()}s ago"
+            text = when (timeRange) {
+                TimeRange.DAILY -> when {
+                    timeOffset == 0 -> "Today"
+                    timeOffset == 1 -> "Yesterday"
+                    else -> "$timeOffset days ago"
+                }
+                TimeRange.WEEKLY -> when {
+                    timeOffset == 0 -> "This Week"
+                    timeOffset == 1 -> "Last Week"
+                    else -> "$timeOffset weeks ago"
+                }
+                TimeRange.MONTHLY -> when {
+                    timeOffset == 0 -> "This Month"
+                    timeOffset == 1 -> "Last Month"
+                    else -> "$timeOffset months ago"
+                }
+                TimeRange.YEARLY -> when {
+                    timeOffset == 0 -> "This Year"
+                    timeOffset == 1 -> "Last Year"
+                    else -> "$timeOffset years ago"
+                }
             },
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface
@@ -342,21 +359,28 @@ fun InteractiveListeningTrendsChart(data: List<Pair<String, Long>>, modifier: Mo
             )
 
             // Draw Label
+            val labelText = if (pair.first.startsWith("Week ")) pair.first.replace("Week ", "Wk") else pair.first
+            val displayLabel = if (data.size > 7 && labelText.length > 4) labelText.take(3) else labelText
+            val labelStyle = TextStyle(color = onSurface, fontSize = 10.sp)
+            val labelSize = textMeasurer.measure(text = displayLabel, style = labelStyle).size
+            
             drawText(
                 textMeasurer = textMeasurer,
-                text = pair.first.take(3), // Shorten label
-                topLeft = Offset(xOffset + barWidth/2 - 15f, size.height - 20.dp.toPx()),
-                style = TextStyle(color = onSurface, fontSize = 10.sp)
+                text = displayLabel,
+                topLeft = Offset(xOffset + barWidth/2 - labelSize.width / 2f, size.height - 20.dp.toPx()),
+                style = labelStyle
             )
 
             // Draw Tooltip if selected
             if (isSelected) {
                 val durationText = formatDuration(pair.second)
+                val tooltipStyle = TextStyle(color = onSurface, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                val tooltipSize = textMeasurer.measure(text = durationText, style = tooltipStyle).size
                 drawText(
                     textMeasurer = textMeasurer,
                     text = durationText,
-                    topLeft = Offset(xOffset - 20f, size.height - barHeight - 40.dp.toPx()),
-                    style = TextStyle(color = onSurface, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    topLeft = Offset(xOffset + barWidth/2 - tooltipSize.width / 2f, size.height - barHeight - 40.dp.toPx()),
+                    style = tooltipStyle
                 )
             }
         }

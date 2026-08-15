@@ -102,7 +102,10 @@ interface SongDao {
     suspend fun getAllSongs(): List<SongEntity>
 
     @Query("SELECT * FROM songs ORDER BY title ASC")
-    suspend fun getAllSongsByTitle(): List<SongEntity>
+    suspend fun getAllSongsByTitleAsc(): List<SongEntity>
+
+    @Query("SELECT * FROM songs ORDER BY title DESC")
+    suspend fun getAllSongsByTitleDesc(): List<SongEntity>
 
     @Query("SELECT * FROM songs ORDER BY artist ASC, title ASC")
     suspend fun getAllSongsByArtist(): List<SongEntity>
