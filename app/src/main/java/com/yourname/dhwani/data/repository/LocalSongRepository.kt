@@ -21,9 +21,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import javax.inject.Provider
 
 import com.yourname.dhwani.data.local.dao.FolderConfigDao
 import com.yourname.dhwani.data.local.dao.BlacklistedSongDao
+import com.yourname.dhwani.data.local.dao.PlaylistDao
+import com.yourname.dhwani.domain.repository.QueueRepository
 import com.yourname.dhwani.data.local.entity.FolderStatus
 
 class LocalSongRepository @Inject constructor(
@@ -31,7 +34,9 @@ class LocalSongRepository @Inject constructor(
     private val contentResolver: ContentResolver,
     private val songDao: SongDao,
     private val folderConfigDao: FolderConfigDao,
-    private val blacklistedSongDao: BlacklistedSongDao
+    private val blacklistedSongDao: BlacklistedSongDao,
+    private val playlistDao: PlaylistDao,
+    private val queueRepositoryProvider: Provider<QueueRepository>
 ) : SongRepository {
 
     // Cached MediaStore snapshot for the current scan session.
@@ -153,6 +158,8 @@ class LocalSongRepository @Inject constructor(
 
     override suspend fun removeSongs(songIds: List<String>) {
         songDao.removeSongs(songIds)
+        playlistDao.removeSongsFromAllPlaylists(songIds)
+        queueRepositoryProvider.get().removeSongsByIds(songIds)
     }
 
     suspend fun addSongs(songs: List<Song>) {

@@ -94,4 +94,7 @@ interface PlaylistDao {
         ORDER BY p.createdAt DESC, ps.position ASC
     """)
     fun getAllPlaylistsWithArtwork(): Flow<List<PlaylistWithArtworkRow>>
+
+    @Query("DELETE FROM playlist_songs WHERE mediaStoreId IN (:songIds)")
+    suspend fun removeSongsFromAllPlaylists(songIds: List<String>)
 }

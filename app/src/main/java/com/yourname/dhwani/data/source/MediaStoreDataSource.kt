@@ -176,8 +176,6 @@ class MediaStoreDataSource @Inject constructor(
                 val mimeType = cursor.getString(mimeTypeColumn) ?: "audio/mpeg"
 
                 val contentUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, fetchedId)
-                val artworkUri = Uri.parse("content://media/external/audio/albumart")
-                val albumArtUri = ContentUris.withAppendedId(artworkUri, albumId)
 
                 return@withContext Song(
                     id = fetchedId.toString(),
@@ -194,7 +192,7 @@ class MediaStoreDataSource @Inject constructor(
                     size = size,
                     mimeType = mimeType,
                     uri = contentUri.toString(),
-                    artworkUri = albumArtUri.toString()
+                    artworkUri = contentUri.toString()
                 )
             }
         }

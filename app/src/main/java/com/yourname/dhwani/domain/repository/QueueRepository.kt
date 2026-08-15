@@ -35,4 +35,7 @@ interface QueueRepository {
     
     // Internal sync from Media3
     fun syncCurrentIndex(index: Int)
+    
+    // Cleanup sync
+    fun removeSongsByIds(songIds: List<String>)
 }

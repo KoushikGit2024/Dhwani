@@ -205,11 +205,9 @@ class LocalQueueRepository @Inject constructor(
     }
 
     override fun syncCurrentIndex(index: Int) {
-        if (index > _currentSongIndex.value) {
-            val diff = index - _currentSongIndex.value
-            userQueueCount = maxOf(0, userQueueCount - diff)
+        if (_currentSongIndex.value != index) {
+            _currentSongIndex.value = index
         }
-        _currentSongIndex.value = index
         persistQueue()
 
         // Auto-Suggestions (Endless Playback)
@@ -239,5 +237,27 @@ class LocalQueueRepository @Inject constructor(
         userQueueCount = 0
         _queueUpdates.tryEmit(com.yourname.dhwani.domain.repository.QueueUpdate.Clear)
         persistQueue()
+    }
+
+    override fun removeSongsByIds(songIds: List<String>) {
+        if (songIds.isEmpty()) return
+        val currentList = _currentQueue.value
+        if (currentList.isEmpty()) return
+
+        val idsSet = songIds.toSet()
+        val indicesToRemove = currentList.mapIndexedNotNull { index, song -> 
+            if (song.id in idsSet) index else null 
+        }.sortedDescending()
+
+        if (indicesToRemove.isNotEmpty()) {
+            val newList = currentList.toMutableList()
+            indicesToRemove.forEach { idx ->
+                newList.removeAt(idx)
+                // We emit the ItemRemoved immediately so PlaybackService can adjust its window/player
+                scope.launch { _queueUpdates.emit(com.yourname.dhwani.domain.repository.QueueUpdate.ItemRemoved(idx)) }
+            }
+            _currentQueue.value = newList
+            persistQueue()
+        }
     }
 }
